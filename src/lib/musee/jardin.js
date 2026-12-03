@@ -41,28 +41,37 @@ export function construireJardin(scene, obstacles) {
 
 	// ------------------------------------------------------------ PARTERRES DE BRODERIE
 	const haies = [];
-	const fleurs = [];
+	const haiesBasses = [];
+	const fleurs = []; // [x, z, couleur] : une tulipe
 	for (const { x, z, l, p } of PARTERRES) {
 		// bordure + croix centrale
 		haies.push([x, z - p / 2, l, 0.4], [x, z + p / 2, l, 0.4], [x - l / 2, z, 0.4, p], [x + l / 2, z, 0.4, p]);
 		haies.push([x, z, l * 0.8, 0.3], [x, z, 0.3, p * 0.8]);
-		// fleurs en rangs dans chaque quart du parterre (rouge, blanc, violet, jaune)
+		// tulipes serrées dans chaque quart du parterre, en diagonales de couleurs
 		for (const [qx, qz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]])
-			for (let i = 0; i < 5; i++)
-				for (let j = 0; j < 3; j++) fleurs.push([x + qx * (2.2 + i * 1.6), z + qz * (1.6 + j * 1.4), (i + j + (qx > 0 ? 1 : 0)) % 4]);
+			for (let i = 0; i < 19; i++)
+				for (let j = 0; j < 9; j++) fleurs.push([x + qx * (2.2 + i * 0.35), z + qz * (1.5 + j * 0.34), Math.floor((i + j) / 4 + (qx > 0 ? 1 : 0)) % 4]);
 		obstacles.push({ x1: x - l / 2 - 0.3, x2: x + l / 2 + 0.3, z1: z - p / 2 - 0.3, z2: z + p / 2 + 0.3 });
 	}
 	const instHaies = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 0.6, 1), MAT.haie, haies.length);
 	haies.forEach(([x, z, l, p], i) => instHaies.setMatrixAt(i, m.compose(new THREE.Vector3(x, 0.3, z), q, new THREE.Vector3(l, 1, p))));
 	scene.add(instHaies);
 
-	const couleursFleurs = ['#d1344b', '#f4f1ea', '#8a5cc7', '#f2c14e'].map((c) => new THREE.Color(c));
-	const instFleurs = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.22, 0), new THREE.MeshStandardMaterial({ roughness: 0.8 }), fleurs.length);
-	fleurs.forEach(([x, z, k], i) => {
-		instFleurs.setMatrixAt(i, m.makeTranslation(x, 0.22, z));
-		instFleurs.setColorAt(i, couleursFleurs[k]);
-	});
-	scene.add(instFleurs);
+	// ------------------------------------------------------------ CHAMPS DE TULIPES (au fond, de part et d'autre de l'axe)
+	// rangées parallèles par bandes de couleur, comme les champs de Hollande
+	for (const sx of [-1, 1]) {
+		const x1 = 6.5, x2 = 31.5, z1 = 69.5, z2 = 80;
+		for (let z = z1, rang = 0; z <= z2; z += 0.42, rang++)
+			for (let x = x1; x <= x2; x += 0.32) fleurs.push([sx * x, z, 4 + (Math.floor(rang / 4) + (sx > 0 ? 2 : 0)) % 6]);
+		// bordure de buis basse autour du champ
+		for (const [cx, cz, l, p] of [[(x1 + x2) / 2, z1 - 0.5, x2 - x1 + 1.2, 0.3], [(x1 + x2) / 2, z2 + 0.5, x2 - x1 + 1.2, 0.3], [x1 - 0.6, (z1 + z2) / 2, 0.3, z2 - z1 + 1.3], [x2 + 0.6, (z1 + z2) / 2, 0.3, z2 - z1 + 1.3]])
+			haiesBasses.push([sx * cx, cz, l, p]);
+		obstacles.push({ x1: sx > 0 ? x1 - 0.9 : -x2 - 0.9, x2: sx > 0 ? x2 + 0.9 : -x1 + 0.9, z1: z1 - 0.8, z2: z2 + 0.8 });
+	}
+	const instHaiesBasses = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 0.35, 1), MAT.haie, haiesBasses.length);
+	haiesBasses.forEach(([x, z, l, p], i) => instHaiesBasses.setMatrixAt(i, m.compose(new THREE.Vector3(x, 0.17, z), q, new THREE.Vector3(l, 1, p))));
+	scene.add(instHaiesBasses);
+	tulipes(scene, fleurs);
 
 	// volutes de buis (demi-anneaux) : le « dessin » de la broderie
 	const geoVolute = new THREE.TorusGeometry(2.2, 0.16, 6, 24, Math.PI);
@@ -76,12 +85,14 @@ export function construireJardin(scene, obstacles) {
 	const ifs = [];
 	for (let z = 16; z <= 76; z += 6) if (Math.abs(z - BASSIN.z) > 8) ifs.push([-4.5, z], [4.5, z]); // pas dans le bassin !
 	for (const { x, z } of PARTERRES) ifs.push([x, z]); // un if au centre de chaque parterre
-	const instIfs = new THREE.InstancedMesh(new THREE.ConeGeometry(0.9, 3.2, 12), new THREE.MeshStandardMaterial({ color: '#244a22', roughness: 0.9 }), ifs.length);
-	ifs.forEach(([x, z], i) => {
-		instIfs.setMatrixAt(i, m.makeTranslation(x, 1.75, z));
-		obstacles.push(carre(x, z, 0.7));
-	});
-	scene.add(instIfs);
+	// if taillé « en pagode » : trois plateaux coniques et une boule au sommet
+	const matIf = new THREE.MeshStandardMaterial({ color: '#244a22', roughness: 0.95, flatShading: true });
+	for (const [geo, y] of [[new THREE.ConeGeometry(0.95, 1.5, 14), 1.05], [new THREE.ConeGeometry(0.72, 1.25, 14), 1.95], [new THREE.ConeGeometry(0.48, 1.05, 14), 2.7], [new THREE.SphereGeometry(0.2, 12, 8), 3.35]]) {
+		const inst = new THREE.InstancedMesh(geo, matIf, ifs.length);
+		ifs.forEach(([x, z], i) => inst.setMatrixAt(i, m.makeTranslation(x, y, z)));
+		scene.add(inst);
+	}
+	ifs.forEach(([x, z]) => obstacles.push(carre(x, z, 0.7)));
 	// socle carré en pierre sous chaque if
 	const instSocles = new THREE.InstancedMesh(new THREE.BoxGeometry(1.3, 0.3, 1.3), MAT.pierreLisse, ifs.length);
 	ifs.forEach(([x, z], i) => instSocles.setMatrixAt(i, m.makeTranslation(x, 0.15, z)));
@@ -90,13 +101,27 @@ export function construireJardin(scene, obstacles) {
 	// ------------------------------------------------------------ ARBRES TAILLÉS EN RIDEAU (bords)
 	const arbres = [];
 	for (let z = 12; z <= 80; z += 5) arbres.push([-42, z], [42, z]);
-	const instTroncs = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.22, 0.3, 2.4, 8), MAT.bois, arbres.length);
-	const instCimes = new THREE.InstancedMesh(new THREE.BoxGeometry(4.2, 4.4, 3.4), new THREE.MeshStandardMaterial({ color: '#2f5f2a', roughness: 0.9 }), arbres.length);
+	// tilleuls : tronc évasé, deux branches maîtresses et une couronne de « boules » de feuillage
+	// aux verts variés (une couleur par instance), un peu différente pour chaque arbre
+	const alea = (() => { let s = 7; return () => ((s = (s * 9301 + 49297) % 233280) / 233280); })();
+	const instTroncs = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.2, 0.36, 3.4, 9), MAT.bois, arbres.length);
+	const instBranches = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.07, 0.14, 1.8, 6), MAT.bois, arbres.length * 2);
+	const touffes = [[0, 0, 0, 1.9], [1.1, -0.5, 0.3, 1.4], [-1.1, -0.4, -0.2, 1.45], [0.2, -0.6, 1.1, 1.35], [-0.3, -0.5, -1.1, 1.35], [0.3, 1.0, 0.2, 1.3], [-0.6, 0.6, 0.6, 1.1]];
+	const instFeuilles = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), new THREE.MeshStandardMaterial({ roughness: 0.95, flatShading: true }), arbres.length * touffes.length);
+	const verts = ['#2f5f2a', '#3a6e2f', '#2a5326', '#467a34', '#35652c'].map((c) => new THREE.Color(c));
+	const e = new THREE.Euler(), sc = new THREE.Vector3();
 	arbres.forEach(([x, z], i) => {
-		instTroncs.setMatrixAt(i, m.makeTranslation(x, 1.2, z));
-		instCimes.setMatrixAt(i, m.makeTranslation(x, 4.5, z));
+		const t = 0.9 + alea() * 0.25; // taille de l'arbre
+		instTroncs.setMatrixAt(i, m.compose(new THREE.Vector3(x, 1.7 * t, z), q.identity(), sc.set(1, t, 1)));
+		for (const s of [-1, 1]) instBranches.setMatrixAt(i * 2 + (s > 0 ? 1 : 0), m.compose(new THREE.Vector3(x + s * 0.45, 3.6 * t, z), q.setFromEuler(e.set(0, alea() * 3, s * 0.55)), sc.set(1, 1, 1)));
+		touffes.forEach(([dx, dy, dz, r], k) => {
+			const j = i * touffes.length + k, rr = r * t * (0.9 + alea() * 0.2);
+			instFeuilles.setMatrixAt(j, m.compose(new THREE.Vector3(x + dx * t, 5.2 * t + dy * t, z + dz * t), q.setFromEuler(e.set(alea(), alea(), alea())), sc.set(rr, rr * 0.9, rr)));
+			instFeuilles.setColorAt(j, verts[Math.floor(alea() * verts.length)]);
+		});
 	});
-	scene.add(instTroncs, instCimes);
+	q.identity();
+	scene.add(instTroncs, instBranches, instFeuilles);
 
 	// ------------------------------------------------------------ BASSIN À VASQUES ET JETS D'EAU
 	const { x: bx, z: bz, rayon } = BASSIN;
@@ -208,4 +233,31 @@ export function construireJardin(scene, obstacles) {
 	}
 
 	return animes;
+}
+
+/**
+ * Plante des tulipes (une liste [x, z, couleur]) avec 3 InstancedMesh seulement :
+ * tiges, feuilles et corolles (une coupe à 6 pétales tournée au tour, ouverte vers le ciel).
+ * Chaque tulipe a sa hauteur et sa petite inclinaison : le champ n'a pas l'air aligné au cordeau.
+ */
+function tulipes(scene, liste) {
+	const couleurs = ['#d1344b', '#f4f1ea', '#8a5cc7', '#f2c14e', '#e8283c', '#ff8fb8', '#ffd23f', '#f4f1ea', '#ff7b2a', '#6a2a8a'].map((c) => new THREE.Color(c));
+	const profil = [[0, 0], [0.04, 0.01], [0.07, 0.05], [0.075, 0.1], [0.06, 0.15], [0.05, 0.16]].map(([a, b]) => new THREE.Vector2(a, b));
+	const geoFleur = new THREE.LatheGeometry(profil, 6); // 6 facettes ≈ 6 pétales
+	const tiges = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.01, 0.014, 1, 5), new THREE.MeshStandardMaterial({ color: '#3f7a2a', roughness: 0.9 }), liste.length);
+	const feuilles = new THREE.InstancedMesh(new THREE.SphereGeometry(0.05, 6, 4), new THREE.MeshStandardMaterial({ color: '#4c8a34', roughness: 0.9 }), liste.length);
+	const fleurs = new THREE.InstancedMesh(geoFleur, new THREE.MeshStandardMaterial({ roughness: 0.55, side: THREE.DoubleSide }), liste.length);
+	const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), p = new THREE.Vector3(), s = new THREE.Vector3();
+	let graine = 11;
+	const r = () => ((graine = (graine * 9301 + 49297) % 233280) / 233280);
+	liste.forEach(([x, z, k], i) => {
+		const h = 0.32 + r() * 0.16, ix = (r() - 0.5) * 0.12, iz = (r() - 0.5) * 0.12, jx = (r() - 0.5) * 0.08, jz = (r() - 0.5) * 0.08;
+		q.setFromEuler(e.set(ix, 0, iz));
+		tiges.setMatrixAt(i, m.compose(p.set(x + jx, h / 2, z + jz), q, s.set(1, h, 1)));
+		// la corolle au bout de la tige inclinée
+		fleurs.setMatrixAt(i, m.compose(p.set(x + jx - iz * h, h - 0.02, z + jz + ix * h), q.setFromEuler(e.set(ix, r() * 6, iz)), s.set(1, 1, 1)));
+		fleurs.setColorAt(i, couleurs[k % couleurs.length]);
+		feuilles.setMatrixAt(i, m.compose(p.set(x + jx, 0.1, z + jz), q.setFromEuler(e.set(0.4, r() * 6, 0)), s.set(0.5, 3, 1.4)));
+	});
+	scene.add(tiges, feuilles, fleurs);
 }
