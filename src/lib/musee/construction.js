@@ -13,7 +13,7 @@ import * as tex from './textures.js';
 import { MAT, creerMateriaux, ajouter } from './materiaux.js';
 import { decorerSalle, facade, porteEntree } from './decor.js';
 import { construireJardin } from './jardin.js';
-import { creerPersonnage } from './personnages.js';
+import { creerPersonnage, HAUTEUR_ASSISE } from './personnages.js';
 import { construireAscenseur } from './ascenseur.js';
 
 const EP = 0.4; // épaisseur des murs
@@ -341,6 +341,38 @@ export function construireMusee(scene) {
 		pnjs.push({ groupe: g, donnees: p });
 		obstacles[p.etage].push({ x1: p.position[0] - 0.4, x2: p.position[0] + 0.4, z1: p.position[1] - 0.4, z2: p.position[1] + 0.4 });
 	});
+
+	// ------------------------------------------------------------ EASTER EGG : LE COUPLE G&G
+	// Assis sur la margelle du bassin du jardin (centre (0, 40), margelle à 6,2 m, dessus à 0,88 m),
+	// côté musée, en diagonale : une fille brune et un garçon brun, tous deux à lunettes,
+	// qui se tiennent la main. Une seule bulle pour les deux : « G&G <3 ».
+	{
+		const angle = -Math.PI * 0.75, rayonMargelle = 6.12, dessus = 0.88;
+		const couple = new THREE.Group();
+		couple.position.set(Math.cos(angle) * rayonMargelle, 0, 40 + Math.sin(angle) * rayonMargelle);
+		couple.rotation.y = Math.atan2(Math.cos(angle), Math.sin(angle)); // dos au bassin, face au musée
+		scene.add(couple);
+		const assis = (options, x) => {
+			const g = creerPersonnage({ assis: true, lunettes: '#2a1a12', sacADos: false, echarpe: false, audioguide: false, chapeau: null, ...options });
+			g.position.set(x, dessus - HAUTEUR_ASSISE * g.scale.x, 0);
+			g.userData.immobile = true;
+			couple.add(g);
+			pnjs.push({ groupe: g, donnees: null }); // animé (respiration, clignements), sans bulle propre
+			return g;
+		};
+		const fille = assis({ graine: 1404, peau: '#f1cfb0', cheveux: '#3a2416', coiffure: 'long', couleur: '#7a2e4a', pantalon: '#2a3a5a', chaussures: '#e8e4dc', yeux: '#4a2f1a', taille: 0.95 }, -0.29);
+		const garcon = assis({ graine: 1405, peau: '#e0b48f', cheveux: '#3a2416', coiffure: 'court', couleur: '#2f4a6b', pantalon: '#2a2a33', chaussures: '#151515', yeux: '#4a2f1a', taille: 1.02, chemise: true }, 0.29);
+		// ils se tiennent la main entre eux deux…
+		const [, mainFille] = fille.userData.parties.bras, [mainGarcon] = garcon.userData.parties.bras;
+		mainFille.rotation.set(-0.3, 0, 0.5);
+		mainGarcon.rotation.set(-0.3, 0, -0.5);
+		// … et se regardent (la tête de la fille penche vers l'épaule du garçon)
+		fille.userData.parties.tete.rotation.z = -0.18;
+		fille.userData.lacetRepos = 0.55;
+		garcon.userData.lacetRepos = -0.5;
+		// la bulle partagée : un « PNJ » invisible au centre du couple (le bassin bloque déjà le passage)
+		pnjs.push({ groupe: couple, donnees: { etage: 0, fr: 'G&G <3', en: 'G&G <3' } });
+	}
 
 	// ------------------------------------------------------------ TOIT-TERRASSE
 	const toit = salles.find((s) => s.toit);

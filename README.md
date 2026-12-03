@@ -47,7 +47,7 @@ Une page peut aussi devenir « fournisseur d’indices » : `aide.fournisseur = 
 |---|---|
 | Rez-de-chaussée | Grand hall (Minerve, gardien détective, accueil, colonne d’ascenseur, porte ouverte sur le jardin) · Galerie 2006–2016 · Galerie 2016–2026 · Salle des archives chiffrées (escape game) |
 | 1er étage | Rotonde · Galerie 2026–2036 · Galerie 2036–2046 (souvenirs du futur, marqués ✦ fiction) · Salle des voyages (maquette du tunnel → traversée + quiz) |
-| Jardin | Jardin à la française (on y sort par le hall) : parterres de broderie, bassin à vasques, orangers, 3 statues-œuvres |
+| Jardin | Jardin à la française (on y sort par le hall) : parterres de broderie, bassin à vasques (et, assis sur sa margelle, un petit easter egg : le couple « G&G <3 »), orangers, 3 statues-œuvres |
 | Toit | Observatoire : télescope, constellations (dont un easter egg) |
 
 Commandes : clic sur la vue pour capturer la souris, ZQSD / WASD / flèches, Maj pour courir, E ou clic pour examiner. Sur téléphone : glisser à gauche pour marcher, à droite pour regarder, toucher une œuvre. Ascenseur : clic sur la gaine ou son bouton d’appel → la cabine arrive, les portes s’ouvrent, on entre, on choisit l’étage (boutons à droite, Échap pour ressortir), on monte, ding, on sort. Avec « réduire les animations », c’est instantané. Bouton « Visite guidée » : passe d’œuvre en œuvre, avec lecture à voix haute en option.

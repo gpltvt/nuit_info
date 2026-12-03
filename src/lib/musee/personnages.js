@@ -294,7 +294,9 @@ export function animerPersonnage(g, t, cible) {
 	p.yeux.forEach((oeil) => (oeil.scale.y = ouverture));
 	// regard : si le visiteur est à moins de 4 m, il se tourne doucement vers lui pour lui parler ;
 	// sinon il observe autour de lui
-	let lacet = Math.sin(tt * 0.25) * 0.5, hochement = 0;
+	// lacetRepos : direction où le personnage regarde au repos (le couple se regarde)
+	const repos = g.userData.lacetRepos;
+	let lacet = repos === undefined ? Math.sin(tt * 0.25) * 0.5 : repos + Math.sin(tt * 0.25) * 0.12, hochement = 0;
 	if (cible) {
 		const dx = cible.x - g.position.x, dz = cible.z - g.position.z;
 		if (Math.hypot(dx, dz) < 4) {
