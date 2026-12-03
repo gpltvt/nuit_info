@@ -1,6 +1,7 @@
 <!--
 	 Mode « Traversée sous la Manche » (défi Eurotunnel)
-	- Une simulation de trajet (vitesse réelle ou accélérée) déclenche des événements :
+	- Une animation du trajet (Animation.svelte : la Manche en coupe + la vue par la fenêtre),
+	  en vitesse réelle ou accélérée, déclenche des événements :
 	  tunnel → mode sombre, frontière → anglais, secousses, coupure réseau.
 	- Tout fonctionne hors ligne grâce au service worker (src/service-worker.js).
 	- Activités familiales sans connexion : quiz, escape game, détective.
@@ -11,28 +12,35 @@
 	import { reglages, reseau, appliquerReglages } from '#lib/etat.svelte.js';
 	import { dire } from '#lib/mascotte/mascotte.svelte.js';
 	import Quiz from '#lib/traversee/Quiz.svelte';
+	import Animation from '#lib/traversee/Animation.svelte';
 	import { scenario, DUREE_MINUTES } from '#lib/traversee/scenario.js';
 
-	let minute = $state(0);
+	let minute = $state(0); // nombre à virgule : le train avance en continu
 	let enRoute = $state(false);
 	let accelere = $state(true); // accéléré : 1 minute de trajet = 2 secondes
 	let journal = $state([]); // événements déjà passés
-	let minuteur;
+	let secousses = $state(0); // +1 à chaque secousse : l'animation tremble
+	let minuteur, debut, derniere;
 
-	let pourcentage = $derived((minute / DUREE_MINUTES) * 100);
+	let minuteEntiere = $derived(Math.floor(minute));
 	let sousLaMer = $derived(minute >= 3 && minute < 32);
 
 	function demarrer() {
 		minute = 0;
 		journal = [];
+		derniere = -1;
+		debut = Date.now();
 		enRoute = true;
-		declencher(0);
-		minuteur = setInterval(avancer, accelere ? 2000 : 60000);
+		avancer();
+		// toutes les 1/4 s (marche aussi si l'onglet passe en arrière-plan : on rattrape)
+		minuteur = setInterval(avancer, 250);
 	}
 
 	function avancer() {
-		minute++;
-		declencher(minute);
+		const msParMinute = accelere ? 2000 : 60000;
+		minute = Math.min(DUREE_MINUTES, (Date.now() - debut) / msParMinute);
+		// on joue chaque minute passée une seule fois, dans l'ordre
+		while (derniere < Math.floor(minute)) declencher(++derniere);
 		if (minute >= DUREE_MINUTES) arreter();
 	}
 
@@ -74,6 +82,7 @@
 	}
 
 	function secouer() {
+		secousses++;
 		document.body.classList.remove('tremble');
 		void document.body.offsetWidth; // astuce pour relancer l'animation CSS
 		document.body.classList.add('tremble');
@@ -91,12 +100,11 @@
 
 <!-- Le trajet -->
 <section class="carte trajet" class:sousLaMer>
-	<div class="rail" role="progressbar" aria-valuemin="0" aria-valuemax={DUREE_MINUTES} aria-valuenow={minute} aria-label={tr('Avancement du trajet', 'Journey progress')}>
-		<span class="gare">🇫🇷 Coquelles</span>
-		<span class="train" style="left: {pourcentage}%"></span>
-		<span class="gare droite">Folkestone 🇬🇧</span>
+	<Animation {minute} {secousses} />
+	<div class="rail" role="progressbar" aria-valuemin="0" aria-valuemax={DUREE_MINUTES} aria-valuenow={minuteEntiere} aria-label={tr('Avancement du trajet', 'Journey progress')}>
+		<span class="avance" style="width: {(minute / DUREE_MINUTES) * 100}%"></span>
 	</div>
-	<p class="minute">{minute} / {DUREE_MINUTES} min {sousLaMer ? '🌊' : '☀️'}</p>
+	<p class="minute">{minuteEntiere} / {DUREE_MINUTES} min {sousLaMer ? '🌊' : '☀️'}</p>
 
 	{#if enRoute}
 		<button class="bouton secondaire" onclick={arreter}>⏹ {tr('Arrêter', 'Stop')}</button>
@@ -126,10 +134,8 @@
 <style>
 	.trajet { transition: background 0.6s; }
 	.trajet.sousLaMer { background: linear-gradient(180deg, #0b2a44, #06131f); color: #e8edf2; }
-	.rail { position: relative; height: 3rem; border-bottom: 4px dashed var(--bord); margin: 1rem 0; }
-	.gare { position: absolute; bottom: 0.3rem; font-size: 0.85rem; }
-	.droite { right: 0; }
-	.train { position: absolute; bottom: -0.4rem; font-size: 2rem; transform: translateX(-50%); transition: left 1s linear; }
+	.rail { height: 0.5rem; background: var(--bord); border-radius: 999px; overflow: hidden; }
+	.avance { display: block; height: 100%; background: #d1344b; }
 	.minute { font-weight: 700; font-size: 1.2rem; }
 	.journal { max-height: 12rem; overflow-y: auto; padding-left: 1.2rem; font-size: 0.9rem; }
 	.activites { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; }
