@@ -105,21 +105,8 @@ export function decorerSalle(scene, obstacles, salle, cx, cz, base) {
 	}
 
 	if (salle.escape) {
-		// étagères d'archives le long des murs est et ouest, remplies de boîtes colorées
-		const couleurs = ['#8a6d3b', '#5a6b7a', '#7a3a3a', '#3a5a4a', '#c9b79c'].map((c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.8 }));
-		for (const sx of [-1, 1]) {
-			const x = cx + sx * (INT - 0.4), z1 = cz - 4.5, z2 = cz + 4.5;
-			ajouter(scene, new THREE.BoxGeometry(0.7, 3.2, z2 - z1), MAT.bois, x + sx * 0.05, base + 1.6, (z1 + z2) / 2).scale.set(0.15, 1, 1);
-			for (let etagere = 0; etagere < 4; etagere++) {
-				const y = base + 0.2 + etagere * 0.8;
-				ajouter(scene, new THREE.BoxGeometry(0.7, 0.05, z2 - z1), MAT.bois, x, y, (z1 + z2) / 2);
-				for (let k = 0; k < 14; k++) {
-					const hauteur = 0.45 + ((k * 7 + etagere * 3) % 5) * 0.05;
-					ajouter(scene, new THREE.BoxGeometry(0.5, hauteur, 0.5), couleurs[(k + etagere) % 5], x, y + 0.03 + hauteur / 2, z1 + 0.35 + k * 0.62);
-				}
-			}
-			obstacles[salle.etage].push({ x1: x - 0.45, x2: x + 0.45, z1, z2 });
-		}
+		// bibliothèques d'archives le long des murs est et ouest (voir rayonnages() plus bas)
+		rayonnages(scene, obstacles[salle.etage], cx, cz, base);
 	}
 }
 
@@ -205,4 +192,106 @@ export function porteEntree(scene, obstacles, { fixe, o, base, signe = 1 }) {
 	ajouter(scene, new THREE.BoxGeometry(largeur, 0.18, 2.9), MAT.pierreLisse, x0, base + 5.62, dehors + signe * 1.4);
 	// paillasson
 	ajouter(scene, new THREE.BoxGeometry(o.largeur - 0.4, 0.02, 1.2), MAT.velours, x0, base + 0.02, dehors + signe * 1.2);
+}
+
+// ------------------------------------------------------------ BIBLIOTHÈQUE DE LA SALLE DES ARCHIVES (RGPD)
+// Des vrais livres : dos de cuir aux nerfs dorés et titres sur le thème des données personnelles,
+// piles couchées, boîtes d'archives, quelques livres penchés et une échelle de bibliothèque.
+// Les livres sont regroupés par modèle de dos dans des InstancedMesh : quelques appels de dessin
+// pour des centaines de livres.
+const TITRES = ['RGPD', 'Art. 5', 'Art. 17', 'Consentement', 'Vie privée', 'CNIL', 'Données', 'Droit d’accès', 'Droit à l’oubli', 'Chiffrement', 'Cookies ?', 'Portabilité', 'Minimisation', 'Archives 2046'];
+const CUIRS = ['#6e1f22', '#1f3a5a', '#2f4a2a', '#5a3a1e', '#3a2a4a', '#7a5a2a', '#1a1a1a', '#8a3a2a'];
+
+function rayonnages(scene, obstacles, cx, cz, base) {
+	let graine = 42;
+	const r = () => ((graine = (graine * 9301 + 49297) % 233280) / 233280);
+	const pages = new THREE.MeshStandardMaterial({ color: '#efe4c8', roughness: 0.9 });
+	// un modèle = matériaux des 6 faces d'une boîte : [+x, -x, +y, -y, +z, -z] ; le dos est sur ±x selon le mur
+	const modeles = TITRES.map((titre, i) => {
+		const cuir = CUIRS[i % CUIRS.length];
+		const couverture = new THREE.MeshStandardMaterial({ color: cuir, roughness: 0.55 });
+		const dos = new THREE.MeshStandardMaterial({ map: tex.dosDeLivre(titre, cuir), roughness: 0.5 });
+		return { couverture, dos, matrices: { '1': [], '-1': [] } };
+	});
+	const boite = { mats: null, matrices: { '1': [], '-1': [] } };
+	const carton = new THREE.MeshStandardMaterial({ color: '#b89a6a', roughness: 0.95 });
+	const etiquette = new THREE.MeshStandardMaterial({ map: tex.boiteArchives(), roughness: 0.9 });
+	const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), p = new THREE.Vector3(), sc = new THREE.Vector3();
+
+	for (const sx of [-1, 1]) {
+		const x = cx + sx * (INT - 0.4), z1 = cz - 4.5, z2 = cz + 4.5;
+		ajouter(scene, new THREE.BoxGeometry(0.7, 3.2, z2 - z1), MAT.bois, x + sx * 0.05, base + 1.6, (z1 + z2) / 2).scale.set(0.15, 1, 1);
+		// montants et corniche moulurée du meuble
+		for (const z of [z1, (z1 + z2) / 2, z2]) ajouter(scene, new THREE.BoxGeometry(0.72, 3.3, 0.08), MAT.bois, x, base + 1.65, z);
+		ajouter(scene, new THREE.BoxGeometry(0.8, 0.12, z2 - z1 + 0.2), MAT.bois, x, base + 3.32, (z1 + z2) / 2);
+		const avant = (d) => x - sx * (0.3 - d / 2); // centre d'un livre de profondeur d, aligné sur le bord avant
+		for (let etagere = 0; etagere < 4; etagere++) {
+			const y = base + 0.2 + etagere * 0.8;
+			ajouter(scene, new THREE.BoxGeometry(0.7, 0.05, z2 - z1), MAT.bois, x, y, (z1 + z2) / 2);
+			ajouter(scene, new THREE.BoxGeometry(0.03, 0.06, z2 - z1), MAT.or, x - sx * 0.35, y, (z1 + z2) / 2); // baguette dorée
+			let z = z1 + 0.08, penche = 0;
+			while (z < z2 - 0.12) {
+				if (Math.abs(z - (z1 + z2) / 2) < 0.08) { z += 0.1; continue; } // montant central
+				const t = r();
+				if (t < 0.05) { z += 0.12 + r() * 0.15; penche = r() < 0.5 ? 1 : 0; continue; } // un trou : le livre suivant penche
+				if (t < 0.12 && z < z2 - 0.5) {
+					// pile de livres couchés
+					const n = 2 + Math.floor(r() * 3);
+					let yy = y + 0.025;
+					for (let k = 0; k < n; k++) {
+						const md = modeles[Math.floor(r() * modeles.length)], h = 0.05 + r() * 0.03, d = 0.28 + r() * 0.06;
+						md.matrices[sx].push(m.compose(p.set(avant(d), yy + h / 2, z + 0.22), q.setFromEuler(e.set(Math.PI / 2, 0, 0)), sc.set(d, 0.38 + r() * 0.06, h)).clone()); // couché : la hauteur du livre devient sa longueur
+						yy += h;
+					}
+					z += 0.46;
+					continue;
+				}
+				if (t < 0.19 && z < z2 - 0.4) {
+					// boîte d'archives en carton avec son étiquette
+					boite.matrices[sx].push(m.compose(p.set(avant(0.4), y + 0.025 + 0.19, z + 0.17), q.identity(), sc.set(0.4, 0.38, 0.32)).clone());
+					z += 0.36;
+					continue;
+				}
+				// un livre debout
+				const md = modeles[Math.floor(r() * modeles.length)];
+				const ep = 0.045 + r() * 0.07, h = 0.34 + r() * 0.22, d = 0.24 + r() * 0.1;
+				const angle = penche ? 0.28 : 0;
+				const dz = penche ? Math.sin(angle) * h / 2 : 0;
+				md.matrices[sx].push(m.compose(p.set(avant(d), y + 0.025 + (h / 2) * Math.cos(angle), z + ep / 2 + dz), q.setFromEuler(e.set(-angle, 0, 0)), sc.set(d, h, ep)).clone());
+				z += ep + 0.004 + dz * 2;
+				penche = 0;
+			}
+		}
+		obstacles.push({ x1: x - 0.45, x2: x + 0.45, z1, z2 });
+	}
+	// échelle de bibliothèque appuyée contre le meuble est
+	const echelle = new THREE.Group();
+	const xe = cx + (INT - 0.4) - 0.6;
+	for (const dz of [-0.25, 0.25]) ajouter(echelle, new THREE.BoxGeometry(0.05, 3.3, 0.05), MAT.boisClair, 0, 1.65, dz);
+	for (let k = 0; k < 9; k++) ajouter(echelle, new THREE.CylinderGeometry(0.02, 0.02, 0.5, 8), MAT.boisClair, 0, 0.3 + k * 0.35, 0).rotation.x = Math.PI / 2;
+	echelle.position.set(xe, base, cz + 1.5);
+	echelle.rotation.z = -0.18;
+	scene.add(echelle);
+
+	// une InstancedMesh par modèle et par mur (le dos du livre regarde la salle)
+	const geo = new THREE.BoxGeometry(1, 1, 1);
+	const poser = (mats, matrices) => {
+		if (!matrices.length) return;
+		const inst = new THREE.InstancedMesh(geo, mats, matrices.length);
+		matrices.forEach((mm, i) => inst.setMatrixAt(i, mm));
+		scene.add(inst);
+	};
+	for (const md of modeles)
+		for (const sx of [-1, 1]) {
+			// face +x (indice 0) ou -x (indice 1) côté salle = le dos ; dessus/dessous = tranche des pages
+			const mats = [md.couverture, md.couverture, pages, pages, md.couverture, md.couverture];
+			mats[sx > 0 ? 1 : 0] = md.dos;
+			mats[sx > 0 ? 0 : 1] = pages;
+			poser(mats, md.matrices[sx]);
+		}
+	for (const sx of [-1, 1]) {
+		const mats = [carton, carton, carton, carton, carton, carton];
+		mats[sx > 0 ? 1 : 0] = etiquette;
+		poser(mats, boite.matrices[sx]);
+	}
 }

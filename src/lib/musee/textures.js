@@ -486,3 +486,65 @@ export function enseigne(texte, fond = '#1d232b', couleur = '#f2c14e', l = 512, 
 		c.fillText(texte, l / 2, h / 2 + 2, l - 30);
 	});
 }
+
+/** Dos d'un livre relié cuir : arrondi ombré, nerfs et filets dorés, titre doré écrit en long */
+export function dosDeLivre(titre, cuir) {
+	return texture(64, 256, (c, l, h) => {
+		const g = c.createLinearGradient(0, 0, l, 0); // le dos est bombé : bords plus sombres
+		g.addColorStop(0, 'rgba(0,0,0,0.55)');
+		g.addColorStop(0.35, 'rgba(255,255,255,0.12)');
+		g.addColorStop(1, 'rgba(0,0,0,0.6)');
+		c.fillStyle = cuir;
+		c.fillRect(0, 0, l, h);
+		c.fillStyle = g;
+		c.fillRect(0, 0, l, h);
+		// nerfs (bourrelets) et filets dorés
+		for (const y of [18, 40, 216, 238]) {
+			c.fillStyle = 'rgba(0,0,0,0.35)';
+			c.fillRect(0, y + 3, l, 3);
+			c.fillStyle = '#d8b04a';
+			c.fillRect(0, y, l, 3);
+		}
+		// pièce de titre (rectangle plus sombre) et titre doré
+		c.fillStyle = 'rgba(0,0,0,0.35)';
+		c.fillRect(6, 56, l - 12, 144);
+		c.strokeStyle = '#d8b04a';
+		c.lineWidth = 1.5;
+		c.strokeRect(9, 59, l - 18, 138);
+		c.save();
+		c.translate(l / 2, 128);
+		c.rotate(-Math.PI / 2);
+		c.fillStyle = '#f0cf6a';
+		c.font = 'bold 20px Georgia, serif';
+		c.textAlign = 'center';
+		c.textBaseline = 'middle';
+		c.fillText(titre, 0, 1, 130);
+		c.restore();
+		// petit fleuron
+		c.fillStyle = '#d8b04a';
+		c.beginPath();
+		c.arc(l / 2, 228 - 0, 3, 0, Math.PI * 2);
+		c.fill();
+	});
+}
+
+/** Face d'une boîte d'archives : carton, trou de préhension et étiquette manuscrite */
+export function boiteArchives() {
+	return texture(128, 128, (c, l, h) => {
+		c.fillStyle = '#b89a6a';
+		c.fillRect(0, 0, l, h);
+		c.fillStyle = '#f4efe2';
+		c.fillRect(18, 30, l - 36, 56);
+		c.strokeStyle = '#8a6a3a';
+		c.strokeRect(18, 30, l - 36, 56);
+		c.fillStyle = '#2a2a6a';
+		c.font = 'italic 15px Georgia, serif';
+		c.textAlign = 'center';
+		c.fillText('Dossiers', l / 2, 52);
+		c.fillText('RGPD · 2046', l / 2, 74);
+		c.fillStyle = '#5a4020';
+		c.beginPath();
+		c.ellipse(l / 2, 106, 18, 6, 0, 0, Math.PI * 2);
+		c.fill();
+	});
+}

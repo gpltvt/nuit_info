@@ -45,7 +45,7 @@ Une page peut aussi devenir « fournisseur d’indices » : `aide.fournisseur = 
 
 | Étage | Salles |
 |---|---|
-| Rez-de-chaussée | Grand hall (Minerve, gardien détective, accueil, colonne d’ascenseur, porte ouverte sur le jardin) · Galerie 2006–2016 · Galerie 2016–2026 · Salle des archives chiffrées (escape game) |
+| Rez-de-chaussée | Grand hall (Minerve, gardien détective, accueil, colonne d’ascenseur, porte ouverte sur le jardin) · Galerie 2006–2016 · Galerie 2016–2026 · Salle des archives chiffrées (escape game, bibliothèque de livres reliés sur le RGPD) |
 | 1er étage | Rotonde · Galerie 2026–2036 · Galerie 2036–2046 (souvenirs du futur, marqués ✦ fiction) · Salle des voyages (maquette du tunnel → traversée + quiz) |
 | Jardin | Jardin à la française (on y sort par le hall) : parterres de broderie plantés de tulipes, champs de tulipes en bandes de couleur, tilleuls et ifs taillés en pagode, bassin à vasques (et, assis sur sa margelle, un petit easter egg : le couple « G&G <3 »), orangers, 3 statues-œuvres |
 | Toit | Observatoire : télescope, constellations (dont un easter egg) |
