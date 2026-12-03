@@ -24,7 +24,7 @@ Note : en SvelteKit 3, la configuration est dans `vite.config.js` (plus de `svel
 | 🦉 Mascotte (CESI Arras) | `src/lib/mascotte/mascotte.svelte.js` (cerveau : `dire()`, conseils par page), `Mascotte.svelte` (dessin + bulle) |
 | ⚖️ RGPD / LCEN (IUT Bayonne) | `src/routes/mentions-legales`, `src/routes/confidentialite`, `src/lib/rgpd/Partage.svelte`, `src/lib/rgpd/audience.js`, `src/routes/api/visite/+server.js`, `src/routes/stats` |
 | 🔐 Escape game (AMAN) | `src/lib/escape/enigmes.js` (les énigmes), `EscapeGame.svelte` (salle des archives du musée + page `/escape`) |
-| 🚆 Traversée (Eurotunnel) | maquette du tunnel dans la salle des voyages (1er étage), `src/lib/traversee/Animation.svelte` (animation : la Manche en coupe avec le train dans le tunnel + vue par la fenêtre, en canvas, hors ligne), `src/lib/traversee/scenario.js` (événements + quiz), `Quiz.svelte`, `src/routes/traversee/+page.svelte`, `src/service-worker.js` (hors ligne), `static/manifest.webmanifest` |
+| 🚆 Traversée (Eurotunnel) | maquette du tunnel dans la salle des voyages (1er étage), `src/lib/traversee/Animation.svelte` (animation : la Manche en coupe avec le train dans le tunnel + vue par la fenêtre, en canvas, hors ligne ; trajet dans les deux sens, ferry 1 h 30 donc plus lent que la navette), `src/lib/traversee/scenario.js` (événements + quiz), `Quiz.svelte`, `src/routes/traversee/+page.svelte`, `src/service-worker.js` (hors ligne), `static/manifest.webmanifest` |
 | 🕵️ Détective (DELIWRAPP) | `src/lib/detective/moteur.js` (règles, verdict, emplacement IA), `Detective.svelte` (gardien du hall + page `/detective`) |
 | Commun | `src/lib/etat.svelte.js` (thème, langue, mascotte muette), `src/lib/i18n.js` (FR/EN), `src/app.css` (couleurs, mode sombre, tremblement) |
 

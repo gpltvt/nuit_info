@@ -13,13 +13,15 @@
 	import { dire } from '#lib/mascotte/mascotte.svelte.js';
 	import Quiz from '#lib/traversee/Quiz.svelte';
 	import Animation from '#lib/traversee/Animation.svelte';
-	import { scenario, DUREE_MINUTES } from '#lib/traversee/scenario.js';
+	import { scenarioPour, DUREE_MINUTES } from '#lib/traversee/scenario.js';
 
 	let minute = $state(0); // nombre à virgule : le train avance en continu
 	let enRoute = $state(false);
 	let accelere = $state(true); // accéléré : 1 minute de trajet = 2 secondes
 	let journal = $state([]); // événements déjà passés
 	let secousses = $state(0); // +1 à chaque secousse : l'animation tremble
+	let sens = $state('fr-uk'); // 'fr-uk' : France → Royaume-Uni, 'uk-fr' : Royaume-Uni → France
+	let scenario = $derived(scenarioPour(sens));
 	let minuteur, debut, derniere;
 
 	let minuteEntiere = $derived(Math.floor(minute));
@@ -65,7 +67,7 @@
 				reglages.theme = 'sombre';
 				break;
 			case 'frontiere':
-				reglages.langue = reglages.langue === 'fr' ? 'en' : 'fr';
+				if (!ev.langue) reglages.langue = reglages.langue === 'fr' ? 'en' : 'fr';
 				break;
 			case 'secousse':
 				secouer();
@@ -78,6 +80,7 @@
 				reseau.enLigne = navigator.onLine; // on revient à l'état réel
 				break;
 		}
+		if (ev.langue) reglages.langue = ev.langue; // langue du pays où l'on se trouve
 		appliquerReglages();
 	}
 
@@ -100,7 +103,7 @@
 
 <!-- Le trajet -->
 <section class="carte trajet" class:sousLaMer>
-	<Animation {minute} {secousses} />
+	<Animation {minute} {secousses} {sens} />
 	<div class="rail" role="progressbar" aria-valuemin="0" aria-valuemax={DUREE_MINUTES} aria-valuenow={minuteEntiere} aria-label={tr('Avancement du trajet', 'Journey progress')}>
 		<span class="avance" style="width: {(minute / DUREE_MINUTES) * 100}%"></span>
 	</div>
@@ -109,6 +112,11 @@
 	{#if enRoute}
 		<button class="bouton secondaire" onclick={arreter}>⏹ {tr('Arrêter', 'Stop')}</button>
 	{:else}
+		<fieldset class="sens">
+			<legend>{tr('Sens du trajet', 'Direction')}</legend>
+			<label><input type="radio" bind:group={sens} value="fr-uk" /> 🇫🇷 {tr('France → Royaume-Uni', 'France → United Kingdom')}</label>
+			<label><input type="radio" bind:group={sens} value="uk-fr" /> 🇬🇧 {tr('Royaume-Uni → France', 'United Kingdom → France')}</label>
+		</fieldset>
 		<label><input type="checkbox" bind:checked={accelere} /> {tr('Mode accéléré (1 min = 2 s)', 'Fast mode (1 min = 2 s)')}</label>
 		<button class="bouton" onclick={demarrer}>▶ {tr('Démarrer la traversée', 'Start the crossing')}</button>
 	{/if}
@@ -141,4 +149,5 @@
 	.activites { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; }
 	.lien { text-decoration: none; color: var(--texte); }
 	label { margin-right: 0.5rem; }
+	.sens { border: 1px solid var(--bord); border-radius: 8px; margin: 0.5rem 0; }
 </style>

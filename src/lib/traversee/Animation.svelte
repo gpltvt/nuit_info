@@ -6,7 +6,8 @@
 	   Le train suit le tunnel sous la mer ; les événements du scénario sont des
 	   fanions sur la voie ; bateau, mouettes, poissons et vagues vivent au-dessus.
 	 - la FENÊTRE : ce que l'on voit depuis le train (champs, puis lumières du tunnel).
-	Props : minute (nombre à virgule, 0 → 35), secousses (compteur : +1 = le train tremble).
+	Props : minute (nombre à virgule, 0 → 35), secousses (compteur : +1 = le train tremble),
+	sens ('fr-uk' ou 'uk-fr'). Le ferry, lui, met 1 h 30 : le train le double toujours.
 	Si l'utilisateur préfère réduire les animations : pas de vagues ni de défilement,
 	le dessin ne change que quand le train avance.
 -->
@@ -15,7 +16,8 @@
 	import { tr } from '#lib/i18n.js';
 	import { scenario, DUREE_MINUTES } from '#lib/traversee/scenario.js';
 
-	let { minute = 0, secousses = 0 } = $props();
+	let { minute = 0, secousses = 0, sens = 'fr-uk' } = $props();
+	const direction = () => (sens === 'uk-fr' ? -1 : 1); // +1 : vers la droite (l'Angleterre)
 
 	let coupe, fenetre;
 	let tremblementJusqua = 0;
@@ -24,9 +26,11 @@
 	const minuteDe = (type, defaut) => scenario.find((e) => e.type === type)?.minute ?? defaut;
 	const M_TUNNEL = minuteDe('tunnel', 3), M_SORTIE = minuteDe('sortie', 32), M_FRONTIERE = minuteDe('frontiere', 18);
 
-	// Position horizontale (0 → 1) du train à une minute donnée : de Coquelles (0,05) à Folkestone (0,95)
-	const xDe = (m) => 0.05 + 0.9 * (m / DUREE_MINUTES);
-	const X_ENTREE = xDe(M_TUNNEL), X_SORTIE = xDe(M_SORTIE);
+	// Position horizontale (0 → 1) du train à une minute donnée : Coquelles est à 0,05, Folkestone à 0,95
+	const xDe = (m) => (sens === 'uk-fr' ? 0.95 - 0.9 * (m / DUREE_MINUTES) : 0.05 + 0.9 * (m / DUREE_MINUTES));
+	// le tunnel est au même endroit dans les deux sens : entrée côté France, sortie côté Angleterre
+	const X_ENTREE = 0.05 + 0.9 * (M_TUNNEL / DUREE_MINUTES), X_SORTIE = 0.05 + 0.9 * (M_SORTIE / DUREE_MINUTES);
+	const DUREE_FERRY = 90; // minutes : le bateau est bien plus lent que la navette (35 min)
 	const COTE_FR = 0.21, COTE_UK = 0.79; // les falaises
 
 	// Vitesse affichée (km/h) : accélère au départ, freine à l'arrivée, 140 km/h dans le tunnel
@@ -162,9 +166,11 @@
 		terminal(c, px(0.05), sol, 'Coquelles');
 		terminal(c, px(0.95), sol - 6, 'Folkestone');
 
-		// bateau et mouettes au-dessus de la mer
-		const xb = COTE_FR + 0.08 + ((t * 0.006) % 0.45);
-		bateau(c, px(xb), mer);
+		// le ferry part en même temps que le train, dans le même sens, mais met 1 h 30
+		const trajetFerry = Math.min(1, minute / DUREE_FERRY), largeurMer = COTE_UK - COTE_FR - 0.08;
+		const xb = direction() > 0 ? COTE_FR + 0.04 + trajetFerry * largeurMer : COTE_UK - 0.04 - trajetFerry * largeurMer;
+		bateau(c, px(xb), mer + Math.sin(t * 1.5) * 1.2, direction());
+		texte(c, 'Ferry · 1 h 30', px(xb), mer - 30, 10, '#1d232b');
 		for (let i = 0; i < 3; i++) mouette(c, px(0.3 + i * 0.12 + Math.sin(t * 0.3 + i) * 0.02), Hc * (0.18 + i * 0.03), t + i);
 
 		// frontière, au milieu de la Manche
@@ -212,11 +218,13 @@
 		// le train : 4 voitures qui suivent la pente du tunnel
 		const xt = xDe(minute);
 		const dansTunnel = xt > X_ENTREE && xt < X_SORTIE;
+		const d = direction();
 		for (let v = 0; v < 4; v++) {
-			const xv = xt - v * 0.02, a = Math.atan2(yTunnel(xv + 0.003) - yTunnel(xv - 0.003), px(0.006));
+			const xv = xt - d * v * 0.02, pente = (yTunnel(xv + 0.003) - yTunnel(xv - 0.003)) / px(0.006);
 			c.save();
 			c.translate(px(xv), yTunnel(xv) - 4);
-			c.rotate(a);
+			c.scale(d, 1); // le train regarde dans le sens du trajet
+			c.rotate(Math.atan2(d * pente, 1));
 			boite(c, -9, -5, 17, 9, 2, v === 0 ? '#e9e9e9' : '#f4f4f4');
 			c.fillStyle = '#d1344b';
 			c.fillRect(-9, 0, 17, 2);
@@ -226,11 +234,11 @@
 		}
 		if (dansTunnel) {
 			// phares qui éclairent le tunnel devant le train
-			const g = c.createRadialGradient(px(xt) + 10, yTunnel(xt) - 4, 1, px(xt) + 10, yTunnel(xt) - 4, 30);
+			const g = c.createRadialGradient(px(xt) + d * 10, yTunnel(xt) - 4, 1, px(xt) + d * 10, yTunnel(xt) - 4, 30);
 			g.addColorStop(0, 'rgba(255,240,180,0.8)');
 			g.addColorStop(1, 'rgba(255,240,180,0)');
 			c.fillStyle = g;
-			c.fillRect(px(xt) - 20, yTunnel(xt) - 34, 60, 60);
+			c.fillRect(px(xt) + d * 10 - 30, yTunnel(xt) - 34, 60, 60);
 		}
 
 		// étiquettes
@@ -364,7 +372,11 @@
 		c.lineTo(x - sens * 10, y + 3);
 		c.fill();
 	}
-	function bateau(c, x, y) {
+	function bateau(c, x, y, sens = 1) {
+		c.save();
+		c.translate(x, 0);
+		c.scale(sens, 1);
+		x = 0;
 		c.fillStyle = '#e9e9e9';
 		c.beginPath();
 		c.moveTo(x - 22, y - 8);
@@ -376,6 +388,7 @@
 		c.fillRect(x - 10, y - 15, 18, 7);
 		c.fillStyle = '#1d232b';
 		c.fillRect(x + 2, y - 21, 4, 6);
+		c.restore();
 	}
 	function mouette(c, x, y, t) {
 		const battement = Math.sin(t * 6) * 3;
