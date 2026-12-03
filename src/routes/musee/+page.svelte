@@ -35,7 +35,7 @@
 
 	onMount(() => {
 		let detruit = false;
-		// Un clic sur Taupi redonne le conseil de la salle où l'on se trouve
+		// Un clic sur Minerve redonne le conseil de la salle où l'on se trouve
 		aide.fournisseur = () => (salle ? L(salle.guide) : tr('Entre dans le musée, je t’attends dans le hall !', 'Come in, I’m waiting in the hall!'));
 		// Three.js est lourd : on ne le charge que sur cette page, et seulement dans le navigateur
 		import('#lib/musee/moteur.js')
@@ -189,8 +189,8 @@
 				<p class="date">2046 → 2026</p>
 				<h1 id="titre-intro">{tr('Le musée des réussites de l’Humanité', 'The museum of humanity’s achievements')}</h1>
 				<p>{tr(
-					'Tu reviens de 2046. Tes souvenirs du futur s’effacent déjà… Heureusement, Taupi a tout rangé dans ce musée : vingt ans de découvertes, d’inventions et d’aventures humaines, de 2006 à 2046.',
-					'You are back from 2046. Your memories of the future are already fading… Luckily, Taupi stored everything in this museum: twenty years of discoveries, inventions and human adventures, from 2006 to 2046.'
+					'Tu reviens de 2046. Tes souvenirs du futur s’effacent déjà… Heureusement, Minerve la chouette a tout rangé dans ce musée : vingt ans de découvertes, d’inventions et d’aventures humaines, de 2006 à 2046.',
+					'You are back from 2046. Your memories of the future are already fading… Luckily, Minerve the owl stored everything in this museum: twenty years of discoveries, inventions and human adventures, from 2006 to 2046.'
 				)}</p>
 				<ul class="aide">
 					<li> {tr('Clique sur la vue pour regarder avec la souris (Échap pour libérer)', 'Click the view to look around with the mouse (Esc to release)')}</li>

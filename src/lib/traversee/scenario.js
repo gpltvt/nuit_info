@@ -17,11 +17,11 @@ export const scenario = [
 	{ minute: 3, type: 'tunnel', fr: 'On entre dans le tunnel. J’allume ma lampe et je passe en mode sombre.', en: 'Entering the tunnel. Turning on my lamp and switching to dark mode.' },
 	{ minute: 5, type: 'reseau', fr: 'Plus de réseau sous la mer ! Pas grave : tout le site est dans ma poche.', en: 'No network under the sea! No problem: the whole site is in my pocket.' },
 	{ minute: 9, type: 'secousse', fr: 'Oh ! Une petite secousse. Tout va bien, c’est le train.', en: 'Oh! A little shake. All good, it’s just the train.' },
-	{ minute: 14, type: 'info', fr: 'Nous sommes à environ 75 m sous le niveau de la mer. Je suis une taupe, je me sens chez moi.', en: 'We are about 75 m below sea level. I’m a mole, I feel at home.' },
+	{ minute: 14, type: 'info', fr: 'Nous sommes à environ 75 m sous le niveau de la mer. D’habitude je vole au-dessus, c’est une première pour une chouette !', en: 'We are about 75 m below sea level. I usually fly above it, a first for an owl!' },
 	{ minute: 18, type: 'frontiere', fr: 'Bienvenue au Royaume-Uni ! Switching to English…', en: 'Welcome to the United Kingdom! Switching to English…' },
 	{ minute: 24, type: 'secousse', fr: 'Encore une secousse ! Tiens bon !', en: 'Another shake! Hold on!' },
 	{ minute: 32, type: 'sortie', fr: 'La lumière ! Retour du réseau et du mode clair.', en: 'Light! Network and light mode are back.' },
-	{ minute: 35, type: 'info', fr: 'Arrivée à Folkestone. Merci d’avoir voyagé avec Taupi !', en: 'Arrival in Folkestone. Thanks for travelling with Taupi!' }
+	{ minute: 35, type: 'info', fr: 'Arrivée à Folkestone. Merci d’avoir voyagé avec Minerve !', en: 'Arrival in Folkestone. Thanks for travelling with Minerve!' }
 ];
 
 /** Petit quiz familial, 100 % hors ligne */

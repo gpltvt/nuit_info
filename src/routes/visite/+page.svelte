@@ -48,7 +48,7 @@
 	{#each salles.filter((s) => s.etage === e.numero) as s}
 		<section id={s.id} class="salle" aria-labelledby="t-{s.id}">
 			<h3 id="t-{s.id}">{L(s.titre)}</h3>
-			<p class="guide">🐾 <em>Taupi :</em> {L(s.guide)}</p>
+			<p class="guide">🦉 <em>Minerve :</em> {L(s.guide)}</p>
 			{#if s.oeuvres.length}
 				<ol class="oeuvres">
 					{#each s.oeuvres as o}

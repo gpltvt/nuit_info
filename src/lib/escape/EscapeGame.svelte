@@ -101,7 +101,7 @@
 				<button class="bouton">{tr('Valider', 'Submit')}</button>
 			</div>
 		</form>
-		<p class="astuce">🐾 {tr('Bloqué·e ? Clique sur Taupi pour un indice.', 'Stuck? Click Taupi for a hint.')}</p>
+		<p class="astuce">🦉 {tr('Bloqué·e ? Clique sur Minerve la chouette pour un indice.', 'Stuck? Click Minerve the owl for a hint.')}</p>
 	</section>
 {/if}
 

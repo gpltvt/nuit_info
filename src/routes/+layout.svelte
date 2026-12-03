@@ -77,7 +77,7 @@
 
 <header>
 	<div class="conteneur entete">
-		<a class="logo" href="/">🐾 {t('site.titre')}</a>
+		<a class="logo" href="/">🦉 {t('site.titre')}</a>
 		<nav aria-label="Navigation principale">
 			{#each liens as lien}
 				<a href={lien.href} aria-current={page.url.pathname === lien.href ? 'page' : undefined}>

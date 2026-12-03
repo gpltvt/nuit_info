@@ -1,5 +1,6 @@
 // ================================================================
-// 🐾 Cerveau de la mascotte « Taupi », la taupe qui creuse sous la Manche.
+// 🦉 Cerveau de la mascotte « Minerve », la chouette guide du musée
+// (la chouette est l’oiseau de la sagesse : parfait pour une guide).
 // C'est le FIL ROUGE du projet : n'importe quel module peut la faire parler :
 //
 //   import { dire } from '#lib/mascotte/mascotte.svelte.js';
@@ -45,8 +46,8 @@ export function taire() {
 export function conseilPourPage(chemin) {
 	const conseils = {
 		'/': tr(
-			'Salut ! Je suis Taupi, guide venue de 2046. J’ai creusé un tunnel dans le temps pour sauver nos souvenirs. Clique sur moi pour un conseil.',
-			'Hi! I’m Taupi, a guide from 2046. I dug a tunnel through time to save our memories. Click me for a tip.'
+			'Hou hou ! Je suis Minerve, chouette guide venue de 2046. J’ai volé à travers le temps pour sauver nos souvenirs. Clique sur moi pour un conseil.',
+			'Hoo hoo! I’m Minerve, an owl guide from 2046. I flew through time to save our memories. Click me for a tip.'
 		),
 		'/musee': '', // dans le musée, c'est la salle visitée qui choisit le conseil (voir musee/+page.svelte)
 		'/visite': tr(

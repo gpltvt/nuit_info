@@ -1,6 +1,6 @@
 # Le musée des réussites de l’Humanité — Nuit de l’Info 2026
 
-Sujet national : « votre musée des réussites de l’Humanité » (2006 → 2046). De retour de 2046, Taupi la taupe a sauvé nos souvenirs du futur dans un musée classique à la française, à visiter en 3D (ou en 2D accessible). Les 5 défis sont intégrés au musée.
+Sujet national : « votre musée des réussites de l’Humanité » (2006 → 2046). De retour de 2046, Minerve la chouette (l’oiseau des guides et de la sagesse) a sauvé nos souvenirs du futur dans un musée classique à la française, à visiter en 3D (ou en 2D accessible). Les 5 défis sont intégrés au musée.
 Code commenté en français, une idée par fichier.
 
 ## Démarrer
@@ -21,7 +21,7 @@ Note : en SvelteKit 3, la configuration est dans `vite.config.js` (plus de `svel
 |---|---|
 | 🏛️ **Sujet national : le musée** | `src/lib/musee/plan.js` (**salles, œuvres, PNJ, constellations : c’est ici qu’on change le contenu**), `construction.js` (bâtiment, murs, œuvres), `decor.js` (plantes, lustres, bancs, façade, porte d’entrée), `jardin.js` (jardin à la française visitable), `materiaux.js` (matériaux partagés), `personnages.js` (visiteurs et gardien : apparence variée, ils se tournent vers toi), `ascenseur.js` (gaine vitrée, cabine et séquence animée : appel, portes, boutons, trajet, arrivée), `textures.js` (textures dessinées par code), `peintures.js` (une scène peinte par réussite), `moteur.js` (caméra, déplacements, collisions, clics), `src/routes/musee/+page.svelte` (interface par-dessus la 3D) |
 | ♿ Visite 2D accessible | `src/routes/visite/+page.svelte` (générée depuis `plan.js`, lecture à voix haute) |
-| 🐾 Mascotte (CESI Arras) | `src/lib/mascotte/mascotte.svelte.js` (cerveau : `dire()`, conseils par page), `Mascotte.svelte` (dessin + bulle) |
+| 🦉 Mascotte (CESI Arras) | `src/lib/mascotte/mascotte.svelte.js` (cerveau : `dire()`, conseils par page), `Mascotte.svelte` (dessin + bulle) |
 | ⚖️ RGPD / LCEN (IUT Bayonne) | `src/routes/mentions-legales`, `src/routes/confidentialite`, `src/lib/rgpd/Partage.svelte`, `src/lib/rgpd/audience.js`, `src/routes/api/visite/+server.js`, `src/routes/stats` |
 | 🔐 Escape game (AMAN) | `src/lib/escape/enigmes.js` (les énigmes), `EscapeGame.svelte` (salle des archives du musée + page `/escape`) |
 | 🚆 Traversée (Eurotunnel) | maquette du tunnel dans la salle des voyages (1er étage), `src/lib/traversee/Animation.svelte` (animation : la Manche en coupe avec le train dans le tunnel + vue par la fenêtre, en canvas, hors ligne), `src/lib/traversee/scenario.js` (événements + quiz), `Quiz.svelte`, `src/routes/traversee/+page.svelte`, `src/service-worker.js` (hors ligne), `static/manifest.webmanifest` |
@@ -45,7 +45,7 @@ Une page peut aussi devenir « fournisseur d’indices » : `aide.fournisseur = 
 
 | Étage | Salles |
 |---|---|
-| Rez-de-chaussée | Grand hall (Taupi, gardien détective, accueil, colonne d’ascenseur, porte ouverte sur le jardin) · Galerie 2006–2016 · Galerie 2016–2026 · Salle des archives chiffrées (escape game) |
+| Rez-de-chaussée | Grand hall (Minerve, gardien détective, accueil, colonne d’ascenseur, porte ouverte sur le jardin) · Galerie 2006–2016 · Galerie 2016–2026 · Salle des archives chiffrées (escape game) |
 | 1er étage | Rotonde · Galerie 2026–2036 · Galerie 2036–2046 (souvenirs du futur, marqués ✦ fiction) · Salle des voyages (maquette du tunnel → traversée + quiz) |
 | Jardin | Jardin à la française (on y sort par le hall) : parterres de broderie, bassin à vasques, orangers, 3 statues-œuvres |
 | Toit | Observatoire : télescope, constellations (dont un easter egg) |

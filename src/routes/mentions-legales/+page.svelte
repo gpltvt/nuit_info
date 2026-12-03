@@ -25,7 +25,7 @@
 	<h2>Propriété intellectuelle</h2>
 	<p>
 		Code et contenus : © [nom de l’équipe], 2026, sauf mention contraire.
-		La mascotte Taupi est une création originale de l’équipe.
+		La mascotte Minerve la chouette est une création originale de l’équipe.
 		<!-- Si vous réutilisez des images/sons : citez auteur et licence ici. -->
 	</p>
 

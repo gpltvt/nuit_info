@@ -18,7 +18,7 @@
 <section class="hero">
 	<p class="date">2006 — 2026 — 2046</p>
 	<h1>{tr('Le musée des réussites de l’Humanité', 'The museum of humanity’s achievements')}</h1>
-	<p>{tr('De retour de 2046, Taupi a sauvé nos souvenirs du futur avant qu’ils ne s’effacent. Visitez vingt ans de découvertes… et vingt ans à inventer.', 'Back from 2046, Taupi saved our memories of the future before they faded. Visit twenty years of discoveries… and twenty years yet to invent.')}</p>
+	<p>{tr('De retour de 2046, Minerve la chouette a sauvé nos souvenirs du futur avant qu’ils ne s’effacent. Visitez vingt ans de découvertes… et vingt ans à inventer.', 'Back from 2046, Minerve the owl saved our memories of the future before they faded. Visit twenty years of discoveries… and twenty years yet to invent.')}</p>
 	<p class="boutons">
 		<a class="bouton" href="/musee">🏛️ {tr('Entrer dans le musée', 'Enter the museum')}</a>
 		<a class="bouton secondaire" href="/visite">♿ {tr('Visite accessible', 'Accessible tour')}</a>
