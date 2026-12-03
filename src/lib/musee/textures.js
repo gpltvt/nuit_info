@@ -245,20 +245,25 @@ const PALETTES = [
 
 export function tableau(motif, graine = 1) {
 	const r = hasard(graine * 17 + motif.length);
+	// Peinture personnalisée (peintures.js) : dessinée en 1,5× plus grand, puis « passée à l'huile »
+	if (PEINTURES[motif]) {
+		const echelle = 1.5;
+		return texture(512 * echelle, 384 * echelle, (c, L, H) => {
+			c.save();
+			c.scale(echelle, echelle);
+			c.lineCap = 'round';
+			// chaque peinture se dessine en 512 × 384 ; elle peut renvoyer des « finitions »
+			// (inscriptions…) à poser après les coups de pinceau, pour qu'elles restent lisibles
+			const finitions = PEINTURES[motif](c, 512, 384, r);
+			c.restore();
+			peindreALHuile(c, L, H, r, finitions && (() => { c.save(); c.scale(echelle, echelle); finitions(); c.restore(); }));
+		});
+	}
 	const [fond, or, clair, accent] = PALETTES[graine % PALETTES.length];
 	return texture(512, 384, (c, l, h) => {
 		const v = c.createRadialGradient(l / 2, h / 2, 50, l / 2, h / 2, l * 0.7);
 		v.addColorStop(0, 'rgba(255,255,255,0.08)');
 		v.addColorStop(1, 'rgba(0,0,0,0.45)');
-		// Peinture personnalisée (peintures.js) si elle existe, sinon motif abstrait ci-dessous
-		if (PEINTURES[motif]) {
-			c.lineCap = 'round';
-			PEINTURES[motif](c, l, h, r);
-			craquelures(c, l, h, r);
-			c.fillStyle = v;
-			c.fillRect(0, 0, l, h);
-			return;
-		}
 		// fond « vieille toile » avec vignettage
 		c.fillStyle = fond;
 		c.fillRect(0, 0, l, h);
@@ -385,6 +390,68 @@ export function tableau(motif, graine = 1) {
 		c.fillStyle = v;
 		c.fillRect(0, 0, l, h);
 	});
+}
+
+/**
+ * 🖌️ Transforme une illustration en « peinture à l'huile » de musée :
+ *  1. des milliers de coups de pinceau, chacun de la couleur de l'image à cet endroit
+ *     et couché le long des contours (perpendiculaire au gradient de lumière) ;
+ *  2. un léger relief (empâtement) : un liseré clair au-dessus de certains coups ;
+ *  3. un vernis ambré qui a jauni avec les siècles, et un clair-obscur (bords sombres) ;
+ *  4. la trame de la toile et des craquelures.
+ */
+function peindreALHuile(c, l, h, r, finitions) {
+	const src = c.getImageData(0, 0, l, h).data;
+	const lum = (x, y) => {
+		const i = (Math.min(h - 1, Math.max(0, y)) * l + Math.min(l - 1, Math.max(0, x))) * 4;
+		return src[i] * 0.3 + src[i + 1] * 0.59 + src[i + 2] * 0.11;
+	};
+	c.lineCap = 'round';
+	// deux passes : de larges touches pour les fonds, puis de plus fines pour les détails
+	for (const [n, longueur, epaisseur, alpha] of [[5200, 14, 4.2, 0.5], [6500, 7, 2.2, 0.6]]) {
+		for (let k = 0; k < n; k++) {
+			const x = Math.floor(r() * l), y = Math.floor(r() * h);
+			const gx = lum(x + 2, y) - lum(x - 2, y), gy = lum(x, y + 2) - lum(x, y - 2);
+			const fort = Math.hypot(gx, gy);
+			// sur un contour, le pinceau suit le bord (sinon il le baverait) et la touche est plus courte
+			const angle = fort > 12 ? Math.atan2(gy, gx) + Math.PI / 2 : 0.6 + (r() - 0.5) * 0.9;
+			const long = (fort > 40 ? longueur * 0.45 : longueur) * (0.6 + r() * 0.8);
+			const i = (y * l + x) * 4, j = () => (r() - 0.5) * 14;
+			const [rr, gg, bb] = [src[i] + j(), src[i + 1] + j(), src[i + 2] + j()];
+			const dx = Math.cos(angle) * long / 2, dy = Math.sin(angle) * long / 2;
+			c.strokeStyle = `rgba(${rr | 0},${gg | 0},${bb | 0},${alpha})`;
+			c.lineWidth = epaisseur * (0.7 + r() * 0.6);
+			c.beginPath();
+			c.moveTo(x - dx, y - dy);
+			c.lineTo(x + dx, y + dy);
+			c.stroke();
+			if (k % 4 === 0) {
+				// empâtement : la lumière accroche le haut de la touche épaisse
+				c.strokeStyle = `rgba(255,248,230,${0.1 + r() * 0.08})`;
+				c.lineWidth = 0.8;
+				c.beginPath();
+				c.moveTo(x - dx, y - dy - epaisseur / 2);
+				c.lineTo(x + dx, y + dy - epaisseur / 2);
+				c.stroke();
+			}
+		}
+	}
+	finitions?.();
+	// vernis ambré (multiplie les couleurs par un jaune doux) et clair-obscur
+	c.globalCompositeOperation = 'multiply';
+	c.fillStyle = '#f3e2bd';
+	c.fillRect(0, 0, l, h);
+	const ombre = c.createRadialGradient(l * 0.42, h * 0.4, h * 0.15, l / 2, h / 2, l * 0.72);
+	ombre.addColorStop(0, 'rgba(255,255,255,1)');
+	ombre.addColorStop(0.6, 'rgba(225,210,185,1)');
+	ombre.addColorStop(1, 'rgba(70,52,35,1)');
+	c.fillStyle = ombre;
+	c.fillRect(0, 0, l, h);
+	c.globalCompositeOperation = 'source-over';
+	// trame de la toile (fils croisés)
+	for (let y = 0; y < h; y += 3) { c.fillStyle = `rgba(255,255,255,${y % 6 ? 0.025 : 0.045})`; c.fillRect(0, y, l, 1); }
+	for (let x = 0; x < l; x += 3) { c.fillStyle = 'rgba(0,0,0,0.035)'; c.fillRect(x, 0, 1, h); }
+	craquelures(c, l, h, r);
 }
 
 /** Fin réseau de craquelures + grain de toile : donne un air de « vraie » peinture */

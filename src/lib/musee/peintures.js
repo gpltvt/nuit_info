@@ -57,6 +57,109 @@ function ecrire(c, texte, x, y, taille, couleur, police = 'Georgia, serif') {
 	c.fillText(texte, x, y);
 }
 
+/** Remplit tout le canvas avec un dégradé radial (pour les halos de lumière des fonds sombres) */
+function halo(c, x, y, r0, r1, couleurs) {
+	const g = c.createRadialGradient(x, y, r0, x, y, r1);
+	couleurs.forEach((coul, i) => g.addColorStop(i / (couleurs.length - 1), coul));
+	c.fillStyle = g;
+	c.fillRect(0, 0, 512, 384);
+}
+
+/** Rideau de velours à plis (motif classique des portraits) : de x1 à x2, du haut jusqu'à bas */
+function draperie(c, x1, x2, bas, couleur, sombre) {
+	const g = c.createLinearGradient(x1, 0, x2, 0);
+	const plis = 7;
+	for (let k = 0; k <= plis; k++) g.addColorStop(k / plis, k % 2 ? sombre : couleur);
+	c.fillStyle = g;
+	c.beginPath();
+	c.moveTo(x1, 0);
+	c.lineTo(x2, 0);
+	c.quadraticCurveTo(x2 - 10, bas * 0.6, (x1 + x2) / 2 + 20, bas);
+	c.quadraticCurveTo(x1 + 10, bas * 0.7, x1, bas * 0.9);
+	c.fill();
+	// cordon doré qui retient le rideau
+	c.strokeStyle = '#c9a227';
+	c.lineWidth = 4;
+	c.beginPath();
+	c.moveTo(x1, bas * 0.62);
+	c.quadraticCurveTo((x1 + x2) / 2, bas * 0.7, x2 - 8, bas * 0.55);
+	c.stroke();
+	rond(c, x2 - 8, bas * 0.55, 6, '#e0b43a');
+}
+
+/**
+ * Buste d'un personnage « à la manière des maîtres » : épaules, cou, tête,
+ * éclairés d'un côté (lx, ly = position de la source de lumière).
+ * o : { peau, cheveux, habit, col, lunettes, sourire, chignon }
+ */
+function buste(c, x, y, s, o, lx, ly) {
+	const cote = Math.sign(lx - x) || 1; // côté éclairé
+	// épaules (dégradé du côté lumineux vers l'ombre)
+	const gh = c.createLinearGradient(x + cote * 60 * s, y, x - cote * 60 * s, y);
+	gh.addColorStop(0, o.habit[0]);
+	gh.addColorStop(1, o.habit[1]);
+	c.fillStyle = gh;
+	c.beginPath();
+	c.moveTo(x - 62 * s, y + 90 * s);
+	c.quadraticCurveTo(x - 60 * s, y + 18 * s, x - 18 * s, y + 10 * s);
+	c.lineTo(x + 18 * s, y + 10 * s);
+	c.quadraticCurveTo(x + 60 * s, y + 18 * s, x + 62 * s, y + 90 * s);
+	c.fill();
+	if (o.col) { c.fillStyle = o.col; c.beginPath(); c.moveTo(x - 16 * s, y + 10 * s); c.lineTo(x, y + 30 * s); c.lineTo(x + 16 * s, y + 10 * s); c.fill(); }
+	// cou
+	c.fillStyle = o.peau[1];
+	c.fillRect(x - 9 * s, y - 6 * s, 18 * s, 18 * s);
+	// tête : dégradé radial décalé vers la lumière
+	const gt = c.createRadialGradient(x + cote * 9 * s, y - 30 * s, 2 * s, x, y - 24 * s, 30 * s);
+	gt.addColorStop(0, o.peau[0]);
+	gt.addColorStop(1, o.peau[1]);
+	c.fillStyle = gt;
+	c.beginPath();
+	c.ellipse(x, y - 24 * s, 19 * s, 24 * s, 0, 0, TAU);
+	c.fill();
+	// cheveux : calotte + mèches, ou chignon
+	c.fillStyle = o.cheveux;
+	c.beginPath();
+	c.ellipse(x, y - 36 * s, 21 * s, 16 * s, 0, Math.PI, 0);
+	c.lineTo(x + 21 * s, y - 26 * s);
+	c.quadraticCurveTo(x + 8 * s, y - 42 * s, x - 21 * s, y - 26 * s);
+	c.fill();
+	if (o.longs) { c.beginPath(); c.ellipse(x - cote * 16 * s, y - 14 * s, 9 * s, 26 * s, 0, 0, TAU); c.fill(); c.beginPath(); c.ellipse(x + cote * 16 * s, y - 14 * s, 7 * s, 22 * s, 0, 0, TAU); c.fill(); }
+	if (o.chignon) rond(c, x - cote * 4 * s, y - 52 * s, 10 * s, o.cheveux);
+	// yeux, nez et bouche, tournés vers la lumière (trois quarts)
+	const v = cote * 4 * s;
+	c.fillStyle = '#2a1a12';
+	for (const dx of [-7, 7]) { c.beginPath(); c.ellipse(x + v + dx * s, y - 26 * s, 2.4 * s, 1.6 * s, 0, 0, TAU); c.fill(); }
+	c.strokeStyle = 'rgba(80,40,30,0.5)';
+	c.lineWidth = 1.4 * s;
+	c.beginPath(); c.moveTo(x + v + cote * 1 * s, y - 24 * s); c.lineTo(x + v + cote * 3 * s, y - 16 * s); c.lineTo(x + v, y - 15 * s); c.stroke();
+	c.strokeStyle = '#8a3a30';
+	c.lineWidth = 1.8 * s;
+	c.beginPath(); c.arc(x + v, y - 13 * s, 5 * s, 0.25, Math.PI - 0.25); c.stroke();
+	if (o.lunettes) {
+		c.strokeStyle = o.lunettes;
+		c.lineWidth = 1.6 * s;
+		for (const dx of [-7, 7]) { c.beginPath(); c.arc(x + v + dx * s, y - 26 * s, 5.5 * s, 0, TAU); c.stroke(); }
+		c.beginPath(); c.moveTo(x + v - 1.5 * s, y - 26 * s); c.lineTo(x + v + 1.5 * s, y - 26 * s); c.stroke();
+	}
+}
+
+/** Cartouche doré avec une inscription (bas des tableaux anciens) */
+function cartouche(c, texte, x, y, l) {
+	const g = c.createLinearGradient(0, y - 14, 0, y + 14);
+	g.addColorStop(0, '#f2d27a');
+	g.addColorStop(0.5, '#b8891e');
+	g.addColorStop(1, '#7a5a14');
+	c.fillStyle = g;
+	c.beginPath();
+	c.roundRect(x - l / 2, y - 14, l, 28, 14);
+	c.fill();
+	c.strokeStyle = '#5a400e';
+	c.lineWidth = 1.5;
+	c.stroke();
+	ecrire(c, texte, x, y + 1, 15, '#3a2608');
+}
+
 // ------------------------------------------------------------ les peintures
 export const PEINTURES = {
 	/** 2007 · Le smartphone tactile : une main tient un écran plein d'icônes */
@@ -233,74 +336,92 @@ export const PEINTURES = {
 			rond(c, x, 205, 22, '#000');
 		}
 	},
-
-	/** 2007 · Le rickroll : un tableau mystère au style néon des années 80 (easter egg) */
+	/**
+	 * 2007 · Le rickroll (easter egg) : « Portrait d'un gentilhomme dansant », à la manière
+	 * d'un portrait baroque. Un chanteur en trench-coat, micro à la main, sous un rideau de velours.
+	 * Silhouette inventée : ce n'est le portrait de personne en particulier.
+	 */
 	rickroll(c, l, h) {
-		fond(c, l, h, ['#1a0633', '#6a1b6e', '#ff6f91', '#ffc75f']);
-		// soleil rayé
+		// fond brun de l'atelier, halo de lumière derrière le modèle (à la Rembrandt)
+		fond(c, l, h, ['#2a1c12', '#1a120b']);
+		halo(c, 210, 150, 10, 260, ['rgba(190,150,95,0.75)', 'rgba(120,85,50,0.3)', 'rgba(0,0,0,0)']);
+		draperie(c, 0, 150, 300, '#8e1b24', '#3e070c');
+		// table et nature morte : un disque vinyle et une partition
+		c.fillStyle = '#3a2414';
+		c.fillRect(0, 318, l, 66);
+		c.fillStyle = '#5a3a20';
+		c.fillRect(0, 318, l, 6);
+		rond(c, 90, 345, 34, '#111');
+		for (let k = 30; k > 12; k -= 5) { c.strokeStyle = 'rgba(255,255,255,0.08)'; c.lineWidth = 1; c.beginPath(); c.arc(90, 345, k, 0, TAU); c.stroke(); }
+		rond(c, 90, 345, 10, '#c0392b');
 		c.save();
-		c.beginPath();
-		c.arc(256, 210, 95, Math.PI, 0);
-		c.clip();
-		fond(c, l, h, ['#ffe66d', '#ff6f91']);
-		c.fillStyle = '#6a1b6e';
-		for (let y = 150; y < 210; y += 14) c.fillRect(0, y, l, (y - 140) / 10);
+		c.translate(420, 340);
+		c.rotate(-0.12);
+		boite(c, -50, -20, 100, 44, 2, '#efe2c2');
+		c.strokeStyle = '#6a5a40';
+		c.lineWidth = 0.8;
+		for (let k = 0; k < 5; k++) { c.beginPath(); c.moveTo(-44, -12 + k * 6); c.lineTo(44, -12 + k * 6); c.stroke(); }
+		for (const [nx, ny] of [[-34, -6], [-20, 0], [-6, -9], [8, -3], [22, 3], [36, -6]]) { rond(c, nx, ny, 2.6, '#2a1a10'); c.beginPath(); c.moveTo(nx + 2.4, ny); c.lineTo(nx + 2.4, ny - 12); c.stroke(); }
 		c.restore();
-		// sol quadrillé
-		c.fillStyle = '#12002b';
-		c.fillRect(0, 210, l, 174);
-		c.strokeStyle = '#ff4fd8';
-		c.lineWidth = 2;
-		for (let y = 212, pas = 6; y < h; y += pas, pas *= 1.35) {
-			c.beginPath();
-			c.moveTo(0, y);
-			c.lineTo(l, y);
-			c.stroke();
-		}
-		for (let x = -800; x <= 1300; x += 64) {
-			c.beginPath();
-			c.moveTo(256 + (x - 256) * 0.08, 212);
-			c.lineTo(x, h);
-			c.stroke();
-		}
-		// silhouette qui danse, en trench-coat, avec un micro
-		c.fillStyle = '#0d0618';
+		// le gentilhomme : trench-coat beige, éclairé par la gauche
+		const x = 268, y = 120;
+		const manteau = c.createLinearGradient(x - 80, 0, x + 90, 0);
+		manteau.addColorStop(0, '#e4cf9c');
+		manteau.addColorStop(0.55, '#a8895a');
+		manteau.addColorStop(1, '#4a3a22');
+		c.fillStyle = manteau;
 		c.beginPath();
-		c.ellipse(256, 128, 20, 24, 0, 0, TAU); // tête
+		c.moveTo(x - 30, y + 26);
+		c.quadraticCurveTo(x - 70, y + 34, x - 72, y + 70);
+		c.lineTo(x - 62, y + 150);
+		c.lineTo(x - 78, y + 210);
+		c.lineTo(x + 80, y + 210);
+		c.lineTo(x + 64, y + 150);
+		c.lineTo(x + 72, y + 70);
+		c.quadraticCurveTo(x + 70, y + 34, x + 30, y + 26);
 		c.fill();
-		c.beginPath(); // cheveux en banane
-		c.ellipse(262, 104, 24, 12, -0.3, 0, TAU);
-		c.fill();
-		c.beginPath(); // manteau
-		c.moveTo(226, 152);
-		c.lineTo(286, 152);
-		c.lineTo(306, 300);
-		c.lineTo(206, 300);
-		c.fill();
-		c.lineWidth = 14;
+		// plis du manteau
+		c.strokeStyle = 'rgba(60,40,20,0.35)';
+		c.lineWidth = 3;
+		for (const dx of [-40, 34, 54]) { c.beginPath(); c.moveTo(x + dx, y + 160); c.quadraticCurveTo(x + dx * 1.1, y + 185, x + dx * 1.2, y + 210); c.stroke(); }
+		// revers et chemise sombre, ceinture du trench
+		c.fillStyle = '#1e1a1c';
+		c.beginPath(); c.moveTo(x - 20, y + 26); c.lineTo(x, y + 110); c.lineTo(x + 20, y + 26); c.fill();
+		c.fillStyle = '#c2a66e';
+		for (const s of [-1, 1]) { c.beginPath(); c.moveTo(x + s * 20, y + 26); c.lineTo(x + s * 40, y + 60); c.lineTo(x + s * 6, y + 104); c.fill(); }
+		c.fillStyle = '#7a6040';
+		c.fillRect(x - 64, y + 146, 128, 10);
+		rond(c, x - 4, y + 151, 7, '#c9a227');
+		// bras gauche (côté lumière) qui balance, bras droit levé tenant le micro
 		c.lineCap = 'round';
-		c.strokeStyle = '#0d0618';
-		c.beginPath(); // bras levé avec le micro
-		c.moveTo(282, 162);
-		c.lineTo(318, 128);
-		c.lineTo(296, 112);
-		c.stroke();
-		c.beginPath(); // bras qui balance
-		c.moveTo(230, 162);
-		c.lineTo(196, 212);
-		c.stroke();
-		for (const [x1, x2] of [[240, 226], [272, 292]]) { // jambes
-			c.beginPath();
-			c.moveTo(x1, 296);
-			c.lineTo(x2, 350);
-			c.stroke();
-		}
-		rond(c, 296, 108, 8, '#c9c9d9');
-		// notes de musique
-		for (const [x, y] of [[120, 90], [380, 70], [410, 150], [90, 170]]) {
-			ecrire(c, '♪', x, y, 44, '#5ff4ff');
-		}
-		ecrire(c, '?', 440, 290, 60, '#ffe66d');
+		c.strokeStyle = '#6a5232'; // contour d'ombre de la manche
+		c.lineWidth = 25;
+		c.beginPath(); c.moveTo(x - 62, y + 48); c.quadraticCurveTo(x - 104, y + 100, x - 92, y + 160); c.stroke();
+		c.strokeStyle = '#cdb27a';
+		c.lineWidth = 20;
+		c.beginPath(); c.moveTo(x - 62, y + 48); c.quadraticCurveTo(x - 104, y + 100, x - 92, y + 160); c.stroke();
+		c.strokeStyle = '#6a5436';
+		c.lineWidth = 20;
+		c.beginPath(); c.moveTo(x + 62, y + 48); c.quadraticCurveTo(x + 104, y + 84, x + 54, y + 30); c.stroke();
+		rond(c, x - 91, y + 170, 11, '#e2b48c'); // main
+		rond(c, x + 50, y + 25, 12, '#c7946a');
+		// le micro (anachronisme assumé dans un tableau « ancien »)
+		c.strokeStyle = '#2a2a2a';
+		c.lineWidth = 7;
+		c.beginPath(); c.moveTo(x + 50, y + 26); c.lineTo(x + 32, y + 14); c.stroke();
+		rond(c, x + 28, y + 11, 8, '#9a9aa6');
+		rond(c, x + 26, y + 9, 2.5, '#e8e8f0');
+		// tête et coiffure en banane (cheveux roux), visage souriant tourné vers la lumière
+		buste(c, x, y + 26, 1.15, { peau: ['#f2cba6', '#b07a56'], cheveux: '#8a3e1c', habit: ['rgba(0,0,0,0)', 'rgba(0,0,0,0)'] }, 100, 80);
+		c.fillStyle = '#9a4a22';
+		c.beginPath();
+		c.ellipse(x + 2, y - 26, 26, 16, -0.15, Math.PI * 0.95, Math.PI * 2.05);
+		c.fill();
+		c.fillStyle = 'rgba(255,200,150,0.35)';
+		c.beginPath(); c.ellipse(x - 8, y - 34, 12, 5, -0.3, 0, TAU); c.fill(); // reflet sur la banane
+		// notes dorées qui s'échappent, comme une gloire baroque
+		for (const [nx, ny, t] of [[150, 70, 34], [190, 34, 26], [370, 60, 30], [410, 110, 24], [338, 22, 22]]) ecrire(c, '♪', nx, ny, t, 'rgba(242,205,110,0.85)');
+		return () => cartouche(c, 'ANNO · MCMLXXXVII', 256, 368, 200);
 	},
 
 	/** 2016 · AlphaGo : la pierre décisive posée sur le goban */
@@ -458,31 +579,62 @@ export const PEINTURES = {
 		boite(c, 250, 220, 12, 30, 3, '#003399');
 	},
 
-	/** 2026 · La 20e Nuit de l'Info : des écrans allumés sous la lune */
+	/**
+	 * 2026 · La 20e Nuit de l'Info : « La Veillée des codeurs », scène nocturne à la manière
+	 * des peintres de la bougie (clair-obscur) : la seule lumière vient des écrans.
+	 */
 	nuit2026(c, l, h, r) {
-		fond(c, l, h, ['#0b1026', '#1b2350', '#2b2a4a']);
-		etoiles(c, l, h, r, 80, 200);
-		rond(c, 400, 80, 42, '#f4ecc2');
-		rond(c, 418, 70, 38, '#1b2350'); // croissant de lune
-		// rangée de tables et d'ordinateurs portables qui brillent
-		for (let rang = 0; rang < 2; rang++) {
-			const y = 240 + rang * 70, taille = 1 + rang * 0.25;
-			boite(c, 0, y + 30 * taille, l, 14, 2, '#3a2a1c');
-			for (let i = 0; i < 6; i++) {
-				const x = 30 + i * 85 + rang * 20;
-				const g = c.createRadialGradient(x + 25, y, 2, x + 25, y, 60);
-				g.addColorStop(0, 'rgba(120,200,255,0.5)');
-				g.addColorStop(1, 'rgba(120,200,255,0)');
-				c.fillStyle = g;
-				c.fillRect(x - 40, y - 60, 130, 120);
-				boite(c, x, y - 4 * taille, 50 * taille, 32 * taille, 3, '#7cc4f5');
-				// tête de la personne qui code, derrière l'écran
-				rond(c, x + 25 * taille, y - 18 * taille, 13 * taille, ['#2b1d12', '#6b4630', '#c9a227', '#3a2a5a'][(i + rang) % 4]);
-			}
+		fond(c, l, h, ['#120d0a', '#0a0705']);
+		// fenêtre en arc : la nuit, la lune et les étoiles
+		c.save();
+		c.beginPath();
+		c.moveTo(380, 150); c.lineTo(380, 60); c.arc(430, 60, 50, Math.PI, 0); c.lineTo(480, 150); c.closePath();
+		c.clip();
+		fond(c, l, h, ['#0d1a3a', '#24305e']);
+		etoiles(c, l, h, r, 30, 150);
+		rond(c, 452, 44, 15, '#f4ecc2');
+		rond(c, 459, 40, 13, '#1a2550');
+		c.restore();
+		c.strokeStyle = '#3a2a1c';
+		c.lineWidth = 6;
+		c.beginPath(); c.moveTo(380, 150); c.lineTo(380, 60); c.arc(430, 60, 50, Math.PI, 0); c.lineTo(480, 150); c.closePath(); c.stroke();
+		c.beginPath(); c.moveTo(430, 10); c.lineTo(430, 150); c.moveTo(380, 90); c.lineTo(480, 90); c.stroke();
+		// trois codeurs autour de la table, le visage éclairé par l'écran
+		const codeurs = [
+			{ x: 110, peau: ['#f0d2b6', '#5a3a28'], cheveux: '#2b1d12', habit: ['#5a6a8a', '#141820'], longs: true },
+			{ x: 255, peau: ['#d9a77e', '#3a2418'], cheveux: '#1a1210', habit: ['#8a2a2a', '#200a0a'], lunettes: '#1a1a1a' },
+			{ x: 395, peau: ['#a8724c', '#2a160c'], cheveux: '#120c08', habit: ['#3a6a4a', '#0c1810'], chignon: true }
+		];
+		for (const p of codeurs) {
+			// la lueur bleutée de l'écran, comme la flamme d'une bougie
+			halo(c, p.x, 250, 4, 120, ['rgba(170,215,255,0.55)', 'rgba(90,140,200,0.18)', 'rgba(0,0,0,0)']);
+			buste(c, p.x, 200, 1.05, p, p.x, 270);
 		}
-		ecrire(c, '20', 90, 70, 54, '#f2c14e');
+		// la table, puis les ordinateurs portables (dos de l'écran vers nous, l'écran éclaire les visages)
+		const bois = c.createLinearGradient(0, 270, 0, 384);
+		bois.addColorStop(0, '#6a4428');
+		bois.addColorStop(0.08, '#3a2414');
+		bois.addColorStop(1, '#140c06');
+		c.fillStyle = bois;
+		c.fillRect(0, 272, l, 112);
+		for (const p of codeurs) {
+			c.fillStyle = '#2a2a30';
+			c.beginPath(); c.moveTo(p.x - 40, 280); c.lineTo(p.x + 40, 280); c.lineTo(p.x + 34, 232); c.lineTo(p.x - 34, 232); c.fill();
+			rond(c, p.x, 256, 5, 'rgba(220,235,255,0.7)'); // petite pomme… ou petite étoile
+			c.fillStyle = 'rgba(200,225,255,0.35)';
+			c.fillRect(p.x - 34, 280, 68, 4); // lumière sur la table
+		}
+		// nature morte : boîte de pizza, tasses fumantes, carnet
+		boite(c, 160, 300, 66, 16, 2, '#c9a46a');
+		c.fillStyle = '#e0b04a'; c.beginPath(); c.moveTo(168, 300); c.lineTo(218, 300); c.lineTo(193, 286); c.fill();
+		for (const tx of [330, 470]) {
+			boite(c, tx, 292, 18, 22, 3, '#e8e0d0');
+			c.strokeStyle = 'rgba(230,230,230,0.35)'; c.lineWidth = 2;
+			c.beginPath(); c.moveTo(tx + 9, 288); c.bezierCurveTo(tx + 2, 278, tx + 16, 270, tx + 8, 258); c.stroke();
+		}
+		boite(c, 40, 304, 50, 34, 2, '#7a2a2a');
+		return () => cartouche(c, 'NUIT DE L’INFO · XX · MMXXVI', 256, 360, 280);
 	},
-
 	/** 2029 · Enzymes mangeuses de plastique : une bouteille se change en feuilles */
 	enzymes(c, l, h, r) {
 		fond(c, l, h, ['#e9f2df', '#b9d4a3']);
@@ -707,25 +859,74 @@ export const PEINTURES = {
 		c.beginPath(); c.moveTo(230, 362); c.lineTo(250, 340); c.lineTo(280, 362); c.moveTo(250, 340); c.lineTo(274, 340); c.stroke();
 	},
 
-	/** 2046 · La 40e Nuit de l'Info : la Terre couverte d'écrans allumés */
+	/**
+	 * 2046 · La 40e Nuit de l'Info : « Allégorie de la Nuit », comme une vanité ancienne.
+	 * Sur une table drapée, un globe relié de fils d'or (les équipes du monde entier),
+	 * veillé par la chouette de Minerve (le symbole du savoir… et notre guide !).
+	 */
 	nuit2046(c, l, h, r) {
-		fond(c, l, h, ['#050816', '#141a3a']);
-		etoiles(c, l, h, r, 100);
-		rond(c, 256, 210, 130, '#1d3a6b');
+		fond(c, l, h, ['#0c0b14', '#16121c']);
+		// ciel étoilé par une grande baie en arc, à gauche
 		c.save();
-		c.beginPath(); c.arc(256, 210, 130, 0, TAU); c.clip();
-		c.fillStyle = '#2f5d4a';
-		for (let i = 0; i < 6; i++) { c.beginPath(); c.ellipse(160 + r() * 200, 120 + r() * 180, 30 + r() * 40, 18 + r() * 30, r() * 3, 0, TAU); c.fill(); }
+		c.beginPath(); c.moveTo(30, 260); c.lineTo(30, 110); c.arc(110, 110, 80, Math.PI, 0); c.lineTo(190, 260); c.closePath(); c.clip();
+		fond(c, l, h, ['#0a1430', '#2a2a5a']);
+		etoiles(c, l, h, r, 70, 260);
 		c.restore();
-		// points lumineux reliés : les équipes du monde entier
-		const pts = Array.from({ length: 16 }, () => { const a = r() * TAU, d = Math.sqrt(r()) * 120; return [256 + Math.cos(a) * d, 210 + Math.sin(a) * d]; });
-		c.strokeStyle = 'rgba(242,193,78,0.5)';
-		c.lineWidth = 1.5;
-		pts.forEach((a, i) => { const b = pts[(i + 5) % pts.length]; c.beginPath(); c.moveTo(...a); c.quadraticCurveTo((a[0] + b[0]) / 2, Math.min(a[1], b[1]) - 40, ...b); c.stroke(); });
-		pts.forEach(([x, y]) => rond(c, x, y, 4, '#ffd98a'));
-		ecrire(c, '40', 256, 50, 46, '#f2c14e');
+		c.strokeStyle = '#3a2e22'; c.lineWidth = 8;
+		c.beginPath(); c.moveTo(30, 260); c.lineTo(30, 110); c.arc(110, 110, 80, Math.PI, 0); c.lineTo(190, 260); c.stroke();
+		halo(c, 300, 190, 10, 240, ['rgba(242,205,110,0.4)', 'rgba(120,90,40,0.15)', 'rgba(0,0,0,0)']);
+		// table et nappe de velours bleu nuit
+		draperie(c, 330, 512, 210, '#2a3a7a', '#0d1430');
+		const nappe = c.createLinearGradient(0, 280, 0, 384);
+		nappe.addColorStop(0, '#34408a');
+		nappe.addColorStop(1, '#0c1028');
+		c.fillStyle = nappe;
+		c.fillRect(0, 282, l, 102);
+		for (let x = 20; x < l; x += 46) { c.strokeStyle = 'rgba(0,0,0,0.25)'; c.lineWidth = 6; c.beginPath(); c.moveTo(x, 290); c.quadraticCurveTo(x + 8, 340, x - 4, 384); c.stroke(); }
+		// le globe sur son pied doré
+		c.fillStyle = '#b8891e';
+		c.fillRect(290, 262, 20, 24);
+		c.beginPath(); c.ellipse(300, 286, 44, 9, 0, 0, TAU); c.fill();
+		const gg = c.createRadialGradient(270, 160, 10, 300, 190, 86);
+		gg.addColorStop(0, '#5a8ac8');
+		gg.addColorStop(1, '#10284a');
+		c.fillStyle = gg;
+		c.beginPath(); c.arc(300, 190, 82, 0, TAU); c.fill();
+		c.save();
+		c.beginPath(); c.arc(300, 190, 82, 0, TAU); c.clip();
+		c.fillStyle = '#5a7a4a';
+		for (let i = 0; i < 6; i++) { c.beginPath(); c.ellipse(240 + r() * 120, 130 + r() * 120, 18 + r() * 26, 12 + r() * 18, r() * 3, 0, TAU); c.fill(); }
+		// fils d'or entre les équipes (points lumineux)
+		const pts = Array.from({ length: 12 }, () => { const a = r() * TAU, d = Math.sqrt(r()) * 72; return [300 + Math.cos(a) * d, 190 + Math.sin(a) * d]; });
+		c.strokeStyle = 'rgba(242,205,110,0.6)'; c.lineWidth = 1.2;
+		pts.forEach((a, i) => { const b = pts[(i + 4) % pts.length]; c.beginPath(); c.moveTo(...a); c.quadraticCurveTo((a[0] + b[0]) / 2, Math.min(a[1], b[1]) - 26, ...b); c.stroke(); });
+		pts.forEach(([x, y]) => rond(c, x, y, 3, '#ffe08a'));
+		c.restore();
+		c.strokeStyle = '#c9a227'; c.lineWidth = 4;
+		c.beginPath(); c.arc(300, 190, 90, Math.PI * 0.75, Math.PI * 2.25); c.stroke(); // méridien de laiton
+		// la chouette de Minerve, perchée sur le globe
+		const cx = 300, cy = 98;
+		c.fillStyle = '#7a5a3a';
+		c.beginPath(); c.ellipse(cx, cy, 24, 30, 0, 0, TAU); c.fill();
+		c.beginPath(); c.moveTo(cx - 20, cy - 18); c.lineTo(cx - 22, cy - 40); c.lineTo(cx - 6, cy - 26); c.fill();
+		c.beginPath(); c.moveTo(cx + 20, cy - 18); c.lineTo(cx + 22, cy - 40); c.lineTo(cx + 6, cy - 26); c.fill();
+		rond(c, cx, cy + 8, 15, '#e8d6b0');
+		for (const dx of [-10, 10]) { rond(c, cx + dx, cy - 12, 10, '#f2e3c6'); rond(c, cx + dx, cy - 12, 6, '#f2a12e'); rond(c, cx + dx, cy - 12, 3, '#111'); }
+		c.fillStyle = '#e0902a'; c.beginPath(); c.moveTo(cx - 4, cy - 4); c.lineTo(cx + 4, cy - 4); c.lineTo(cx, cy + 4); c.fill();
+		// vanité : bougie (presque consumée, la nuit est longue), livre ouvert, sablier
+		boite(c, 90, 296, 14, 26, 2, '#efe6d0');
+		halo(c, 97, 286, 1, 30, ['rgba(255,220,120,0.9)', 'rgba(255,170,60,0.25)', 'rgba(0,0,0,0)']);
+		c.fillStyle = '#ffd27a'; c.beginPath(); c.ellipse(97, 288, 3, 7, 0, 0, TAU); c.fill();
+		c.fillStyle = '#efe2c2';
+		c.beginPath(); c.moveTo(380, 300); c.quadraticCurveTo(410, 290, 440, 300); c.lineTo(440, 330); c.quadraticCurveTo(410, 320, 380, 330); c.fill();
+		c.beginPath(); c.moveTo(440, 300); c.quadraticCurveTo(470, 290, 500, 300); c.lineTo(500, 330); c.quadraticCurveTo(470, 320, 440, 330); c.fill();
+		c.strokeStyle = '#c9a227'; c.lineWidth = 3;
+		c.beginPath(); c.moveTo(196, 296); c.lineTo(224, 296); c.moveTo(196, 336); c.lineTo(224, 336); c.stroke();
+		c.fillStyle = 'rgba(220,235,255,0.5)';
+		c.beginPath(); c.moveTo(198, 298); c.lineTo(222, 298); c.lineTo(210, 316); c.lineTo(222, 334); c.lineTo(198, 334); c.lineTo(210, 316); c.fill();
+		c.fillStyle = '#e8c87a'; c.beginPath(); c.moveTo(202, 334); c.lineTo(218, 334); c.lineTo(210, 326); c.fill();
+		return () => cartouche(c, 'XL · NUIT DE L’INFO · MMXLVI', 256, 364, 290);
 	},
-
 	/** 2018 · Le train à hydrogène : il ne rejette que des gouttes d'eau */
 	hydrogene(c, l, h) {
 		fond(c, l, h, ['#bfe3ff', '#e9f6ff', '#7ab07a']);

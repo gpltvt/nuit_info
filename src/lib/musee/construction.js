@@ -217,6 +217,11 @@ export function construireMusee(scene) {
 		// cadre doré : 4 baguettes
 		for (const [w, hh, x, y] of [[l + 0.4, 0.2, 0, h / 2 + 0.1], [l + 0.4, 0.2, 0, -h / 2 - 0.1], [0.2, h, -l / 2 - 0.1, 0], [0.2, h, l / 2 + 0.1, 0]])
 			ajouter(g, new THREE.BoxGeometry(w, hh, 0.14), MAT.or, x, y, 0.05);
+		// cadre « ancien » : baguette intérieure en relief, perles d'angle et coquille au sommet
+		for (const [w, hh, x, y] of [[l + 0.08, 0.05, 0, h / 2 + 0.02], [l + 0.08, 0.05, 0, -h / 2 - 0.02], [0.05, h, -l / 2 - 0.02, 0], [0.05, h, l / 2 + 0.02, 0]])
+			ajouter(g, new THREE.BoxGeometry(w, hh, 0.18), MAT.laiton, x, y, 0.06);
+		for (const sx of [-1, 1]) for (const sy of [-1, 1]) ajouter(g, new THREE.SphereGeometry(0.1, 10, 8), MAT.or, sx * (l / 2 + 0.1), sy * (h / 2 + 0.1), 0.13).scale.set(1, 1, 0.5);
+		ajouter(g, new THREE.SphereGeometry(0.2, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), MAT.or, 0, h / 2 + 0.18, 0.1).scale.set(1.3, 0.8, 0.4);
 		// cartel
 		ajouter(g, new THREE.PlaneGeometry(0.9, 0.22), new THREE.MeshStandardMaterial({ map: tex.cartel(oeuvre.annee, oeuvre.discret ? '???' : oeuvre.titre.fr, oeuvre.fiction) }), l / 2 + 0.2 - 0.45, -h / 2 - 0.6, 0.03);
 		// petite lampe de tableau
