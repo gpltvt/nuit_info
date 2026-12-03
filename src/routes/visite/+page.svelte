@@ -1,5 +1,5 @@
 <!--
-	♿ VISITE 2D ACCESSIBLE — mêmes contenus que le musée 3D, générés depuis plan.js.
+	VISITE 2D ACCESSIBLE — mêmes contenus que le musée 3D, générés depuis plan.js.
 	Pensée pour : lecteurs d'écran, navigation au clavier, petits appareils,
 	connexions lentes ou absentes (page légère, mise en cache hors ligne).
 -->
@@ -22,7 +22,7 @@
 
 <svelte:head><title>{tr('Visite accessible du musée', 'Accessible museum tour')}</title></svelte:head>
 
-<h1>♿ {tr('Visite accessible du musée', 'Accessible museum tour')}</h1>
+<h1>{tr('Visite accessible du musée', 'Accessible museum tour')}</h1>
 <p>{tr(
 	'Toutes les salles et toutes les œuvres du musée 3D, en version texte. Les œuvres marquées ✦ sont des souvenirs du futur : elles sont imaginées.',
 	'Every room and artwork of the 3D museum, as text. Artworks marked ✦ are future memories: they are imagined.'
@@ -52,14 +52,14 @@
 						<li class="carte">
 							<h4><span class="annee">{o.annee}</span> {L(o.titre)} {#if o.fiction}<span class="badge" title={tr('Souvenir du futur (fiction)', 'Future memory (fiction)')}>✦ {tr('futur', 'future')}</span>{/if}</h4>
 							<p>{L(o.texte)}</p>
-							<button class="bouton secondaire" onclick={() => lire(o)}>🔊 {tr('Écouter', 'Listen')}<span class="visuellement-cache"> : {L(o.titre)}</span></button>
+							<button class="bouton secondaire" onclick={() => lire(o)}> {tr('Écouter', 'Listen')}<span class="visuellement-cache"> : {L(o.titre)}</span></button>
 						</li>
 					{/each}
 				</ol>
 			{/if}
-			{#if s.escape}<p><a class="bouton" href="/escape">🔐 {tr('Ouvrir le coffre des archives (escape game)', 'Open the archives vault (escape game)')}</a></p>{/if}
-			{#if s.traversee}<p><a class="bouton" href="/traversee">🚆 {tr('Faire la traversée sous la Manche', 'Take the Channel crossing')}</a></p>{/if}
-			{#if s.id === 'hall'}<p><a class="bouton" href="/detective">🕵️ {tr('Passer le contrôle du gardien', 'Pass the guard’s check')}</a></p>{/if}
+			{#if s.escape}<p><a class="bouton" href="/escape"> {tr('Ouvrir le coffre des archives (escape game)', 'Open the archives vault (escape game)')}</a></p>{/if}
+			{#if s.traversee}<p><a class="bouton" href="/traversee"> {tr('Faire la traversée sous la Manche', 'Take the Channel crossing')}</a></p>{/if}
+			{#if s.id === 'hall'}<p><a class="bouton" href="/detective"> {tr('Passer le contrôle du gardien', 'Pass the guard’s check')}</a></p>{/if}
 			{#if s.toit}
 				<ul class="oeuvres">
 					{#each constellations as c}

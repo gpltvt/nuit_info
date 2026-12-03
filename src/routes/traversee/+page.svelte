@@ -1,5 +1,5 @@
 <!--
-	🚆 Mode « Traversée sous la Manche » (défi Eurotunnel)
+	 Mode « Traversée sous la Manche » (défi Eurotunnel)
 	- Une simulation de trajet (vitesse réelle ou accélérée) déclenche des événements :
 	  tunnel → mode sombre, frontière → anglais, secousses, coupure réseau.
 	- Tout fonctionne hors ligne grâce au service worker (src/service-worker.js).
@@ -86,14 +86,14 @@
 
 <svelte:head><title>{tr('Traversée sous la Manche', 'Channel crossing')}</title></svelte:head>
 
-<h1>🚆 {tr('Traversée sous la Manche', 'Channel crossing')}</h1>
+<h1> {tr('Traversée sous la Manche', 'Channel crossing')}</h1>
 <p>{tr('35 minutes sous la mer, avec ou sans réseau. Installe le site (menu du navigateur → « Installer ») pour l’emporter.', '35 minutes under the sea, with or without network. Install the site (browser menu → “Install”) to take it with you.')}</p>
 
 <!-- Le trajet -->
 <section class="carte trajet" class:sousLaMer>
 	<div class="rail" role="progressbar" aria-valuemin="0" aria-valuemax={DUREE_MINUTES} aria-valuenow={minute} aria-label={tr('Avancement du trajet', 'Journey progress')}>
 		<span class="gare">🇫🇷 Coquelles</span>
-		<span class="train" style="left: {pourcentage}%">🚆</span>
+		<span class="train" style="left: {pourcentage}%"></span>
 		<span class="gare droite">Folkestone 🇬🇧</span>
 	</div>
 	<p class="minute">{minute} / {DUREE_MINUTES} min {sousLaMer ? '🌊' : '☀️'}</p>
@@ -104,7 +104,7 @@
 		<label><input type="checkbox" bind:checked={accelere} /> {tr('Mode accéléré (1 min = 2 s)', 'Fast mode (1 min = 2 s)')}</label>
 		<button class="bouton" onclick={demarrer}>▶ {tr('Démarrer la traversée', 'Start the crossing')}</button>
 	{/if}
-	<button class="bouton secondaire" onclick={secouer}>🫨 {tr('Tester une secousse', 'Test a shake')}</button>
+	<button class="bouton secondaire" onclick={secouer}> {tr('Tester une secousse', 'Test a shake')}</button>
 
 	{#if journal.length}
 		<ul class="journal" aria-live="polite">
@@ -116,11 +116,11 @@
 </section>
 
 <!-- Activités hors ligne -->
-<h2>👨‍👩‍👧 {tr('Activités sans connexion', 'Offline activities')}</h2>
+<h2> {tr('Activités sans connexion', 'Offline activities')}</h2>
 <div class="activites">
 	<section class="carte"><Quiz /></section>
-	<a class="carte lien" href="/escape">🔐 <strong>Escape game</strong><br />{tr('4 énigmes à résoudre en famille', '4 puzzles to solve as a family')}</a>
-	<a class="carte lien" href="/detective">🕵️ <strong>{tr('L’inspecteur', 'The inspector')}</strong><br />{tr('Qui est humain dans la famille ?', 'Who is human in the family?')}</a>
+	<a class="carte lien" href="/escape"> <strong>Escape game</strong><br />{tr('4 énigmes à résoudre en famille', '4 puzzles to solve as a family')}</a>
+	<a class="carte lien" href="/detective"> <strong>{tr('L’inspecteur', 'The inspector')}</strong><br />{tr('Qui est humain dans la famille ?', 'Who is human in the family?')}</a>
 </div>
 
 <style>

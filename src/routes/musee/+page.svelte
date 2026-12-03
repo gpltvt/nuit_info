@@ -176,10 +176,10 @@
 					'You are back from 2046. Your memories of the future are already fading… Luckily, Taupi stored everything in this museum: twenty years of discoveries, inventions and human adventures, from 2006 to 2046.'
 				)}</p>
 				<ul class="aide">
-					<li>🖱️ {tr('Clique sur la vue pour regarder avec la souris (Échap pour libérer)', 'Click the view to look around with the mouse (Esc to release)')}</li>
-					<li>⌨️ {tr('Z Q S D, W A S D ou les flèches pour marcher, Maj pour courir', 'W A S D or arrow keys to walk, Shift to run')}</li>
-					<li>🔍 {tr('E ou clic pour examiner une œuvre', 'E or click to examine an artwork')}</li>
-					<li>📱 {tr('Sur téléphone : glisse à gauche pour marcher, à droite pour regarder, touche une œuvre', 'On a phone: swipe left side to walk, right side to look, tap an artwork')}</li>
+					<li> {tr('Clique sur la vue pour regarder avec la souris (Échap pour libérer)', 'Click the view to look around with the mouse (Esc to release)')}</li>
+					<li> {tr('Z Q S D, W A S D ou les flèches pour marcher, Maj pour courir', 'W A S D or arrow keys to walk, Shift to run')}</li>
+					<li> {tr('E ou clic pour examiner une œuvre', 'E or click to examine an artwork')}</li>
+					<li> {tr('Sur téléphone : glisse à gauche pour marcher, à droite pour regarder, touche une œuvre', 'On a phone: swipe left side to walk, right side to look, tap an artwork')}</li>
 				</ul>
 				<label><input type="checkbox" bind:checked={lectureAuto} /> 🔊 {tr('Lire les cartels à voix haute', 'Read labels aloud')}</label>
 				<div class="boutons">
@@ -188,7 +188,7 @@
 					{:else}
 						<button class="bouton" onclick={entrer} disabled={!musee}>{musee ? tr('Entrer dans le musée', 'Enter the museum') : tr('Construction du musée…', 'Building the museum…')}</button>
 					{/if}
-					<a class="bouton secondaire" href="/visite">♿ {tr('Visite accessible (2D)', 'Accessible tour (2D)')}</a>
+					<a class="bouton secondaire" href="/visite"> {tr('Visite accessible (2D)', 'Accessible tour (2D)')}</a>
 				</div>
 			</section>
 		</div>
@@ -207,13 +207,13 @@
 					<p class="salle-oeuvre">{L(panneau.salle.titre)}</p>
 					<p>{L(o.texte)}</p>
 					<div class="boutons">
-						<button class="bouton secondaire" onclick={() => lire(o)}>🔊 {tr('Écouter', 'Listen')}</button>
+						<button class="bouton secondaire" onclick={() => lire(o)}> {tr('Écouter', 'Listen')}</button>
 						{#if etape >= 0}
 							<button class="bouton" onclick={() => visiteGuidee(etape + 1)} disabled={etape + 1 >= musee.nombreEtapes()}>{tr('Œuvre suivante', 'Next artwork')} → ({etape + 1}/{musee.nombreEtapes()})</button>
 						{/if}
 					</div>
 				{:else if panneau.type === 'ascenseur'}
-					<h2>🛗 {tr('Ascenseur', 'Lift')}</h2>
+					<h2> {tr('Ascenseur', 'Lift')}</h2>
 					<div class="boutons colonne">
 						{#each etages as e}
 							<button class="bouton" class:secondaire={salle?.etage !== e.numero} onclick={() => prendreAscenseur(e.numero)}>{L(e.nom)}</button>
@@ -224,13 +224,13 @@
 				{:else if panneau.type === 'escape'}
 					<EscapeGame />
 				{:else if panneau.type === 'traversee'}
-					<h2>🚆 {tr('La traversée sous la Manche', 'The Channel crossing')}</h2>
+					<h2> {tr('La traversée sous la Manche', 'The Channel crossing')}</h2>
 					<p>{tr('Inauguré en 1994, le tunnel relie la France et l’Angleterre en 35 minutes. Fais la traversée : elle fonctionne même sans réseau !', 'Opened in 1994, the tunnel links France and England in 35 minutes. Take the crossing: it works even offline!')}</p>
 					<a class="bouton" href="/traversee">▶ {tr('Lancer la traversée', 'Start the crossing')}</a>
 					<hr />
 					<Quiz />
 				{:else if panneau.type === 'telescope'}
-					<h2>🔭 {tr('Le télescope', 'The telescope')}</h2>
+					<h2> {tr('Le télescope', 'The telescope')}</h2>
 					<p>{tr('Choisis une constellation à observer :', 'Choose a constellation to observe:')}</p>
 					<div class="boutons colonne">
 						{#each musee.constellations as c}
