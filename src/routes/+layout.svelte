@@ -50,6 +50,14 @@
 			);
 		};
 		reseau.enLigne = navigator.onLine;
+		// Le moteur 3D du musée (three.js, le plus gros fichier du site) est téléchargé pendant
+		// un temps mort, sur n'importe quelle page : quand on ouvre le musée, il est déjà là.
+		// (pas sur une connexion « économie de données »)
+		if (!navigator.connection?.saveData) {
+			const precharger = () => import('#lib/musee/moteur.js').catch(() => {});
+			if (typeof requestIdleCallback === 'function') requestIdleCallback(precharger, { timeout: 8000 });
+			else setTimeout(precharger, 3000);
+		}
 		addEventListener('online', majReseau);
 		addEventListener('offline', majReseau);
 		return () => {

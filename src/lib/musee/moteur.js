@@ -30,6 +30,9 @@ export function creerMusee(conteneur, rappels) {
 	rendu.setPixelRatio(Math.min(devicePixelRatio, 1.5));
 	rendu.toneMapping = THREE.ACESFilmicToneMapping;
 	rendu.toneMappingExposure = 0.85;
+	// Vérifier les erreurs de shaders oblige le navigateur à attendre la fin de leur compilation
+	// (plus de 2 s de page figée) : on ne le fait qu'en développement.
+	rendu.debug.checkShaderErrors = import.meta.env.DEV;
 	conteneur.appendChild(rendu.domElement);
 	rendu.domElement.tabIndex = 0;
 	rendu.domElement.setAttribute('aria-label', 'Vue 3D du musée. Utilisez les flèches pour vous déplacer.');
@@ -274,7 +277,12 @@ export function creerMusee(conteneur, rappels) {
 
 		rendu.render(scene, camera);
 	}
-	boucle();
+	// Les shaders sont compilés en arrière-plan (la page reste fluide), puis la boucle démarre.
+	// `pret` est tenue quand le musée peut s'afficher.
+	let detruit = false;
+	const pret = rendu.compileAsync(scene, camera).catch(() => {}).then(() => {
+		if (!detruit) boucle();
+	});
 
 	// ============================================================ API pour la page Svelte
 	return {
@@ -327,7 +335,9 @@ export function creerMusee(conteneur, rappels) {
 			camera.updateProjectionMatrix();
 		},
 		constellations,
+		pret,
 		detruire() {
+			detruit = true;
 			cancelAnimationFrame(idAnim);
 			obs.disconnect();
 			removeEventListener('keydown', surToucheBas);

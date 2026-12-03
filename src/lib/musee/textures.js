@@ -245,10 +245,13 @@ const PALETTES = [
 
 export function tableau(motif, graine = 1) {
 	const r = hasard(graine * 17 + motif.length);
-	// Peinture personnalisée (peintures.js) : dessinée en 1,5× plus grand, puis « passée à l'huile »
+	// Peinture personnalisée (peintures.js) : dessinée en 1,5× plus grand, puis « passée à l'huile ».
+	// Le dessin est immédiat (quelques ms) ; le passage à l'huile (~35 ms par tableau) est fait
+	// plus tard, pendant les temps morts du navigateur : le musée s'ouvre sans attendre.
 	if (PEINTURES[motif]) {
 		const echelle = 1.5;
-		return texture(512 * echelle, 384 * echelle, (c, L, H) => {
+		let tex;
+		tex = texture(512 * echelle, 384 * echelle, (c, L, H) => {
 			c.save();
 			c.scale(echelle, echelle);
 			c.lineCap = 'round';
@@ -256,8 +259,14 @@ export function tableau(motif, graine = 1) {
 			// (inscriptions…) à poser après les coups de pinceau, pour qu'elles restent lisibles
 			const finitions = PEINTURES[motif](c, 512, 384, r);
 			c.restore();
-			peindreALHuile(c, L, H, r, finitions && (() => { c.save(); c.scale(echelle, echelle); finitions(); c.restore(); }));
+			const reposer = finitions && (() => { c.save(); c.scale(echelle, echelle); finitions(); c.restore(); });
+			reposer?.();
+			plusTard(() => {
+				peindreALHuile(c, L, H, r, reposer);
+				tex.needsUpdate = true; // la texture est renvoyée à la carte graphique
+			});
 		});
+		return tex;
 	}
 	const [fond, or, clair, accent] = PALETTES[graine % PALETTES.length];
 	return texture(512, 384, (c, l, h) => {
@@ -390,6 +399,26 @@ export function tableau(motif, graine = 1) {
 		c.fillStyle = v;
 		c.fillRect(0, 0, l, h);
 	});
+}
+
+/**
+ * File d'attente des travaux « pas urgents » : un seul par temps mort du navigateur
+ * (requestIdleCallback), pour ne jamais figer l'image ni les clics.
+ */
+const enAttente = [];
+function plusTard(travail) {
+	enAttente.push(travail);
+	if (enAttente.length === 1) planifier();
+}
+/** Nombre de tableaux pas encore « passés à l'huile » (utile pour les tests) */
+export const travauxEnAttente = () => enAttente.length;
+function planifier() {
+	const suivant = () => {
+		enAttente.shift()?.();
+		if (enAttente.length) planifier();
+	};
+	if (typeof requestIdleCallback === 'function') requestIdleCallback(suivant, { timeout: 400 });
+	else setTimeout(suivant, 16);
 }
 
 /**

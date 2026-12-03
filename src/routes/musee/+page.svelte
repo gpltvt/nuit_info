@@ -20,6 +20,7 @@
 
 	let conteneur;
 	let musee = $state(null); // l'API du moteur 3D
+	let pret = $state(false); // shaders compilés : on peut entrer
 	let erreur3D = $state(false);
 	let accueil = $state(true); // écran d'introduction
 	let salle = $state(null);
@@ -55,6 +56,7 @@
 					surAscenseur
 				});
 				musee.activer(false);
+				musee.pret.then(() => (pret = true));
 				// Outil de test : /musee?debug donne accès au moteur dans la console (window.musee)
 				if (location.search.includes('debug')) window.musee = musee;
 			})
@@ -203,7 +205,7 @@
 					{#if erreur3D}
 						<p role="alert">{tr('La 3D ne fonctionne pas sur cet appareil.', '3D does not work on this device.')}</p>
 					{:else}
-						<button class="bouton" onclick={entrer} disabled={!musee}>{musee ? tr('Entrer dans le musée', 'Enter the museum') : tr('Construction du musée…', 'Building the museum…')}</button>
+						<button class="bouton" onclick={entrer} disabled={!pret}>{pret ? tr('Entrer dans le musée', 'Enter the museum') : tr('Construction du musée…', 'Building the museum…')}</button>
 					{/if}
 					<a class="bouton secondaire" href="/visite"> {tr('Visite accessible (2D)', 'Accessible tour (2D)')}</a>
 				</div>
