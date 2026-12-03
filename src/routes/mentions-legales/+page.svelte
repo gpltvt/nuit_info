@@ -29,6 +29,15 @@
 		<!-- Si vous réutilisez des images/sons : citez auteur et licence ici. -->
 	</p>
 
+	<h2>Liens vers des sites tiers</h2>
+	<p>
+		Le site contient des liens vers des sites que nous n’éditons pas : boutons de partage
+		(Bluesky, LinkedIn), CNIL, et un tableau caché du musée qui ouvre une vidéo sur YouTube
+		dans un nouvel onglet. Ces liens ne chargent rien avant le clic. Nous ne sommes pas
+		responsables du contenu de ces sites, ni de leur usage des données : voir leurs propres
+		conditions et politiques de confidentialité.
+	</p>
+
 	<h2>Données personnelles</h2>
 	<p>Voir la <a href="/confidentialite">politique de confidentialité</a>.</p>
 </section>

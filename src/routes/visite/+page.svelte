@@ -52,6 +52,9 @@
 						<li class="carte">
 							<h4><span class="annee">{o.annee}</span> {L(o.titre)} {#if o.fiction}<span class="badge" title={tr('Souvenir du futur (fiction)', 'Future memory (fiction)')}>✦ {tr('futur', 'future')}</span>{/if}</h4>
 							<p>{L(o.texte)}</p>
+							{#if o.lien}
+								<p><a href={o.lien} target="_blank" rel="noopener noreferrer">{tr('Ouvrir le tableau mystère sur YouTube', 'Open the mystery painting on YouTube')}<span class="visuellement-cache"> ({tr('site tiers, nouvel onglet', 'third-party site, new tab')})</span></a> ↗</p>
+							{/if}
 							<button class="bouton secondaire" onclick={() => lire(o)}> {tr('Écouter', 'Listen')}<span class="visuellement-cache"> : {L(o.titre)}</span></button>
 						</li>
 					{/each}

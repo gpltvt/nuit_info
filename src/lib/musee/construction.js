@@ -200,9 +200,14 @@ export function construireMusee(scene) {
 		// Tableaux sur les murs, sculptures et vitrines au sol
 		const placesMur = emplacements.flatMap((em) => em.decalages.map((d) => ({ cote: em.cote, d })));
 		const placesSol = [[-3.5, 1.5], [3.5, 1.5], [-3.5, -2.5], [3.5, -2.5]];
+		// une œuvre avec « place » imposée prend ce morceau de mur en priorité
+		for (const oeuvre of salle.oeuvres.filter((o) => o.place)) {
+			const i = placesMur.findIndex((p) => p.cote === oeuvre.place.cote && p.d === oeuvre.place.d);
+			if (i >= 0) placesMur.splice(i, 1);
+		}
 		for (const oeuvre of salle.oeuvres) {
-			if (oeuvre.type === 'tableau' && placesMur.length) {
-				const place = placesMur.shift();
+			if (oeuvre.type === 'tableau' && (oeuvre.place || placesMur.length)) {
+				const place = oeuvre.place ?? placesMur.shift();
 				tableau(salle, oeuvre, place, cx, cz, base, graineTableau++);
 			} else if (placesSol.length) {
 				const [dx, dz] = placesSol.shift();
@@ -222,21 +227,23 @@ export function construireMusee(scene) {
 	function tableau(salle, oeuvre, place, cx, cz, base, graine) {
 		const g = new THREE.Group();
 		const l = 2.8, h = 2.1;
+		if (oeuvre.discret) g.scale.setScalar(0.55); // petit tableau qu'on remarque à peine
 		const toile = ajouter(g, new THREE.PlaneGeometry(l, h), (() => { const t = tex.tableau(oeuvre.motif, graine); return new THREE.MeshStandardMaterial({ map: t, emissiveMap: t, emissive: '#ffffff', emissiveIntensity: 0.35, roughness: 0.7 }); })(), 0, 0, 0.06);
 		// cadre doré : 4 baguettes
 		for (const [w, hh, x, y] of [[l + 0.4, 0.2, 0, h / 2 + 0.1], [l + 0.4, 0.2, 0, -h / 2 - 0.1], [0.2, h, -l / 2 - 0.1, 0], [0.2, h, l / 2 + 0.1, 0]])
 			ajouter(g, new THREE.BoxGeometry(w, hh, 0.14), MAT.or, x, y, 0.05);
 		// cartel
-		ajouter(g, new THREE.PlaneGeometry(0.9, 0.22), new THREE.MeshStandardMaterial({ map: tex.cartel(oeuvre.annee, oeuvre.titre.fr, oeuvre.fiction) }), l / 2 + 0.2 - 0.45, -h / 2 - 0.6, 0.03);
+		ajouter(g, new THREE.PlaneGeometry(0.9, 0.22), new THREE.MeshStandardMaterial({ map: tex.cartel(oeuvre.annee, oeuvre.discret ? '???' : oeuvre.titre.fr, oeuvre.fiction) }), l / 2 + 0.2 - 0.45, -h / 2 - 0.6, 0.03);
 		// petite lampe de tableau
 		ajouter(g, new THREE.BoxGeometry(1.2, 0.06, 0.25), MAT.or, 0, h / 2 + 0.35, 0.2);
 
 		const [px, pz, rot, nx, nz] = positionMurale(place, cx, cz);
-		g.position.set(px + nx * (EP / 2 + 0.02), base + 2.7, pz + nz * (EP / 2 + 0.02));
+		g.position.set(px + nx * (EP / 2 + 0.02), base + (oeuvre.discret ? 2.1 : 2.7), pz + nz * (EP / 2 + 0.02));
 		g.rotation.y = rot;
 		scene.add(g);
-		marquer(toile, { type: 'oeuvre', oeuvre, salle });
-		visiteGuidee.push({ oeuvre, salle, position: [px + nx * 5, base, pz + nz * 5], regard: [px, base + 2.4, pz] });
+		// un tableau « lien » ouvre un site au clic ; il n'est pas dans la visite guidée
+		marquer(toile, oeuvre.lien ? { type: 'lien', oeuvre, salle } : { type: 'oeuvre', oeuvre, salle });
+		if (!oeuvre.discret) visiteGuidee.push({ oeuvre, salle, position: [px + nx * 5, base, pz + nz * 5], regard: [px, base + 2.4, pz] });
 	}
 
 	/** Point du mur (côté intérieur), rotation et normale vers l'intérieur de la salle */

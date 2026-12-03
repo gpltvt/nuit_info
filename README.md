@@ -19,7 +19,7 @@ Note : en SvelteKit 3, la configuration est dans `vite.config.js` (plus de `svel
 
 | Défi | Fichiers |
 |---|---|
-| 🏛️ **Sujet national : le musée** | `src/lib/musee/plan.js` (**salles, œuvres, PNJ, constellations : c’est ici qu’on change le contenu**), `construction.js` (bâtiment, décor, jardin), `textures.js` (textures et tableaux dessinés par code), `moteur.js` (caméra, déplacements, collisions, clics), `src/routes/musee/+page.svelte` (interface par-dessus la 3D) |
+| 🏛️ **Sujet national : le musée** | `src/lib/musee/plan.js` (**salles, œuvres, PNJ, constellations : c’est ici qu’on change le contenu**), `construction.js` (bâtiment, décor, jardin), `textures.js` (textures dessinées par code), `peintures.js` (une scène peinte par réussite), `moteur.js` (caméra, déplacements, collisions, clics), `src/routes/musee/+page.svelte` (interface par-dessus la 3D) |
 | ♿ Visite 2D accessible | `src/routes/visite/+page.svelte` (générée depuis `plan.js`, lecture à voix haute) |
 | 🐾 Mascotte (CESI Arras) | `src/lib/mascotte/mascotte.svelte.js` (cerveau : `dire()`, conseils par page), `Mascotte.svelte` (dessin + bulle) |
 | ⚖️ RGPD / LCEN (IUT Bayonne) | `src/routes/mentions-legales`, `src/routes/confidentialite`, `src/lib/rgpd/Partage.svelte`, `src/lib/rgpd/audience.js`, `src/routes/api/visite/+server.js`, `src/routes/stats` |
@@ -52,6 +52,7 @@ Une page peut aussi devenir « fournisseur d’indices » : `aide.fournisseur = 
 Commandes : clic sur la vue pour capturer la souris, ZQSD / WASD / flèches, Maj pour courir, E ou clic pour examiner. Sur téléphone : glisser à gauche pour marcher, à droite pour regarder, toucher une œuvre. Bouton « Visite guidée » : passe d’œuvre en œuvre, avec lecture à voix haute en option.
 
 **Ajouter une œuvre** : copier un bloc dans `oeuvres` d’une salle de `plan.js`. Elle apparaît toute seule au mur (tableau), sur un socle (buste) ou dans une vitrine, et dans la visite 2D.
+**Tableau mystère** : un petit tableau caché dans la galerie 2006–2016 (sur le mur de la porte du hall) ouvre une vidéo YouTube dans un nouvel onglet. Simple lien, rien n’est chargé avant le clic ; c’est indiqué dans les mentions légales et la politique de confidentialité.
 **Ajouter une salle** : ajouter une entrée dans `salles` avec une case libre (`cellule`) à côté d’une salle existante : les portes se créent toutes seules entre cases voisines.
 **Tester** : `/musee?debug` puis dans la console `musee.positionner(x, z, angle, etage)`.
 

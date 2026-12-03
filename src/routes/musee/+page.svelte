@@ -79,6 +79,13 @@
 
 	/** Ouvre un panneau selon l'objet cliqué */
 	function ouvrir(interaction) {
+		// Tableau « lien » (easter egg) : simple lien vers un site tiers, ouvert dans un nouvel onglet.
+		// Rien n'est chargé depuis ce site avant ce clic (pas de vidéo intégrée → pas de cookie tiers).
+		if (interaction.type === 'lien') {
+			window.open(interaction.oeuvre.lien, '_blank', 'noopener,noreferrer');
+			dire(tr('Hé hé… tu t’es fait avoir ! Le lien s’est ouvert dans un nouvel onglet.', 'Hehe… gotcha! The link opened in a new tab.'), 'joie', 5000);
+			return;
+		}
 		panneau = interaction;
 		musee?.activer(false);
 		if (interaction.type === 'oeuvre' && lectureAuto) lire(interaction.oeuvre);
@@ -131,7 +138,7 @@
 	const libelleCible = (c) => {
 		if (!c) return '';
 		if (c.type === 'oeuvre') return L(c.oeuvre.titre);
-		return { ascenseur: tr('Ascenseur', 'Lift'), gardien: tr('Parler au gardien', 'Talk to the guard'), escape: tr('Terminal des archives', 'Archive terminal'), traversee: tr('Maquette du tunnel', 'Tunnel model'), telescope: tr('Télescope', 'Telescope') }[c.type];
+		return { lien: tr('Un tableau mystère… (ouvre YouTube)', 'A mystery painting… (opens YouTube)'), ascenseur: tr('Ascenseur', 'Lift'), gardien: tr('Parler au gardien', 'Talk to the guard'), escape: tr('Terminal des archives', 'Archive terminal'), traversee: tr('Maquette du tunnel', 'Tunnel model'), telescope: tr('Télescope', 'Telescope') }[c.type];
 	};
 </script>
 

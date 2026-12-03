@@ -47,10 +47,18 @@
 		<!-- Si vous branchez une IA en ligne, préciser ici : quel service, quelles données, où. -->
 	</p>
 
-	<h2>5. Boutons de partage</h2>
+	<h2>5. Boutons de partage et liens vers d’autres sites</h2>
 	<p>
 		Les boutons Bluesky et LinkedIn sont de simples liens : rien n’est chargé depuis ces réseaux
 		tant que vous ne cliquez pas. Après le clic, c’est la politique du réseau choisi qui s’applique.
+	</p>
+	<p>
+		Un tableau caché du musée (« Tableau mystère », galerie 2006–2016) est un simple lien vers une
+		vidéo sur <strong>YouTube</strong> (Google). La vidéo n’est <strong>pas intégrée</strong> au site :
+		aucun lecteur, aucun cookie et aucune requête vers YouTube avant votre clic. Le clic ouvre la vidéo
+		dans un nouvel onglet, sur le site de YouTube : ce sont alors les
+		<a href="https://policies.google.com/privacy?hl=fr" rel="noopener noreferrer">règles de confidentialité de Google</a>
+		qui s’appliquent, y compris pour les cookies que YouTube pourrait déposer.
 	</p>
 
 	<h2>6. Hébergement</h2>

@@ -3,6 +3,7 @@
 // Chaque fonction dessine sur un <canvas> puis le transforme en texture Three.js.
 // ================================================================
 import * as THREE from 'three';
+import { PEINTURES } from './peintures.js';
 
 /** Crée un canvas, laisse `dessiner(ctx, l, h)` peindre dessus, renvoie une texture */
 function texture(l, h, dessiner, repetition = [1, 1]) {
@@ -246,12 +247,21 @@ export function tableau(motif, graine = 1) {
 	const r = hasard(graine * 17 + motif.length);
 	const [fond, or, clair, accent] = PALETTES[graine % PALETTES.length];
 	return texture(512, 384, (c, l, h) => {
+		const v = c.createRadialGradient(l / 2, h / 2, 50, l / 2, h / 2, l * 0.7);
+		v.addColorStop(0, 'rgba(255,255,255,0.08)');
+		v.addColorStop(1, 'rgba(0,0,0,0.45)');
+		// Peinture personnalisée (peintures.js) si elle existe, sinon motif abstrait ci-dessous
+		if (PEINTURES[motif]) {
+			c.lineCap = 'round';
+			PEINTURES[motif](c, l, h, r);
+			craquelures(c, l, h, r);
+			c.fillStyle = v;
+			c.fillRect(0, 0, l, h);
+			return;
+		}
 		// fond « vieille toile » avec vignettage
 		c.fillStyle = fond;
 		c.fillRect(0, 0, l, h);
-		const v = c.createRadialGradient(l / 2, h / 2, 50, l / 2, h / 2, l * 0.7);
-		v.addColorStop(0, 'rgba(255,255,255,0.12)');
-		v.addColorStop(1, 'rgba(0,0,0,0.55)');
 		c.lineCap = 'round';
 		const cx = l / 2, cy = h / 2;
 		const cercle = (x, y, rayon, couleur, plein = true) => {
@@ -375,4 +385,21 @@ export function tableau(motif, graine = 1) {
 		c.fillStyle = v;
 		c.fillRect(0, 0, l, h);
 	});
+}
+
+/** Fin réseau de craquelures + grain de toile : donne un air de « vraie » peinture */
+function craquelures(c, l, h, r) {
+	c.strokeStyle = 'rgba(0,0,0,0.07)';
+	c.lineWidth = 1;
+	for (let i = 0; i < 40; i++) {
+		let x = r() * l, y = r() * h;
+		c.beginPath();
+		c.moveTo(x, y);
+		for (let k = 0; k < 4; k++) c.lineTo((x += (r() - 0.5) * 40), (y += (r() - 0.5) * 40));
+		c.stroke();
+	}
+	for (let y = 0; y < h; y += 3) {
+		c.fillStyle = `rgba(255,255,255,${y % 6 ? 0.015 : 0.03})`;
+		c.fillRect(0, y, l, 1);
+	}
 }
