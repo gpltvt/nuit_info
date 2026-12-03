@@ -1,0 +1,378 @@
+// ================================================================
+// 🎨 Textures dessinées par code (aucune image à télécharger → léger et hors ligne).
+// Chaque fonction dessine sur un <canvas> puis le transforme en texture Three.js.
+// ================================================================
+import * as THREE from 'three';
+
+/** Crée un canvas, laisse `dessiner(ctx, l, h)` peindre dessus, renvoie une texture */
+function texture(l, h, dessiner, repetition = [1, 1]) {
+	const canvas = document.createElement('canvas');
+	canvas.width = l;
+	canvas.height = h;
+	dessiner(canvas.getContext('2d'), l, h);
+	const tex = new THREE.CanvasTexture(canvas);
+	tex.colorSpace = THREE.SRGBColorSpace;
+	tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+	tex.repeat.set(...repetition);
+	tex.anisotropy = 4;
+	return tex;
+}
+
+/** Petit générateur aléatoire « reproductible » (même graine → même dessin) */
+function hasard(graine) {
+	let s = graine * 9301 + 49297;
+	return () => ((s = (s * 9301 + 49297) % 233280) / 233280);
+}
+
+/** Parquet à bâtons rompus (point de Hongrie), comme dans les musées parisiens */
+export function parquet(repetition) {
+	return texture(512, 512, (c, l, h) => {
+		const r = hasard(3);
+		c.fillStyle = '#5a3a1e';
+		c.fillRect(0, 0, l, h);
+		const lame = 128, ep = 32;
+		for (let y = -lame; y < h + lame; y += ep * 2) {
+			for (let x = -lame; x < l + lame; x += lame) {
+				for (const sens of [0, 1]) {
+					const teinte = 90 + r() * 50;
+					c.save();
+					c.translate(x + (sens ? lame / 2 : 0), y + (sens ? ep : 0));
+					c.rotate(sens ? -Math.PI / 4 : Math.PI / 4);
+					c.fillStyle = `rgb(${teinte + 40}, ${teinte}, ${teinte * 0.55})`;
+					c.fillRect(0, 0, lame * 0.7, ep * 0.95);
+					c.restore();
+				}
+			}
+		}
+	}, repetition);
+}
+
+/** Damier de marbre noir et blanc */
+export function damier(repetition) {
+	return texture(256, 256, (c, l) => {
+		const n = 4, t = l / n;
+		for (let i = 0; i < n; i++)
+			for (let j = 0; j < n; j++) {
+				c.fillStyle = (i + j) % 2 ? '#2a2a2e' : '#eee9df';
+				c.fillRect(i * t, j * t, t, t);
+			}
+		veines(c, l, l, 'rgba(120,120,120,0.25)', 7);
+	}, repetition);
+}
+
+/** Marbre clair veiné */
+export function marbre(repetition, fond = '#e8e4dc') {
+	return texture(512, 512, (c, l, h) => {
+		c.fillStyle = fond;
+		c.fillRect(0, 0, l, h);
+		veines(c, l, h, 'rgba(90,90,100,0.35)', 11);
+	}, repetition);
+}
+
+function veines(c, l, h, couleur, graine) {
+	const r = hasard(graine);
+	c.strokeStyle = couleur;
+	for (let i = 0; i < 14; i++) {
+		c.lineWidth = 0.5 + r() * 2;
+		c.beginPath();
+		let x = r() * l, y = r() * h;
+		c.moveTo(x, y);
+		for (let k = 0; k < 8; k++) {
+			x += (r() - 0.3) * 80;
+			y += (r() - 0.5) * 60;
+			c.lineTo(x, y);
+		}
+		c.stroke();
+	}
+}
+
+/** Mur peint avec lambris (soubassement) et filet doré */
+export function mur(couleur) {
+	return texture(256, 512, (c, l, h) => {
+		c.fillStyle = couleur;
+		c.fillRect(0, 0, l, h);
+		// soubassement plus clair en bas (environ 1 m sur 6)
+		c.fillStyle = 'rgba(255,245,220,0.18)';
+		c.fillRect(0, h * 0.83, l, h * 0.17);
+		c.strokeStyle = '#c9a227';
+		c.lineWidth = 4;
+		c.strokeRect(20, h * 0.85, l - 40, h * 0.12);
+		// filets dorés
+		c.fillStyle = '#c9a227';
+		c.fillRect(0, h * 0.82, l, 5);
+		c.fillRect(0, h * 0.06, l, 8);
+		c.fillStyle = 'rgba(255,255,255,0.15)';
+		c.fillRect(0, 0, l, h * 0.06);
+	});
+}
+
+/** Pierre de taille pour les façades */
+export function pierre(repetition) {
+	return texture(256, 256, (c, l, h) => {
+		const r = hasard(5);
+		for (let y = 0; y < h; y += 32)
+			for (let x = (y / 32) % 2 ? -32 : 0; x < l; x += 64) {
+				const v = 205 + r() * 25;
+				c.fillStyle = `rgb(${v},${v - 8},${v - 25})`;
+				c.fillRect(x + 1, y + 1, 62, 30);
+			}
+	}, repetition);
+}
+
+/** Plafond à caissons dorés */
+export function plafond(repetition) {
+	return texture(256, 256, (c, l) => {
+		c.fillStyle = '#efe6d2';
+		c.fillRect(0, 0, l, l);
+		c.strokeStyle = '#c9a227';
+		c.lineWidth = 10;
+		c.strokeRect(0, 0, l, l);
+		c.fillStyle = '#dccfae';
+		c.fillRect(40, 40, l - 80, l - 80);
+		c.strokeStyle = 'rgba(201,162,39,0.8)';
+		c.lineWidth = 4;
+		c.strokeRect(55, 55, l - 110, l - 110);
+		c.fillStyle = '#c9a227';
+		c.beginPath();
+		c.arc(l / 2, l / 2, 18, 0, Math.PI * 2);
+		c.fill();
+	}, repetition);
+}
+
+/** Fresque du ciel pour la coupole du hall */
+export function fresque() {
+	return texture(512, 512, (c, l) => {
+		const g = c.createRadialGradient(l / 2, l / 2, 10, l / 2, l / 2, l / 2);
+		g.addColorStop(0, '#fff6d8');
+		g.addColorStop(0.5, '#9cc3e6');
+		g.addColorStop(0.9, '#c9a227');
+		g.addColorStop(1, '#6b5214');
+		c.fillStyle = g;
+		c.fillRect(0, 0, l, l);
+		const r = hasard(8);
+		for (let i = 0; i < 40; i++) {
+			c.fillStyle = `rgba(255,255,255,${0.2 + r() * 0.4})`;
+			c.beginPath();
+			c.ellipse(r() * l, r() * l, 20 + r() * 40, 8 + r() * 14, r() * 3, 0, Math.PI * 2);
+			c.fill();
+		}
+		c.fillStyle = 'rgba(80,50,10,0.8)';
+		c.font = 'bold 26px serif';
+		c.textAlign = 'center';
+		c.fillText('2006 · HUMANITAS · 2046', l / 2, l / 2 + 8);
+	});
+}
+
+/** Ciel du crépuscule (fond de la scène), en projection équirectangulaire */
+export function ciel() {
+	const tex = texture(1024, 512, (c, l, h) => {
+		const g = c.createLinearGradient(0, 0, 0, h);
+		g.addColorStop(0, '#050816');
+		g.addColorStop(0.35, '#13214a');
+		g.addColorStop(0.48, '#4b4f86');
+		g.addColorStop(0.5, '#d98c5f');
+		g.addColorStop(0.53, '#2b2a3a');
+		g.addColorStop(1, '#101018');
+		c.fillStyle = g;
+		c.fillRect(0, 0, l, h);
+	});
+	tex.mapping = THREE.EquirectangularReflectionMapping;
+	return tex;
+}
+
+/** Gravier des allées du jardin */
+export function gravier(repetition) {
+	return texture(128, 128, (c, l) => {
+		const r = hasard(2);
+		c.fillStyle = '#cbbd9c';
+		c.fillRect(0, 0, l, l);
+		for (let i = 0; i < 900; i++) {
+			const v = 150 + r() * 90;
+			c.fillStyle = `rgb(${v},${v - 10},${v - 35})`;
+			c.fillRect(r() * l, r() * l, 2, 2);
+		}
+	}, repetition);
+}
+
+/** Pelouse */
+export function pelouse(repetition) {
+	return texture(128, 128, (c, l) => {
+		const r = hasard(4);
+		c.fillStyle = '#2f5a2a';
+		c.fillRect(0, 0, l, l);
+		for (let i = 0; i < 700; i++) {
+			c.fillStyle = `rgba(${40 + r() * 40},${90 + r() * 60},${30 + r() * 20},0.8)`;
+			c.fillRect(r() * l, r() * l, 1, 3);
+		}
+	}, repetition);
+}
+
+/** Écran de terminal (salle des archives) */
+export function ecranTerminal(texte) {
+	return texture(256, 160, (c, l, h) => {
+		c.fillStyle = '#04140a';
+		c.fillRect(0, 0, l, h);
+		c.fillStyle = '#4dff88';
+		c.font = '16px monospace';
+		[`> ${texte}`, '> ACCÈS REFUSÉ', '> mot de passe : _'].forEach((ligne, i) => c.fillText(ligne, 12, 34 + i * 30));
+	});
+}
+
+/** Petit cartel sous une œuvre : année + titre */
+export function cartel(annee, titre, fiction) {
+	return texture(512, 128, (c, l, h) => {
+		c.fillStyle = '#f4efe2';
+		c.fillRect(0, 0, l, h);
+		c.fillStyle = '#1d232b';
+		c.font = 'bold 40px Georgia, serif';
+		c.fillText(String(annee) + (fiction ? '  ✦ futur' : ''), 20, 50);
+		c.font = '30px Georgia, serif';
+		c.fillText(titre.length > 30 ? titre.slice(0, 29) + '…' : titre, 20, 100);
+	});
+}
+
+// ---------------------------------------------------------------
+// 🖼️ TABLEAUX GÉNÉRATIFS : chaque motif est une petite œuvre d'art
+// abstraite qui évoque la découverte. Ajoutez vos propres motifs ici !
+// ---------------------------------------------------------------
+const PALETTES = [
+	['#1b1f3b', '#c9a227', '#e8d9a8', '#7a2e2e'],
+	['#0f2a2a', '#6fb3a5', '#f2e3c6', '#c9a227'],
+	['#2b1a12', '#d98c5f', '#f4e4c1', '#4b6b8a'],
+	['#14213d', '#fca311', '#e5e5e5', '#8d99ae']
+];
+
+export function tableau(motif, graine = 1) {
+	const r = hasard(graine * 17 + motif.length);
+	const [fond, or, clair, accent] = PALETTES[graine % PALETTES.length];
+	return texture(512, 384, (c, l, h) => {
+		// fond « vieille toile » avec vignettage
+		c.fillStyle = fond;
+		c.fillRect(0, 0, l, h);
+		const v = c.createRadialGradient(l / 2, h / 2, 50, l / 2, h / 2, l * 0.7);
+		v.addColorStop(0, 'rgba(255,255,255,0.12)');
+		v.addColorStop(1, 'rgba(0,0,0,0.55)');
+		c.lineCap = 'round';
+		const cx = l / 2, cy = h / 2;
+		const cercle = (x, y, rayon, couleur, plein = true) => {
+			c.beginPath();
+			c.arc(x, y, rayon, 0, Math.PI * 2);
+			if (plein) { c.fillStyle = couleur; c.fill(); } else { c.strokeStyle = couleur; c.stroke(); }
+		};
+
+		switch (motif) {
+			case 'reseau': {
+				const pts = Array.from({ length: 22 }, () => [40 + r() * (l - 80), 40 + r() * (h - 80)]);
+				c.strokeStyle = or; c.lineWidth = 1.5;
+				pts.forEach((a, i) => pts.slice(i + 1).forEach((b) => { if (Math.hypot(a[0] - b[0], a[1] - b[1]) < 130) { c.beginPath(); c.moveTo(...a); c.lineTo(...b); c.stroke(); } }));
+				pts.forEach((p) => cercle(p[0], p[1], 5, clair));
+				break;
+			}
+			case 'particules':
+				for (let i = 0; i < 30; i++) {
+					const a = r() * Math.PI * 2, longueur = 60 + r() * 160;
+					c.strokeStyle = [or, clair, accent][i % 3]; c.lineWidth = 2;
+					c.beginPath(); c.moveTo(cx, cy);
+					c.quadraticCurveTo(cx + Math.cos(a) * longueur * 0.5 + 30, cy + Math.sin(a) * longueur * 0.5, cx + Math.cos(a) * longueur, cy + Math.sin(a) * longueur);
+					c.stroke();
+				}
+				cercle(cx, cy, 14, clair);
+				break;
+			case 'adn':
+				c.lineWidth = 4;
+				for (let x = 30; x < l - 30; x += 6) {
+					const y1 = cy + Math.sin(x / 30) * 80, y2 = cy - Math.sin(x / 30) * 80;
+					cercle(x, y1, 3, or); cercle(x, y2, 3, clair);
+					if (x % 24 === 6) { c.strokeStyle = accent; c.lineWidth = 2; c.beginPath(); c.moveTo(x, y1); c.lineTo(x, y2); c.stroke(); }
+				}
+				break;
+			case 'orbite':
+				c.lineWidth = 2;
+				for (let i = 1; i < 5; i++) { c.strokeStyle = i % 2 ? or : clair; c.beginPath(); c.ellipse(cx, cy, 50 * i, 22 * i, -0.3, 0, Math.PI * 2); c.stroke(); }
+				cercle(cx, cy, 30, or);
+				cercle(cx + 150, cy - 30, 9, clair);
+				break;
+			case 'ondes':
+				c.lineWidth = 3;
+				for (let k = 0; k < 9; k++) {
+					c.strokeStyle = k % 2 ? or : clair; c.beginPath();
+					for (let x = 0; x < l; x += 4) c.lineTo(x, 40 + k * 36 + Math.sin(x / (18 + k * 3)) * 12 * Math.exp(-Math.abs(x - cx) / 160) * 3);
+					c.stroke();
+				}
+				break;
+			case 'globe':
+				cercle(cx, cy, 130, accent);
+				c.lineWidth = 2; c.strokeStyle = or;
+				for (let i = -2; i <= 2; i++) { c.beginPath(); c.ellipse(cx, cy, 130, Math.abs(i) * 30 + 1, 0, 0, Math.PI * 2); c.stroke(); c.beginPath(); c.ellipse(cx, cy, Math.abs(i) * 30 + 1, 130, 0, 0, Math.PI * 2); c.stroke(); }
+				break;
+			case 'go':
+				c.fillStyle = '#c49a52'; c.fillRect(66, 2, 380, 380);
+				c.strokeStyle = '#3a2a10'; c.lineWidth = 1;
+				for (let i = 0; i < 19; i++) { c.beginPath(); c.moveTo(76 + i * 20, 12); c.lineTo(76 + i * 20, 372); c.stroke(); c.beginPath(); c.moveTo(76, 12 + i * 20); c.lineTo(436, 12 + i * 20); c.stroke(); }
+				for (let i = 0; i < 40; i++) cercle(76 + Math.floor(r() * 19) * 20, 12 + Math.floor(r() * 19) * 20, 9, i % 2 ? '#111' : '#f4f4f4');
+				break;
+			case 'anneau': {
+				const g = c.createRadialGradient(cx, cy, 40, cx, cy, 140);
+				g.addColorStop(0, '#000'); g.addColorStop(0.35, '#000'); g.addColorStop(0.5, '#ffb347'); g.addColorStop(0.7, '#b34700'); g.addColorStop(1, 'rgba(0,0,0,0)');
+				c.fillStyle = g; c.fillRect(0, 0, l, h);
+				break;
+			}
+			case 'proteine': {
+				c.lineWidth = 9; c.strokeStyle = or; c.beginPath(); let x = 80, y = 200;
+				c.moveTo(x, y);
+				for (let i = 0; i < 25; i++) { x += (r() - 0.45) * 70; y += (r() - 0.5) * 70; x = Math.min(l - 40, Math.max(40, x)); y = Math.min(h - 40, Math.max(40, y)); c.lineTo(x, y); }
+				c.stroke(); c.lineWidth = 3; c.strokeStyle = clair; c.stroke();
+				break;
+			}
+			case 'hexagones':
+				for (let q = 0; q < 18; q++) {
+					const anneau = q < 6 ? 1 : 2, a = (q / (anneau === 1 ? 6 : 12)) * Math.PI * 2;
+					const hx = q === 0 ? cx : cx + Math.cos(a) * 70 * anneau, hy = q === 0 ? cy : cy + Math.sin(a) * 70 * anneau;
+					c.beginPath();
+					for (let k = 0; k < 6; k++) c.lineTo(hx + Math.cos((k * Math.PI) / 3) * 36, hy + Math.sin((k * Math.PI) / 3) * 36);
+					c.closePath(); c.fillStyle = or; c.fill(); c.strokeStyle = fond; c.lineWidth = 4; c.stroke();
+				}
+				break;
+			case 'soleil':
+				for (let i = 0; i < 24; i++) { const a = (i / 24) * Math.PI * 2; c.strokeStyle = or; c.lineWidth = 4; c.beginPath(); c.moveTo(cx + Math.cos(a) * 80, cy + Math.sin(a) * 80); c.lineTo(cx + Math.cos(a) * 170, cy + Math.sin(a) * 170); c.stroke(); }
+				cercle(cx, cy, 70, clair);
+				break;
+			case 'feuille':
+				for (let i = 0; i < 12; i++) {
+					c.save(); c.translate(60 + r() * (l - 120), 60 + r() * (h - 120)); c.rotate(r() * 6);
+					c.fillStyle = i % 2 ? '#6a9a4a' : or; c.beginPath(); c.ellipse(0, 0, 50, 18, 0, 0, Math.PI * 2); c.fill(); c.restore();
+				}
+				break;
+			case 'vague':
+				for (let k = 0; k < 6; k++) {
+					c.fillStyle = [accent, or, clair][k % 3]; c.globalAlpha = 0.7; c.beginPath(); c.moveTo(0, h);
+					for (let x = 0; x <= l; x += 8) c.lineTo(x, 120 + k * 40 + Math.sin(x / 40 + k) * 20);
+					c.lineTo(l, h); c.fill(); c.globalAlpha = 1;
+				}
+				break;
+			case 'lune':
+				for (let i = 0; i < 60; i++) cercle(r() * l, r() * h, r() * 1.8, clair);
+				cercle(cx, cy, 110, '#e8e2b0');
+				for (let i = 0; i < 7; i++) cercle(cx - 70 + r() * 140, cy - 70 + r() * 140, 6 + r() * 16, 'rgba(160,150,90,0.6)');
+				break;
+			case 'mains':
+				for (let i = 0; i < 5; i++) {
+					c.fillStyle = [or, clair, accent, '#d98c5f', '#8d99ae'][i];
+					const x = 70 + i * 90; c.beginPath(); c.ellipse(x, cy + 40, 32, 45, 0, 0, Math.PI * 2); c.fill();
+					for (let d = 0; d < 4; d++) { c.beginPath(); c.ellipse(x - 24 + d * 16, cy - 30, 7, 28, 0, 0, Math.PI * 2); c.fill(); }
+				}
+				break;
+			case 'ville':
+				for (let i = 0; i < 14; i++) {
+					const bl = 30, bh = 60 + r() * 200, x = 10 + i * 36;
+					c.fillStyle = i % 2 ? accent : '#5f6f7f'; c.fillRect(x, h - bh, bl, bh);
+					c.fillStyle = '#6a9a4a'; c.beginPath(); c.arc(x + bl / 2, h - bh, 16, Math.PI, 0); c.fill();
+				}
+				break;
+			default:
+				cercle(cx, cy, 100, or);
+		}
+		c.fillStyle = v;
+		c.fillRect(0, 0, l, h);
+	});
+}

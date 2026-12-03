@@ -1,0 +1,525 @@
+// ================================================================
+// 🏗️ CONSTRUCTION DU MUSÉE en 3D, à partir de plan.js.
+// Tout est généré par code : murs avec portes et fenêtres, sols, plafonds,
+// tableaux, bustes, vitrines, ascenseur, toit-terrasse, jardin à la française,
+// ciel étoilé et visiteurs (PNJ).
+//
+// Renvoie aussi les « obstacles » (pour ne pas traverser les murs) et les
+// objets « interactifs » (sur lesquels on peut cliquer).
+// ================================================================
+import * as THREE from 'three';
+import { salles, pnj, constellations, TAILLE_CASE as S, HAUTEUR_ETAGE as H, HAUTEUR_MUR as HM } from './plan.js';
+import * as tex from './textures.js';
+
+const EP = 0.4; // épaisseur des murs
+const LARGEUR_PORTE = 3.2;
+const HAUTEUR_PORTE = 4.2;
+
+// Matériaux partagés (créés une seule fois = plus rapide)
+const MAT = {};
+function materiaux() {
+	MAT.or = new THREE.MeshStandardMaterial({ color: '#c9a227', metalness: 0.85, roughness: 0.3 });
+	MAT.pierre = new THREE.MeshStandardMaterial({ map: tex.pierre([4, 4]), roughness: 0.9 });
+	MAT.marbreBlanc = new THREE.MeshStandardMaterial({ map: tex.marbre([1, 1]), roughness: 0.25 });
+	MAT.marbreNoir = new THREE.MeshStandardMaterial({ map: tex.marbre([1, 1], '#2b2b30'), roughness: 0.2 });
+	MAT.verre = new THREE.MeshStandardMaterial({ color: '#bfe3ff', transparent: true, opacity: 0.18, roughness: 0.05, metalness: 0.1 });
+	MAT.blanc = new THREE.MeshStandardMaterial({ color: '#f3efe6', roughness: 0.6 });
+	MAT.plafond = new THREE.MeshStandardMaterial({ map: tex.plafond([S / 3.5, S / 3.5]), roughness: 0.8 });
+	MAT.haie = new THREE.MeshStandardMaterial({ color: '#2d5a27', roughness: 0.95 });
+	MAT.eau = new THREE.MeshStandardMaterial({ color: '#4a7fa8', metalness: 0.6, roughness: 0.1 });
+	MAT.lampe = new THREE.MeshStandardMaterial({ color: '#fff1c1', emissive: '#ffd98a', emissiveIntensity: 2 });
+	MAT.sols = {
+		parquet: new THREE.MeshStandardMaterial({ map: tex.parquet([S / 4, S / 4]), roughness: 0.35 }),
+		damier: new THREE.MeshStandardMaterial({ map: tex.damier([S / 3, S / 3]), roughness: 0.2 }),
+		marbre: new THREE.MeshStandardMaterial({ map: tex.marbre([S / 5, S / 5]), roughness: 0.2 })
+	};
+}
+
+/** Raccourci : crée un mesh, le place, l'ajoute au groupe */
+function ajouter(groupe, geometrie, materiau, x = 0, y = 0, z = 0) {
+	const m = new THREE.Mesh(geometrie, materiau);
+	m.position.set(x, y, z);
+	groupe.add(m);
+	return m;
+}
+
+const DIRECTIONS = { nord: [0, -1], sud: [0, 1], ouest: [-1, 0], est: [1, 0] };
+
+// ================================================================
+export function construireMusee(scene) {
+	materiaux();
+	const obstacles = { 0: [], 1: [], 2: [] }; // rectangles {x1,x2,z1,z2} par étage
+	const interactifs = []; // meshes cliquables (userData.interaction)
+	const visiteGuidee = []; // étapes de la visite : { oeuvre, salle, position, regard }
+	const pnjs = [];
+	const lumieres = [];
+
+	const fond = tex.ciel();
+	scene.background = fond;
+	scene.fog = new THREE.Fog('#151a2e', 60, 260);
+
+	// Lumière générale douce + « lune »
+	scene.add(new THREE.HemisphereLight('#ffe2b0', '#2a2030', 0.75));
+	const lune = new THREE.DirectionalLight('#9fb4ff', 0.6);
+	lune.position.set(-40, 80, 30);
+	scene.add(lune);
+
+	const caseDe = (salle) => ({ cx: salle.cellule[0] * S, cz: salle.cellule[1] * S, base: salle.etage * H });
+	const sallesEtage = (e) => salles.filter((s) => s.etage === e);
+	const voisine = (salle, cote) => {
+		const [dx, dz] = DIRECTIONS[cote];
+		return salles.find((s) => s.etage === salle.etage && !s.toit && s.cellule[0] === salle.cellule[0] + dx && s.cellule[1] === salle.cellule[1] + dz);
+	};
+
+	// ------------------------------------------------------------ MURS
+	/**
+	 * Construit un mur droit percé d'ouvertures.
+	 * axe 'x' : le mur suit l'axe x à z = fixe. axe 'z' : suit z à x = fixe.
+	 * matPlus / matMoins : matériau de la face tournée vers +z/+x et -z/-x.
+	 */
+	function mur({ axe, fixe, debut, fin, base, etage, ouvertures = [], matPlus, matMoins }) {
+		const morceaux = []; // [de, a, bas, haut]
+		let curseur = debut;
+		for (const o of [...ouvertures].sort((a, b) => a.centre - b.centre)) {
+			const a = o.centre - o.largeur / 2, b = o.centre + o.largeur / 2;
+			morceaux.push([curseur, a, 0, HM]);
+			if (o.bas > 0) morceaux.push([a, b, 0, o.bas]);
+			morceaux.push([a, b, o.haut, HM]);
+			curseur = b;
+			// Obstacles : tout sauf les portes ouvertes
+			if (o.type !== 'porte') obstacles[etage].push(rect(axe, fixe, a, b));
+			if (o.type === 'fenetre' || o.type === 'entree') vitre(axe, fixe, o, base);
+		}
+		morceaux.push([curseur, fin, 0, HM]);
+
+		const faces = axe === 'x'
+			? [MAT.pierre, MAT.pierre, MAT.pierre, MAT.pierre, matPlus, matMoins]
+			: [matPlus, matMoins, MAT.pierre, MAT.pierre, MAT.pierre, MAT.pierre];
+		for (const [de, a, bas, haut] of morceaux) {
+			if (a - de < 0.01) continue;
+			const longueur = a - de, h = haut - bas, milieu = (de + a) / 2;
+			const geo = axe === 'x' ? new THREE.BoxGeometry(longueur, h, EP) : new THREE.BoxGeometry(EP, h, longueur);
+			geo.translate(axe === 'x' ? milieu : fixe, base + bas + h / 2, axe === 'x' ? fixe : milieu);
+			coordonneesMonde(geo, axe, base);
+			scene.add(new THREE.Mesh(geo, faces));
+			if (bas === 0 && haut === HM) obstacles[etage].push(rect(axe, fixe, de, a));
+		}
+	}
+
+	/** Rectangle d'obstacle autour d'un morceau de mur */
+	function rect(axe, fixe, de, a) {
+		return axe === 'x'
+			? { x1: de, x2: a, z1: fixe - EP / 2, z2: fixe + EP / 2 }
+			: { x1: fixe - EP / 2, x2: fixe + EP / 2, z1: de, z2: a };
+	}
+
+	/** Les textures de mur se répètent tous les 4 m et couvrent toute la hauteur, même pour un petit morceau */
+	function coordonneesMonde(geo, axe, base) {
+		const pos = geo.attributes.position, uv = geo.attributes.uv;
+		for (let i = 0; i < pos.count; i++) {
+			const le_long = axe === 'x' ? pos.getX(i) : pos.getZ(i);
+			uv.setXY(i, le_long / 4, (pos.getY(i) - base) / HM);
+		}
+	}
+
+	/** Vitre + croisillons blancs dans une fenêtre ou la porte d'entrée */
+	function vitre(axe, fixe, o, base) {
+		const h = o.haut - o.bas, y = base + o.bas + h / 2;
+		const g = new THREE.Group();
+		ajouter(g, new THREE.PlaneGeometry(o.largeur, h), MAT.verre);
+		ajouter(g, new THREE.BoxGeometry(0.08, h, 0.1), o.type === 'entree' ? MAT.or : MAT.blanc);
+		ajouter(g, new THREE.BoxGeometry(o.largeur, 0.08, 0.1), o.type === 'entree' ? MAT.or : MAT.blanc, 0, o.type === 'entree' ? 0.6 : h * 0.15);
+		g.position.set(axe === 'x' ? o.centre : fixe, y, axe === 'x' ? fixe : o.centre);
+		if (axe === 'z') g.rotation.y = Math.PI / 2;
+		scene.add(g);
+	}
+
+	const matMur = new Map();
+	const materiauMur = (salle) => {
+		if (!matMur.has(salle.id)) matMur.set(salle.id, new THREE.MeshStandardMaterial({ map: tex.mur(salle.mur ?? '#e9dfc9'), roughness: 0.85 }));
+		return matMur.get(salle.id);
+	};
+
+	// ------------------------------------------------------------ SALLES
+	let graineTableau = 1;
+	for (const salle of salles.filter((s) => !s.toit)) {
+		const { cx, cz, base } = caseDe(salle);
+		const e = salle.etage;
+
+		// Sol (avec dalle en pierre dessous) et plafond
+		// dalle de 0,6 m : son dessous reste au-dessus du plafond de l'étage inférieur (sinon les deux surfaces « clignotent »)
+		const sol = ajouter(scene, new THREE.BoxGeometry(S, 0.6, S), [MAT.pierre, MAT.pierre, MAT.sols[salle.sol], MAT.pierre, MAT.pierre, MAT.pierre], cx, base - 0.3, cz);
+		sol.userData.sol = true;
+		const plaf = ajouter(scene, new THREE.PlaneGeometry(S, S), MAT.plafond, cx, base + HM, cz);
+		plaf.rotation.x = Math.PI / 2;
+		if (salle.id.startsWith('hall')) {
+			const coupole = ajouter(scene, new THREE.CircleGeometry(4.5, 48), new THREE.MeshStandardMaterial({ map: tex.fresque(), emissive: '#3a2c10', emissiveIntensity: 0.4 }), cx, base + HM - 0.02, cz);
+			coupole.rotation.x = Math.PI / 2;
+			ajouter(scene, new THREE.TorusGeometry(4.6, 0.15, 8, 48), MAT.or, cx, base + HM - 0.05, cz).rotation.x = Math.PI / 2;
+		}
+
+		// Lumière chaude de la salle
+		const lum = new THREE.PointLight('#ffc98a', 90, 22, 1.6);
+		lum.position.set(cx, base + HM - 0.8, cz);
+		scene.add(lum);
+		lumieres.push(lum);
+
+		// Murs : partagés (avec porte) ou extérieurs (avec fenêtres)
+		const emplacements = []; // où accrocher les tableaux
+		for (const cote of ['nord', 'sud', 'ouest', 'est']) {
+			const axe = cote === 'nord' || cote === 'sud' ? 'x' : 'z';
+			const signe = cote === 'sud' || cote === 'est' ? 1 : -1;
+			const fixe = (axe === 'x' ? cz : cx) + (signe * S) / 2;
+			const centre = axe === 'x' ? cx : cz;
+			const autre = voisine(salle, cote);
+			const ouvertures = [];
+
+			if (autre) {
+				ouvertures.push({ centre, largeur: LARGEUR_PORTE, bas: 0, haut: HAUTEUR_PORTE, type: 'porte' });
+				emplacements.push({ cote, decalages: [-4.6, 4.6] });
+			} else if (salle.entree && cote === 'sud') {
+				ouvertures.push({ centre, largeur: 4, bas: 0, haut: 4.8, type: 'entree' });
+				emplacements.push({ cote, decalages: [-4.6, 4.6] });
+			} else if (salle.fenetres.includes(cote)) {
+				for (const d of [-4.2, 0, 4.2]) ouvertures.push({ centre: centre + d, largeur: 2.2, bas: 1, haut: 4.8, type: 'fenetre' });
+			} else {
+				emplacements.push({ cote, decalages: [-4, 0, 4] });
+			}
+
+			// Un mur partagé n'est construit qu'une fois (par la salle à l'ouest ou au nord)
+			if (autre && signe < 0) continue;
+			const matIci = materiauMur(salle);
+			const matLa = autre ? materiauMur(autre) : MAT.pierre;
+			mur({
+				axe, fixe, debut: centre - S / 2 - EP / 2, fin: centre + S / 2 + EP / 2, base, etage: e, ouvertures,
+				matPlus: signe > 0 ? matLa : matIci,
+				matMoins: signe > 0 ? matIci : matLa
+			});
+		}
+
+		// Tableaux sur les murs, sculptures et vitrines au sol
+		const placesMur = emplacements.flatMap((em) => em.decalages.map((d) => ({ cote: em.cote, d })));
+		const placesSol = [[-3.5, 1.5], [3.5, 1.5], [-3.5, -2.5], [3.5, -2.5]];
+		for (const oeuvre of salle.oeuvres) {
+			if (oeuvre.type === 'tableau' && placesMur.length) {
+				const place = placesMur.shift();
+				tableau(salle, oeuvre, place, cx, cz, base, graineTableau++);
+			} else if (placesSol.length) {
+				const [dx, dz] = placesSol.shift();
+				socle(salle, oeuvre, cx + dx, cz + dz, base);
+			}
+		}
+
+		// Éléments spéciaux
+		if (salle.id.startsWith('hall')) ascenseur(cx, cz, base, e, 6);
+		if (salle.escape) sallesEscape(cx, cz, base, e);
+		if (salle.traversee) maquetteTunnel(cx, cz, base, e);
+		if (salle.id === 'hall') gardien(cx + 3.5, cz + 4.5, base, e);
+		if (salle.id === 'hall') banquette(cx - 4, cz + 4, base, e);
+	}
+
+	// ------------------------------------------------------------ ŒUVRES
+	function tableau(salle, oeuvre, place, cx, cz, base, graine) {
+		const g = new THREE.Group();
+		const l = 2.8, h = 2.1;
+		const toile = ajouter(g, new THREE.PlaneGeometry(l, h), (() => { const t = tex.tableau(oeuvre.motif, graine); return new THREE.MeshStandardMaterial({ map: t, emissiveMap: t, emissive: '#ffffff', emissiveIntensity: 0.35, roughness: 0.7 }); })(), 0, 0, 0.06);
+		// cadre doré : 4 baguettes
+		for (const [w, hh, x, y] of [[l + 0.4, 0.2, 0, h / 2 + 0.1], [l + 0.4, 0.2, 0, -h / 2 - 0.1], [0.2, h, -l / 2 - 0.1, 0], [0.2, h, l / 2 + 0.1, 0]])
+			ajouter(g, new THREE.BoxGeometry(w, hh, 0.14), MAT.or, x, y, 0.05);
+		// cartel
+		ajouter(g, new THREE.PlaneGeometry(0.9, 0.22), new THREE.MeshStandardMaterial({ map: tex.cartel(oeuvre.annee, oeuvre.titre.fr, oeuvre.fiction) }), l / 2 + 0.2 - 0.45, -h / 2 - 0.6, 0.03);
+		// petite lampe de tableau
+		ajouter(g, new THREE.BoxGeometry(1.2, 0.06, 0.25), MAT.or, 0, h / 2 + 0.35, 0.2);
+
+		const [px, pz, rot, nx, nz] = positionMurale(place, cx, cz);
+		g.position.set(px + nx * (EP / 2 + 0.02), base + 2.7, pz + nz * (EP / 2 + 0.02));
+		g.rotation.y = rot;
+		scene.add(g);
+		marquer(toile, { type: 'oeuvre', oeuvre, salle });
+		visiteGuidee.push({ oeuvre, salle, position: [px + nx * 5, base, pz + nz * 5], regard: [px, base + 2.4, pz] });
+	}
+
+	/** Point du mur (côté intérieur), rotation et normale vers l'intérieur de la salle */
+	function positionMurale({ cote, d }, cx, cz) {
+		const s = S / 2;
+		if (cote === 'nord') return [cx + d, cz - s, 0, 0, 1];
+		if (cote === 'sud') return [cx + d, cz + s, Math.PI, 0, -1];
+		if (cote === 'ouest') return [cx - s, cz + d, Math.PI / 2, 1, 0];
+		return [cx + s, cz + d, -Math.PI / 2, -1, 0];
+	}
+
+	function socle(salle, oeuvre, x, z, base) {
+		ajouter(scene, new THREE.BoxGeometry(0.9, 1.1, 0.9), MAT.marbreNoir, x, base + 0.55, z);
+		ajouter(scene, new THREE.BoxGeometry(1.05, 0.08, 1.05), MAT.or, x, base + 1.12, z);
+		let objet;
+		if (oeuvre.type === 'buste') {
+			// buste : profil tourné (épaules + cou) + tête
+			const profil = [[0, 0], [0.42, 0], [0.45, 0.12], [0.38, 0.35], [0.16, 0.55], [0.12, 0.7], [0, 0.72]].map(([a, b]) => new THREE.Vector2(a, b));
+			objet = ajouter(scene, new THREE.LatheGeometry(profil, 32), MAT.marbreBlanc, x, base + 1.16, z);
+			ajouter(scene, new THREE.SphereGeometry(0.2, 24, 16), MAT.marbreBlanc, x, base + 2.05, z).scale.set(0.9, 1.15, 1);
+		} else {
+			// vitrine : cube de verre + objet du futur qui tourne et brille
+			ajouter(scene, new THREE.BoxGeometry(0.9, 1, 0.9), MAT.verre, x, base + 1.66, z);
+			objet = ajouter(scene, new THREE.IcosahedronGeometry(0.28, 0), new THREE.MeshStandardMaterial({ color: '#7cc4f5', emissive: '#2a7fff', emissiveIntensity: 1.5, flatShading: true }), x, base + 1.66, z);
+			objet.userData.tourne = true;
+		}
+		marquer(objet, { type: 'oeuvre', oeuvre, salle });
+		obstacles[salle.etage].push({ x1: x - 0.6, x2: x + 0.6, z1: z - 0.6, z2: z + 0.6 });
+		visiteGuidee.push({ oeuvre, salle, position: [x, base, z + 2.6], regard: [x, base + 1.7, z] });
+	}
+
+	function marquer(mesh, interaction) {
+		mesh.userData.interaction = interaction;
+		interactifs.push(mesh);
+	}
+
+	// ------------------------------------------------------------ ÉLÉMENTS SPÉCIAUX
+	/** Colonne d'ascenseur en verre et or au centre des halls (clin d'œil à 2046) */
+	function ascenseur(x, z, base, etage, hauteur) {
+		const cabine = ajouter(scene, new THREE.CylinderGeometry(1.3, 1.3, hauteur, 32, 1, true), MAT.verre, x, base + hauteur / 2, z);
+		ajouter(scene, new THREE.CylinderGeometry(1.4, 1.4, 0.2, 32), MAT.or, x, base + 0.1, z);
+		ajouter(scene, new THREE.CylinderGeometry(1.4, 1.4, 0.2, 32), MAT.or, x, base + hauteur - 0.1, z);
+		const bouton = ajouter(scene, new THREE.SphereGeometry(0.35, 24, 16), new THREE.MeshStandardMaterial({ color: '#7cc4f5', emissive: '#7cc4f5', emissiveIntensity: 1.2 }), x, base + 1.4, z);
+		bouton.userData.tourne = true;
+		marquer(cabine, { type: 'ascenseur' });
+		marquer(bouton, { type: 'ascenseur' });
+		obstacles[etage].push({ x1: x - 1.4, x2: x + 1.4, z1: z - 1.4, z2: z + 1.4 });
+	}
+
+	function sallesEscape(cx, cz, base, etage) {
+		// trois terminaux face au hall + une porte de coffre au mur nord
+		[-3.5, 0, 3.5].forEach((dx, i) => {
+			const x = cx + dx, z = cz + 1;
+			ajouter(scene, new THREE.BoxGeometry(1.6, 1, 0.8), MAT.marbreNoir, x, base + 0.5, z);
+			const ecran = ajouter(scene, new THREE.PlaneGeometry(1.2, 0.75), new THREE.MeshStandardMaterial({ map: tex.ecranTerminal(['ARCHIVE_2046', 'COFFRE.SYS', 'JOURNAUX.LOG'][i]), emissive: '#ffffff', emissiveIntensity: 0.6 }), x, base + 1.5, z - 0.2);
+			ecran.rotation.x = -0.2;
+			ecran.material.emissiveMap = ecran.material.map;
+			marquer(ecran, { type: 'escape' });
+			obstacles[etage].push({ x1: x - 0.9, x2: x + 0.9, z1: z - 0.5, z2: z + 0.5 });
+		});
+		const coffre = ajouter(scene, new THREE.CylinderGeometry(1.6, 1.6, 0.3, 48), MAT.or, cx, base + 2.6, cz - S / 2 + 0.4);
+		coffre.rotation.x = Math.PI / 2;
+		ajouter(scene, new THREE.TorusGeometry(0.6, 0.08, 8, 24), MAT.marbreNoir, cx, base + 2.6, cz - S / 2 + 0.6);
+		marquer(coffre, { type: 'escape' });
+		const lum = new THREE.PointLight('#4dff88', 25, 10, 1.5);
+		lum.position.set(cx, base + 2.5, cz + 1);
+		scene.add(lum);
+	}
+
+	function maquetteTunnel(cx, cz, base, etage) {
+		const x = cx, z = cz + 2;
+		ajouter(scene, new THREE.BoxGeometry(7, 0.9, 2.4), MAT.marbreNoir, x, base + 0.45, z);
+		ajouter(scene, new THREE.BoxGeometry(7, 0.05, 2.4), MAT.eau, x, base + 1.4, z); // la mer au-dessus
+		const tunnel = ajouter(scene, new THREE.CylinderGeometry(0.45, 0.45, 6.6, 24, 1, true, 0, Math.PI), new THREE.MeshStandardMaterial({ color: '#c9b79c', side: THREE.DoubleSide }), x, base + 0.95, z);
+		tunnel.rotation.z = Math.PI / 2;
+		const train = ajouter(scene, new THREE.BoxGeometry(1.4, 0.3, 0.3), new THREE.MeshStandardMaterial({ color: '#e94f37', emissive: '#e94f37', emissiveIntensity: 0.4 }), x, base + 1.08, z);
+		train.userData.navette = { x0: x - 2.6, x1: x + 2.6 };
+		marquer(tunnel, { type: 'traversee' });
+		marquer(train, { type: 'traversee' });
+		obstacles[etage].push({ x1: x - 3.6, x2: x + 3.6, z1: z - 1.3, z2: z + 1.3 });
+	}
+
+	function banquette(x, z, base, etage) {
+		ajouter(scene, new THREE.BoxGeometry(2.4, 0.45, 0.8), new THREE.MeshStandardMaterial({ color: '#7a1f2b', roughness: 0.9 }), x, base + 0.45, z);
+		ajouter(scene, new THREE.BoxGeometry(2.4, 0.25, 0.8), MAT.or, x, base + 0.12, z);
+		obstacles[etage].push({ x1: x - 1.3, x2: x + 1.3, z1: z - 0.5, z2: z + 0.5 });
+	}
+
+	// ------------------------------------------------------------ PERSONNAGES
+	function personnage(couleur, chapeau) {
+		const g = new THREE.Group();
+		const vetement = new THREE.MeshStandardMaterial({ color: couleur, roughness: 0.8 });
+		const pantalon = new THREE.MeshStandardMaterial({ color: '#2a2a33', roughness: 0.9 });
+		const peau = new THREE.MeshStandardMaterial({ color: ['#e0b48f', '#a8724c', '#f1cfb0', '#6b4630'][Math.floor(Math.random() * 4)], roughness: 0.7 });
+		for (const x of [-0.12, 0.12]) ajouter(g, new THREE.CylinderGeometry(0.09, 0.08, 0.85, 10), pantalon, x, 0.43, 0);
+		ajouter(g, new THREE.CylinderGeometry(0.2, 0.26, 0.7, 14), vetement, 0, 1.2, 0); // buste
+		for (const x of [-0.3, 0.3]) ajouter(g, new THREE.CylinderGeometry(0.06, 0.06, 0.65, 8), vetement, x, 1.15, 0).rotation.z = x > 0 ? 0.12 : -0.12;
+		ajouter(g, new THREE.SphereGeometry(0.17, 20, 14), peau, 0, 1.72, 0);
+		ajouter(g, new THREE.SphereGeometry(0.18, 20, 14, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#2b1d12' }), 0, 1.76, -0.02); // cheveux
+		if (chapeau) ajouter(g, new THREE.CylinderGeometry(0.2, 0.22, 0.14, 20), new THREE.MeshStandardMaterial({ color: chapeau }), 0, 1.9, 0);
+		return g;
+	}
+
+	function gardien(x, z, base, etage) {
+		const g = personnage('#1d2d50', '#101828');
+		ajouter(g, new THREE.CircleGeometry(0.06, 12), MAT.or, 0.1, 1.35, 0.24);
+		g.position.set(x, base, z);
+		g.rotation.y = -0.6;
+		scene.add(g);
+		g.children.forEach((m) => marquer(m, { type: 'gardien' }));
+		obstacles[etage].push({ x1: x - 0.4, x2: x + 0.4, z1: z - 0.4, z2: z + 0.4 });
+	}
+
+	for (const p of pnj) {
+		const g = personnage(p.couleur, null);
+		const base = p.etage * H;
+		g.position.set(p.position[0], base, p.position[1]);
+		g.rotation.y = Math.random() * Math.PI * 2;
+		scene.add(g);
+		pnjs.push({ groupe: g, donnees: p });
+		obstacles[p.etage].push({ x1: p.position[0] - 0.4, x2: p.position[0] + 0.4, z1: p.position[1] - 0.4, z2: p.position[1] + 0.4 });
+	}
+
+	// ------------------------------------------------------------ TOIT-TERRASSE
+	const toit = salles.find((s) => s.toit);
+	const baseToit = toit.etage * H;
+	const casesToit = sallesEtage(1).map((s) => s.cellule);
+	const estToit = (x, z) => casesToit.some(([a, b]) => a === x && b === z);
+	for (const [a, b] of casesToit) {
+		ajouter(scene, new THREE.BoxGeometry(S + EP, 0.6, S + EP), [MAT.pierre, MAT.pierre, MAT.sols.marbre, MAT.pierre, MAT.pierre, MAT.pierre], a * S, baseToit - 0.3, b * S);
+		// balustrade sur les bords extérieurs
+		for (const [cote, [dx, dz]] of Object.entries(DIRECTIONS)) {
+			if (estToit(a + dx, b + dz)) continue;
+			const axe = dx === 0 ? 'x' : 'z';
+			const fixe = axe === 'x' ? b * S + (dz * S) / 2 : a * S + (dx * S) / 2;
+			const centre = axe === 'x' ? a * S : b * S;
+			const geo = axe === 'x' ? new THREE.BoxGeometry(S + EP, 0.15, 0.5) : new THREE.BoxGeometry(0.5, 0.15, S + EP);
+			ajouter(scene, geo, MAT.blanc, axe === 'x' ? centre : fixe, baseToit + 1.05, axe === 'x' ? fixe : centre);
+			for (let k = -S / 2 + 0.4; k <= S / 2; k += 0.5) {
+				ajouter(scene, new THREE.CylinderGeometry(0.08, 0.12, 0.95, 8), MAT.blanc, axe === 'x' ? centre + k : fixe, baseToit + 0.5, axe === 'x' ? fixe : centre + k);
+			}
+			obstacles[2].push(rect(axe, fixe, centre - S / 2 - EP, centre + S / 2 + EP));
+			void cote;
+		}
+	}
+	ascenseur(0, 0, baseToit, 2, 3);
+	// pots de buis taillés en boule
+	for (const [x, z] of [[-18, -5], [-18, 5], [18, -5], [18, 5], [-5, -18], [5, -18]]) {
+		ajouter(scene, new THREE.CylinderGeometry(0.4, 0.3, 0.6, 12), MAT.pierre, x, baseToit + 0.3, z);
+		ajouter(scene, new THREE.SphereGeometry(0.6, 16, 12), MAT.haie, x, baseToit + 1.1, z);
+		obstacles[2].push({ x1: x - 0.6, x2: x + 0.6, z1: z - 0.6, z2: z + 0.6 });
+	}
+	// télescope en laiton sur trépied
+	const telescope = new THREE.Group();
+	for (let i = 0; i < 3; i++) {
+		const pied = ajouter(telescope, new THREE.CylinderGeometry(0.03, 0.03, 1.5, 8), MAT.or, Math.cos((i * 2 * Math.PI) / 3) * 0.3, 0.7, Math.sin((i * 2 * Math.PI) / 3) * 0.3);
+		pied.rotation.set(Math.sin((i * 2 * Math.PI) / 3) * 0.25, 0, -Math.cos((i * 2 * Math.PI) / 3) * 0.25);
+	}
+	const tube = ajouter(telescope, new THREE.CylinderGeometry(0.12, 0.18, 1.8, 20), MAT.or, 0, 1.6, 0);
+	tube.rotation.x = -0.9;
+	telescope.position.set(6, baseToit, 4);
+	scene.add(telescope);
+	telescope.children.forEach((m) => marquer(m, { type: 'telescope' }));
+	obstacles[2].push({ x1: 5.4, x2: 6.6, z1: 3.4, z2: 4.6 });
+
+	// ------------------------------------------------------------ CIEL ÉTOILÉ
+	const etoiles = [];
+	for (let i = 0; i < 1500; i++) {
+		const az = Math.random() * Math.PI * 2, haut = Math.asin(Math.random() * 0.95 + 0.05);
+		etoiles.push(Math.cos(haut) * Math.sin(az) * 400, Math.sin(haut) * 400, -Math.cos(haut) * Math.cos(az) * 400);
+	}
+	const geoEtoiles = new THREE.BufferGeometry();
+	geoEtoiles.setAttribute('position', new THREE.Float32BufferAttribute(etoiles, 3));
+	scene.add(new THREE.Points(geoEtoiles, new THREE.PointsMaterial({ color: '#ffffff', size: 1.3, sizeAttenuation: false, fog: false })));
+
+	// constellations : étoiles plus brillantes + traits
+	const directionCiel = (azDeg, hautDeg, r = 390) => {
+		const az = THREE.MathUtils.degToRad(azDeg), h = THREE.MathUtils.degToRad(hautDeg);
+		return new THREE.Vector3(Math.cos(h) * Math.sin(az) * r, Math.sin(h) * r, -Math.cos(h) * Math.cos(az) * r);
+	};
+	const traitsConstellations = {};
+	for (const c of constellations) {
+		const pts = c.etoiles.map(([dx, dy]) => directionCiel(c.azimut + dx * 0.9, c.hauteur + dy * 0.9));
+		const geoB = new THREE.BufferGeometry().setFromPoints(pts);
+		scene.add(new THREE.Points(geoB, new THREE.PointsMaterial({ color: '#fff4c8', size: 4, sizeAttenuation: false, fog: false })));
+		const segments = c.liens.flatMap(([a, b]) => [pts[a], pts[b]]);
+		const traits = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(segments), new THREE.LineBasicMaterial({ color: '#f2c14e', transparent: true, opacity: 0.18, fog: false }));
+		scene.add(traits);
+		const moy = c.etoiles.reduce((m, [dx, dy]) => [m[0] + dx / c.etoiles.length, m[1] + dy / c.etoiles.length], [0, 0]);
+		traitsConstellations[c.id] = { traits, centre: directionCiel(c.azimut + moy[0] * 0.9, c.hauteur + moy[1] * 0.9 - 6) };
+	}
+
+	// ------------------------------------------------------------ JARDIN À LA FRANÇAISE
+	jardin(scene);
+
+	return { obstacles, interactifs, visiteGuidee, pnjs, traitsConstellations, telescope };
+}
+
+// ================================================================
+// 🌳 Jardin à la française au sud du musée : allées de gravier,
+// parterres de buis, ifs taillés en cône, bassin et jet d'eau, lanternes.
+// InstancedMesh = un seul objet pour des centaines de haies (rapide).
+// ================================================================
+function jardin(scene) {
+	const sol = new THREE.Mesh(new THREE.PlaneGeometry(500, 500), new THREE.MeshStandardMaterial({ map: tex.pelouse([120, 120]), roughness: 1 }));
+	sol.rotation.x = -Math.PI / 2;
+	sol.position.y = -1.01;
+	scene.add(sol);
+
+	const matGravier = new THREE.MeshStandardMaterial({ map: tex.gravier([20, 20]), roughness: 1 });
+	const allee = (x, z, l, p) => {
+		const m = new THREE.Mesh(new THREE.PlaneGeometry(l, p), matGravier);
+		m.rotation.x = -Math.PI / 2;
+		m.position.set(x, -0.99, z);
+		scene.add(m);
+	};
+	allee(0, 10, 60, 6); // terrasse devant la façade
+	allee(0, 45, 6, 70); // grand axe
+	allee(0, 40, 70, 5); // allée transversale
+	allee(-35, 45, 4, 70);
+	allee(35, 45, 4, 70);
+
+	// Haies basses : bordures de 4 parterres + motifs en croix
+	const haies = [];
+	const bordure = (x, z, l, p) => {
+		haies.push([x, z - p / 2, l, 0.35], [x, z + p / 2, l, 0.35], [x - l / 2, z, 0.35, p], [x + l / 2, z, 0.35, p]);
+		haies.push([x, z, l * 0.7, 0.3], [x, z, 0.3, p * 0.7]);
+	};
+	for (const sx of [-1, 1]) for (const z of [24, 56]) bordure(sx * 17, z, 24, 22);
+	const instHaies = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 0.6, 1), new THREE.MeshStandardMaterial({ color: '#2d5a27', roughness: 0.95 }), haies.length);
+	const m = new THREE.Matrix4();
+	haies.forEach(([x, z, l, p], i) => {
+		m.compose(new THREE.Vector3(x, -0.7, z), new THREE.Quaternion(), new THREE.Vector3(l, 1, p));
+		instHaies.setMatrixAt(i, m);
+	});
+	scene.add(instHaies);
+
+	// Ifs en cône le long du grand axe
+	const ifs = [];
+	for (let z = 16; z <= 76; z += 6) ifs.push([-4.5, z], [4.5, z]);
+	for (const sx of [-1, 1]) for (const z of [24, 56]) ifs.push([sx * 17, z]);
+	const instIfs = new THREE.InstancedMesh(new THREE.ConeGeometry(0.9, 3.2, 12), new THREE.MeshStandardMaterial({ color: '#244a22', roughness: 0.9 }), ifs.length);
+	ifs.forEach(([x, z], i) => {
+		m.makeTranslation(x, 0.6, z);
+		instIfs.setMatrixAt(i, m);
+	});
+	scene.add(instIfs);
+
+	// Arbres taillés en rideau sur les côtés
+	const arbres = [];
+	for (let z = 12; z <= 80; z += 5) arbres.push([-42, z], [42, z]);
+	const instArbres = new THREE.InstancedMesh(new THREE.BoxGeometry(3.5, 5, 3.5), new THREE.MeshStandardMaterial({ color: '#2f5f2a', roughness: 0.9 }), arbres.length);
+	arbres.forEach(([x, z], i) => {
+		m.makeTranslation(x, 3.5, z);
+		instArbres.setMatrixAt(i, m);
+	});
+	scene.add(instArbres);
+
+	// Bassin rond et jet d'eau
+	const rebord = new THREE.Mesh(new THREE.TorusGeometry(6, 0.35, 8, 48), MAT.pierre);
+	rebord.rotation.x = Math.PI / 2;
+	rebord.position.set(0, -0.75, 40);
+	scene.add(rebord);
+	const eau = new THREE.Mesh(new THREE.CircleGeometry(6, 48), MAT.eau);
+	eau.rotation.x = -Math.PI / 2;
+	eau.position.set(0, -0.85, 40);
+	scene.add(eau);
+	const jet = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.25, 6, 12), new THREE.MeshStandardMaterial({ color: '#dff2ff', transparent: true, opacity: 0.6, emissive: '#9fd6ff', emissiveIntensity: 0.4 }));
+	jet.position.set(0, 2.1, 40);
+	jet.userData.jet = true;
+	scene.add(jet);
+
+	// Lanternes le long des allées
+	for (let z = 14; z <= 76; z += 12)
+		for (const x of [-3, 3]) {
+			const poteau = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 2.6, 8), new THREE.MeshStandardMaterial({ color: '#1b1b1b' }));
+			poteau.position.set(x, 0.3, z);
+			scene.add(poteau);
+			const globe = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 10), MAT.lampe);
+			globe.position.set(x, 1.7, z);
+			scene.add(globe);
+		}
+	const lumJardin = new THREE.PointLight('#ffd98a', 200, 60, 1.4);
+	lumJardin.position.set(0, 6, 30);
+	scene.add(lumJardin);
+}

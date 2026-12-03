@@ -1,0 +1,34 @@
+<!--
+	Mentions légales (obligation LCEN, art. 6 III).
+	⚠️ À COMPLÉTER : les champs entre [crochets]. Vérifier l'adresse de l'hébergeur sur vercel.com/legal.
+-->
+<svelte:head><title>Mentions légales</title></svelte:head>
+
+<h1>Mentions légales</h1>
+
+<section class="carte">
+	<h2>Éditeur du site</h2>
+	<p>
+		Site réalisé dans le cadre de la Nuit de l’Info 2026 par l’équipe <strong>[nom de l’équipe]</strong>.<br />
+		Responsable : [Prénom Nom], particulier.<br />
+		Contact : <a href="mailto:[adresse]">[adresse e-mail de contact]</a>
+	</p>
+	<p>Directrice de la publication : [Prénom Nom].</p>
+
+	<h2>Hébergeur</h2>
+	<p>
+		Vercel Inc., 440 N Barranca Ave #4133, Covina, CA 91723, États-Unis —
+		<a href="https://vercel.com" rel="noopener noreferrer">vercel.com</a>
+		<!-- Si vous changez d'hébergeur (Netlify, Cloudflare…), changez ce bloc ! -->
+	</p>
+
+	<h2>Propriété intellectuelle</h2>
+	<p>
+		Code et contenus : © [nom de l’équipe], 2026, sauf mention contraire.
+		La mascotte Taupi est une création originale de l’équipe.
+		<!-- Si vous réutilisez des images/sons : citez auteur et licence ici. -->
+	</p>
+
+	<h2>Données personnelles</h2>
+	<p>Voir la <a href="/confidentialite">politique de confidentialité</a>.</p>
+</section>

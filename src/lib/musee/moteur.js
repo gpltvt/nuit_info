@@ -1,0 +1,278 @@
+// ================================================================
+// 🎮 MOTEUR DU MUSÉE : rendu 3D, déplacements, collisions, interactions.
+//
+// Commandes :
+//  - Ordinateur : clic sur la vue = capturer la souris (Échap pour la libérer)
+//                 Z/W ou ↑ avancer · S ou ↓ reculer · Q/A et D pas de côté
+//                 ← → tourner · Maj courir · E / Entrée / Espace examiner
+//  - Téléphone : glisser à gauche = marcher · glisser à droite = regarder
+//                toucher un objet = l'examiner
+//
+// La page Svelte reçoit les événements via les fonctions « rappels » :
+//   surSalle(salle), surCible(interaction|null), surBulle({texte,x,y}|null),
+//   surInteraction(interaction)
+// ================================================================
+import * as THREE from 'three';
+import { construireMusee } from './construction.js';
+import { salles, constellations, TAILLE_CASE as S, HAUTEUR_ETAGE as H } from './plan.js';
+
+const HAUTEUR_YEUX = 1.65;
+const RAYON = 0.35; // « épaisseur » du visiteur pour les collisions
+const PORTEE = 6; // distance max pour examiner un objet
+
+export function creerMusee(conteneur, rappels) {
+	// --- Rendu ---
+	const rendu = new THREE.WebGLRenderer({ antialias: true });
+	rendu.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+	rendu.toneMapping = THREE.ACESFilmicToneMapping;
+	rendu.toneMappingExposure = 0.85;
+	conteneur.appendChild(rendu.domElement);
+	rendu.domElement.tabIndex = 0;
+	rendu.domElement.setAttribute('aria-label', 'Vue 3D du musée. Utilisez les flèches pour vous déplacer.');
+
+	const scene = new THREE.Scene();
+	const camera = new THREE.PerspectiveCamera(70, 1, 0.05, 1200);
+	camera.rotation.order = 'YXZ';
+	const musee = construireMusee(scene);
+	// Objets animés, repérés une seule fois (plus rapide que de tout parcourir à chaque image)
+	const animes = [];
+	scene.traverse((o) => (o.userData.tourne || o.userData.navette || o.userData.jet) && animes.push(o));
+
+	// --- État du visiteur ---
+	const joueur = { x: 0, z: 5.5, etage: 0, lacet: 0, tangage: 0 }; // lacet = gauche/droite, tangage = haut/bas
+	const touches = new Set();
+	const joystick = { x: 0, y: 0 }; // -1..1 (tactile)
+	let actif = true; // false quand une fenêtre (panneau) est ouverte
+	let modeTelescope = null; // id de constellation regardée
+	let salleActuelle = null;
+	let cibleActuelle = null;
+	let bulleActuelle = null;
+
+	// --- Taille ---
+	function redimensionner() {
+		const l = conteneur.clientWidth, h = conteneur.clientHeight;
+		rendu.setSize(l, h);
+		camera.aspect = l / h;
+		camera.updateProjectionMatrix();
+	}
+	const obs = new ResizeObserver(redimensionner);
+	obs.observe(conteneur);
+	redimensionner();
+
+	// ============================================================ ENTRÉES
+	const surToucheBas = (e) => {
+		if (!actif) return;
+		if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+		const t = e.key.toLowerCase();
+		if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(t)) e.preventDefault();
+		if (['e', 'enter', ' '].includes(t) && document.activeElement === rendu.domElement) return interagir();
+		if (t === 'e' && document.pointerLockElement) return interagir();
+		touches.add(t);
+	};
+	const surToucheHaut = (e) => touches.delete(e.key.toLowerCase());
+	addEventListener('keydown', surToucheBas);
+	addEventListener('keyup', surToucheHaut);
+	addEventListener('blur', () => touches.clear());
+
+	// Souris : capture du pointeur (vue à la première personne)
+	const tourner = (dx, dy, sensibilite = 0.0022) => {
+		joueur.lacet -= dx * sensibilite;
+		joueur.tangage = THREE.MathUtils.clamp(joueur.tangage - dy * sensibilite, -1.3, 1.3);
+	};
+	const surSouris = (e) => {
+		if (document.pointerLockElement === rendu.domElement && actif) tourner(e.movementX, e.movementY);
+	};
+	addEventListener('mousemove', surSouris);
+
+	// Pointeur (souris sans capture + tactile)
+	const doigts = new Map();
+	rendu.domElement.addEventListener('pointerdown', (e) => {
+		if (!actif) return;
+		rendu.domElement.focus();
+		if (e.pointerType === 'mouse') {
+			if (document.pointerLockElement === rendu.domElement) return interagir();
+			// premier clic : on vise l'objet sous la souris, sinon on capture le pointeur
+			const cible = viser(e.clientX, e.clientY);
+			if (cible) return rappels.surInteraction?.(cible);
+			rendu.domElement.requestPointerLock?.();
+			return;
+		}
+		doigts.set(e.pointerId, { x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, t: performance.now(), gauche: e.clientX < innerWidth / 2 });
+	});
+	rendu.domElement.addEventListener('pointermove', (e) => {
+		const d = doigts.get(e.pointerId);
+		if (!d) return;
+		if (d.gauche) {
+			joystick.x = THREE.MathUtils.clamp((e.clientX - d.x0) / 60, -1, 1);
+			joystick.y = THREE.MathUtils.clamp((e.clientY - d.y0) / 60, -1, 1);
+		} else tourner(e.clientX - d.x, e.clientY - d.y, 0.005);
+		d.x = e.clientX;
+		d.y = e.clientY;
+	});
+	const finDoigt = (e) => {
+		const d = doigts.get(e.pointerId);
+		if (!d) return;
+		doigts.delete(e.pointerId);
+		if (d.gauche) joystick.x = joystick.y = 0;
+		// petit toucher rapide = examiner l'objet touché
+		if (performance.now() - d.t < 250 && Math.hypot(e.clientX - d.x0, e.clientY - d.y0) < 10) {
+			const cible = viser(e.clientX, e.clientY);
+			if (cible) rappels.surInteraction?.(cible);
+		}
+	};
+	rendu.domElement.addEventListener('pointerup', finDoigt);
+	rendu.domElement.addEventListener('pointercancel', finDoigt);
+
+	// ============================================================ VISÉE
+	const rayon = new THREE.Raycaster();
+	rayon.far = PORTEE;
+	function viser(clientX, clientY) {
+		const r = rendu.domElement.getBoundingClientRect();
+		const ndc = clientX === undefined ? new THREE.Vector2(0, 0) : new THREE.Vector2(((clientX - r.left) / r.width) * 2 - 1, -((clientY - r.top) / r.height) * 2 + 1);
+		rayon.setFromCamera(ndc, camera);
+		const touche = rayon.intersectObjects(musee.interactifs, false)[0];
+		return touche?.object.userData.interaction ?? null;
+	}
+
+	function interagir() {
+		const cible = viser();
+		if (cible) rappels.surInteraction?.(cible);
+	}
+
+	// ============================================================ COLLISIONS
+	function bloque(x, z) {
+		return musee.obstacles[joueur.etage].some((o) => x + RAYON > o.x1 && x - RAYON < o.x2 && z + RAYON > o.z1 && z - RAYON < o.z2);
+	}
+
+	/** Le visiteur doit rester sur un sol existant (dans une case de l'étage) */
+	function surLeSol(x, z) {
+		const etage = joueur.etage === 2 ? 1 : joueur.etage; // le toit couvre les cases du 1er étage
+		return salles.some((s) => s.etage === etage && !s.toit && Math.abs(x - s.cellule[0] * S) < S / 2 && Math.abs(z - s.cellule[1] * S) < S / 2);
+	}
+
+	function deplacer(dx, dz) {
+		const nx = joueur.x + dx, nz = joueur.z + dz;
+		if (!bloque(nx, joueur.z) && surLeSol(nx, joueur.z)) joueur.x = nx; // on glisse le long des murs
+		if (!bloque(joueur.x, nz) && surLeSol(joueur.x, nz)) joueur.z = nz;
+	}
+
+	// ============================================================ BOUCLE
+	const horloge = new THREE.Timer();
+	const tete = new THREE.Vector3();
+	let idAnim;
+
+	function boucle() {
+		idAnim = requestAnimationFrame(boucle);
+		horloge.update();
+		const dt = Math.min(horloge.getDelta(), 0.05);
+		const t = horloge.getElapsed();
+
+		if (actif && !modeTelescope) {
+			// Clavier (AZERTY et QWERTY) + joystick tactile
+			const avant = (touches.has('z') || touches.has('w') || touches.has('arrowup') ? 1 : 0) - (touches.has('s') || touches.has('arrowdown') ? 1 : 0) - joystick.y;
+			const cote = (touches.has('d') ? 1 : 0) - (touches.has('q') || touches.has('a') ? 1 : 0) + joystick.x;
+			if (touches.has('arrowleft')) joueur.lacet += 2 * dt;
+			if (touches.has('arrowright')) joueur.lacet -= 2 * dt;
+			const vitesse = (touches.has('shift') ? 7 : 3.8) * dt;
+			const sin = Math.sin(joueur.lacet), cos = Math.cos(joueur.lacet);
+			if (avant || cote) deplacer((-sin * avant + cos * cote) * vitesse, (-cos * avant - sin * cote) * vitesse);
+		}
+
+		// Caméra
+		camera.position.set(joueur.x, joueur.etage * H + HAUTEUR_YEUX, joueur.z);
+		if (!modeTelescope) camera.rotation.set(joueur.tangage, joueur.lacet, 0);
+
+		// Animations : vitrines qui tournent, navette du tunnel, PNJ qui respirent, jet d'eau
+		animes.forEach((o) => {
+			if (o.userData.tourne) o.rotation.y = t;
+			if (o.userData.navette) o.position.x = THREE.MathUtils.lerp(o.userData.navette.x0, o.userData.navette.x1, (Math.sin(t * 0.6) + 1) / 2);
+			if (o.userData.jet) o.scale.y = 1 + Math.sin(t * 3) * 0.05;
+		});
+		musee.pnjs.forEach((p, i) => (p.groupe.position.y = p.donnees.etage * H + Math.sin(t * 1.5 + i) * 0.02));
+
+		// Salle actuelle → la mascotte peut commenter
+		const salle = salles.find((s) => s.etage === joueur.etage && (s.toit || (Math.abs(joueur.x - s.cellule[0] * S) < S / 2 && Math.abs(joueur.z - s.cellule[1] * S) < S / 2)));
+		if (salle && salle !== salleActuelle) {
+			salleActuelle = salle;
+			rappels.surSalle?.(salle);
+		}
+
+		// Objet visé au centre de l'écran (pour afficher « E : examiner »)
+		const cible = actif && !modeTelescope ? viser() : null;
+		if (cible !== cibleActuelle) {
+			cibleActuelle = cible;
+			rappels.surCible?.(cible);
+		}
+
+		// Bulle du PNJ le plus proche (moins de 4 m, devant nous)
+		let bulle = null;
+		for (const p of musee.pnjs) {
+			if (p.donnees.etage !== joueur.etage) continue;
+			const d = Math.hypot(p.groupe.position.x - joueur.x, p.groupe.position.z - joueur.z);
+			if (d > 4) continue;
+			tete.set(p.groupe.position.x, p.donnees.etage * H + 2.1, p.groupe.position.z).project(camera);
+			if (tete.z > 1) continue; // derrière nous
+			bulle = { donnees: p.donnees, x: ((tete.x + 1) / 2) * conteneur.clientWidth, y: ((1 - tete.y) / 2) * conteneur.clientHeight };
+		}
+		if (bulle || bulleActuelle) rappels.surBulle?.(bulle);
+		bulleActuelle = bulle;
+
+		rendu.render(scene, camera);
+	}
+	boucle();
+
+	// ============================================================ API pour la page Svelte
+	return {
+		/** Met le musée en pause (quand un panneau est ouvert) */
+		activer(oui) {
+			actif = oui;
+			touches.clear();
+			if (!oui && document.pointerLockElement) document.exitPointerLock();
+		},
+		/** Ascenseur : téléporte au centre du hall de l'étage demandé */
+		allerEtage(etage) {
+			joueur.etage = etage;
+			joueur.x = 0;
+			joueur.z = 2.6;
+			joueur.lacet = 0;
+			joueur.tangage = 0;
+		},
+		/** Visite guidée : se placer devant l'œuvre n° i */
+		allerEtape(i) {
+			const etape = musee.visiteGuidee[i];
+			if (!etape) return null;
+			joueur.etage = etape.salle.etage;
+			joueur.x = etape.position[0];
+			joueur.z = etape.position[2];
+			const dx = etape.regard[0] - joueur.x, dz = etape.regard[2] - joueur.z;
+			joueur.lacet = Math.atan2(-dx, -dz);
+			joueur.tangage = 0.05;
+			return etape;
+		},
+		nombreEtapes: () => musee.visiteGuidee.length,
+		/** Placer le visiteur où l'on veut (pratique pour tester : ?debug dans l'adresse) */
+		positionner(x, z, lacet = 0, etage = joueur.etage) {
+			Object.assign(joueur, { x, z, lacet, etage, tangage: 0 });
+		},
+		/** Télescope : regarder une constellation (null pour quitter) */
+		regarderCiel(id) {
+			modeTelescope = id;
+			for (const [cle, c] of Object.entries(musee.traitsConstellations)) c.traits.material.opacity = cle === id ? 0.95 : 0.18;
+			if (id) {
+				camera.fov = 28;
+				camera.lookAt(musee.traitsConstellations[id].centre);
+			} else camera.fov = 70;
+			camera.updateProjectionMatrix();
+		},
+		constellations,
+		detruire() {
+			cancelAnimationFrame(idAnim);
+			obs.disconnect();
+			removeEventListener('keydown', surToucheBas);
+			removeEventListener('keyup', surToucheHaut);
+			removeEventListener('mousemove', surSouris);
+			rendu.dispose();
+			rendu.domElement.remove();
+		}
+	};
+}

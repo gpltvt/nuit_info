@@ -1,0 +1,209 @@
+// ================================================================
+// 🏛️ LE PLAN DU MUSÉE — toutes les salles et toutes les œuvres.
+// C'est le fichier à modifier pour changer le contenu : le musée 3D
+// ET la visite 2D accessible sont fabriqués automatiquement à partir d'ici.
+//
+// Repère : chaque salle occupe une « case » de 14 m × 14 m.
+//   cellule: [x, z]  →  x : ouest (-1) / centre (0) / est (1)
+//                        z : nord (-1) / centre (0)   (le jardin est au sud, z > 0)
+//   etage : 0 = rez-de-chaussée, 1 = premier étage, 2 = toit-terrasse
+//   fenetres : côtés du mur percés de fenêtres ('nord', 'sud', 'est', 'ouest')
+//   sol : 'parquet' | 'damier' | 'marbre'
+//
+// Œuvres :
+//   type 'tableau' → accroché au mur (peinture générée par code selon « motif »)
+//   type 'buste'   → sculpture sur socle
+//   type 'vitrine' → objet du futur qui flotte dans une vitrine
+//   fiction: true  → « souvenir du futur » (inventé), affiché comme tel
+// Motifs de tableau : reseau, particules, adn, orbite, ondes, globe, go,
+//   anneau, proteine, hexagones, soleil, feuille, vague, lune, mains, ville
+// ================================================================
+
+export const TAILLE_CASE = 14; // mètres
+export const HAUTEUR_ETAGE = 7; // distance entre deux planchers
+export const HAUTEUR_MUR = 6;
+
+export const etages = [
+	{ numero: 0, nom: { fr: 'Rez-de-chaussée', en: 'Ground floor' } },
+	{ numero: 1, nom: { fr: 'Premier étage', en: 'First floor' } },
+	{ numero: 2, nom: { fr: 'Toit-terrasse', en: 'Rooftop' } }
+];
+
+export const salles = [
+	// ---------------------------------------------------------- REZ-DE-CHAUSSÉE
+	{
+		id: 'hall',
+		etage: 0,
+		cellule: [0, 0],
+		sol: 'damier',
+		mur: '#e9dfc9',
+		fenetres: [],
+		entree: true, // grande porte vitrée au sud, vue sur le jardin
+		titre: { fr: 'Grand hall — Bienvenue de 2046', en: 'Great hall — Welcome from 2046' },
+		guide: {
+			fr: 'Bienvenue ! Je reviens de 2046 et j’ai tout sauvé avant que nos souvenirs s’effacent. Le gardien voudra vérifier que tu n’es pas une IA… Galeries à gauche et à droite, ascenseur au centre.',
+			en: 'Welcome! I’m back from 2046 and I saved everything before our memories fade. The guard will check you’re not an AI… Galleries left and right, lift in the middle.'
+		},
+		oeuvres: [
+			{
+				type: 'tableau', motif: 'lune', annee: 2026,
+				titre: { fr: 'La 20e Nuit de l’Info', en: 'The 20th Nuit de l’Info' },
+				texte: { fr: 'Le 3 décembre 2026, des milliers d’étudiantes et d’étudiants codent toute la nuit. C’est ici que commence le voyage.', en: 'On 3 December 2026, thousands of students code all night long. This is where the journey begins.' }
+			}
+		]
+	},
+	{
+		id: 'galerie-2006',
+		etage: 0,
+		cellule: [-1, 0],
+		sol: 'parquet',
+		mur: '#5b4a3f',
+		fenetres: ['sud'],
+		titre: { fr: 'Galerie 2006–2016 · Le monde se connecte', en: 'Gallery 2006–2016 · The world gets connected' },
+		guide: {
+			fr: 'Dix ans où l’humanité a mis Internet dans sa poche… et a écouté l’Univers trembler.',
+			en: 'Ten years when humanity put the Internet in its pocket… and heard the Universe tremble.'
+		},
+		oeuvres: [
+			{ type: 'tableau', motif: 'reseau', annee: 2007, titre: { fr: 'Le smartphone tactile', en: 'The touchscreen smartphone' }, texte: { fr: 'Un écran, plus de clavier : le téléphone devient un ordinateur de poche et change notre façon d’apprendre, de communiquer et de nous orienter.', en: 'One screen, no keyboard: the phone becomes a pocket computer and changes how we learn, communicate and find our way.' } },
+			{ type: 'tableau', motif: 'particules', annee: 2012, titre: { fr: 'Le boson de Higgs', en: 'The Higgs boson' }, texte: { fr: 'Au CERN, le LHC confirme la particule prédite en 1964, qui explique pourquoi les particules ont une masse. Des milliers de chercheurs de plus de 100 pays.', en: 'At CERN, the LHC confirms the particle predicted in 1964 that explains why particles have mass. Thousands of researchers from over 100 countries.' } },
+			{ type: 'tableau', motif: 'adn', annee: 2012, titre: { fr: 'Les ciseaux génétiques CRISPR', en: 'CRISPR gene scissors' }, texte: { fr: 'Emmanuelle Charpentier et Jennifer Doudna décrivent un outil pour modifier l’ADN avec précision. Prix Nobel de chimie 2020.', en: 'Emmanuelle Charpentier and Jennifer Doudna describe a tool to edit DNA precisely. Nobel Prize in Chemistry 2020.' } },
+			{ type: 'tableau', motif: 'orbite', annee: 2014, titre: { fr: 'Philae se pose sur une comète', en: 'Philae lands on a comet' }, texte: { fr: 'Après dix ans de voyage à bord de Rosetta, le petit robot européen se pose sur la comète Tchouri, à plus de 500 millions de km.', en: 'After a ten-year journey aboard Rosetta, the small European robot lands on comet 67P, over 500 million km away.' } },
+			{ type: 'tableau', motif: 'ondes', annee: 2015, titre: { fr: 'Les ondes gravitationnelles', en: 'Gravitational waves' }, texte: { fr: 'LIGO capte pour la première fois les vibrations de l’espace-temps causées par la fusion de deux trous noirs, comme l’avait prédit Einstein.', en: 'LIGO detects for the first time ripples in spacetime from two merging black holes, as Einstein predicted.' } },
+			{ type: 'buste', annee: 2015, titre: { fr: 'L’Accord de Paris', en: 'The Paris Agreement' }, texte: { fr: '195 délégations s’accordent pour limiter le réchauffement climatique bien en dessous de 2 °C. Un buste pour toutes les mains qui ont signé.', en: '195 delegations agree to keep global warming well below 2 °C. A bust for all the hands that signed.' } }
+		]
+	},
+	{
+		id: 'galerie-2016',
+		etage: 0,
+		cellule: [1, 0],
+		sol: 'parquet',
+		mur: '#2f4a4a',
+		fenetres: ['sud'],
+		titre: { fr: 'Galerie 2016–2026 · Comprendre et soigner', en: 'Gallery 2016–2026 · Understanding and healing' },
+		guide: {
+			fr: 'Ici, on a photographié un trou noir et appris à replier les protéines. Pas mal pour dix ans !',
+			en: 'Here, we photographed a black hole and learned how proteins fold. Not bad for ten years!'
+		},
+		oeuvres: [
+			{ type: 'tableau', motif: 'go', annee: 2016, titre: { fr: 'AlphaGo', en: 'AlphaGo' }, texte: { fr: 'Un programme bat l’un des meilleurs joueurs de go du monde, un jeu réputé trop intuitif pour une machine.', en: 'A program beats one of the world’s best go players, a game thought too intuitive for a machine.' } },
+			{ type: 'tableau', motif: 'anneau', annee: 2019, titre: { fr: 'La première image d’un trou noir', en: 'First image of a black hole' }, texte: { fr: 'Huit radiotélescopes reliés forment un télescope de la taille de la Terre et photographient l’ombre du trou noir de la galaxie M87.', en: 'Eight linked radio telescopes form an Earth-sized telescope and image the shadow of the black hole in galaxy M87.' } },
+			{ type: 'tableau', motif: 'adn', annee: 2020, titre: { fr: 'Les vaccins à ARN messager', en: 'mRNA vaccines' }, texte: { fr: 'Fruit de 30 ans de recherche (Katalin Karikó et Drew Weissman, Nobel 2023), ils sont développés en moins d’un an face à la Covid-19.', en: 'The result of 30 years of research (Katalin Karikó and Drew Weissman, Nobel 2023), developed in under a year against Covid-19.' } },
+			{ type: 'tableau', motif: 'proteine', annee: 2021, titre: { fr: 'AlphaFold', en: 'AlphaFold' }, texte: { fr: 'Une IA prédit la forme 3D de presque toutes les protéines connues et partage gratuitement ses résultats. Prix Nobel de chimie 2024.', en: 'An AI predicts the 3D shape of almost every known protein and shares the results for free. Nobel Prize in Chemistry 2024.' } },
+			{ type: 'tableau', motif: 'hexagones', annee: 2021, titre: { fr: 'Le télescope James Webb', en: 'The James Webb telescope' }, texte: { fr: '18 miroirs dorés dépliés à 1,5 million de km de la Terre pour voir les premières galaxies.', en: '18 golden mirrors unfolded 1.5 million km from Earth to see the first galaxies.' } },
+			{ type: 'buste', annee: 2022, titre: { fr: 'L’ignition par fusion', en: 'Fusion ignition' }, texte: { fr: 'Au NIF (États-Unis), une réaction de fusion produit pour la première fois plus d’énergie que celle apportée par les lasers.', en: 'At the NIF (USA), a fusion reaction produces for the first time more energy than the lasers delivered.' } }
+		]
+	},
+	{
+		id: 'archives',
+		etage: 0,
+		cellule: [0, -1],
+		sol: 'marbre',
+		mur: '#1f2a36',
+		fenetres: [],
+		escape: true, // contient les terminaux de l'escape game
+		titre: { fr: 'Salle des archives chiffrées', en: 'Encrypted archives room' },
+		guide: {
+			fr: 'Les archives de 2046 ont été verrouillées par un pirate. Les terminaux sont devant toi : à toi de forcer le coffre !',
+			en: 'The 2046 archives were locked by a hacker. The terminals are in front of you: crack the vault!'
+		},
+		oeuvres: [
+			{ type: 'tableau', motif: 'reseau', annee: 2018, titre: { fr: 'Le RGPD', en: 'The GDPR' }, texte: { fr: 'L’Europe donne à chacun des droits sur ses données personnelles. Ce musée n’utilise d’ailleurs aucun cookie.', en: 'Europe gives everyone rights over their personal data. By the way, this museum uses no cookies.' } }
+		]
+	},
+
+	// ---------------------------------------------------------- PREMIER ÉTAGE
+	{
+		id: 'hall-1',
+		etage: 1,
+		cellule: [0, 0],
+		sol: 'damier',
+		mur: '#e9dfc9',
+		fenetres: ['sud'],
+		titre: { fr: 'Rotonde des souvenirs du futur', en: 'Rotunda of future memories' },
+		guide: {
+			fr: 'Attention : à cet étage, ce sont mes souvenirs de 2046. Ils sont inventés… pour l’instant. À vous de les rendre vrais !',
+			en: 'Careful: on this floor, these are my memories of 2046. They are made up… for now. It’s up to you to make them real!'
+		},
+		oeuvres: []
+	},
+	{
+		id: 'galerie-2026',
+		etage: 1,
+		cellule: [-1, 0],
+		sol: 'parquet',
+		mur: '#6b3a3a',
+		fenetres: ['sud'],
+		titre: { fr: 'Galerie 2026–2036 · Réparer la planète', en: 'Gallery 2026–2036 · Repairing the planet' },
+		guide: { fr: 'Dans ces années-là, on a appris à réparer plutôt qu’à jeter.', en: 'In those years, we learned to repair rather than throw away.' },
+		oeuvres: [
+			{ type: 'tableau', motif: 'feuille', annee: 2029, fiction: true, titre: { fr: 'Les enzymes mangeuses de plastique', en: 'Plastic-eating enzymes' }, texte: { fr: 'Des usines de quartier recyclent les plastiques à l’infini grâce à des enzymes. (Souvenir du futur, inspiré de recherches bien réelles.)', en: 'Neighbourhood plants recycle plastics endlessly using enzymes. (Future memory, inspired by real research.)' } },
+			{ type: 'tableau', motif: 'soleil', annee: 2031, fiction: true, titre: { fr: 'La nuit solaire', en: 'The solar night' }, texte: { fr: 'Un réseau électrique européen tient toute une nuit d’hiver sans énergie fossile, grâce au stockage partagé.', en: 'A European grid lasts a whole winter night without fossil fuels, thanks to shared storage.' } },
+			{ type: 'tableau', motif: 'mains', annee: 2033, fiction: true, titre: { fr: 'Toutes les langues, même signées', en: 'Every language, even signed' }, texte: { fr: 'Un traducteur libre et hors ligne traduit en direct 400 langues, dont les langues des signes.', en: 'A free, offline translator handles 400 languages live, including sign languages.' } },
+			{ type: 'tableau', motif: 'vague', annee: 2035, fiction: true, titre: { fr: 'Les récifs replantés', en: 'Replanted reefs' }, texte: { fr: 'Des coraux résistants à la chaleur recolonisent les récifs, entretenus par des plongeurs bénévoles.', en: 'Heat-resistant corals recolonise reefs, tended by volunteer divers.' } },
+			{ type: 'vitrine', annee: 2034, fiction: true, titre: { fr: 'La batterie au sel', en: 'The salt battery' }, texte: { fr: 'Sans métaux rares, recyclable, fabriquée avec du sel de mer.', en: 'No rare metals, recyclable, made with sea salt.' } }
+		]
+	},
+	{
+		id: 'galerie-2036',
+		etage: 1,
+		cellule: [1, 0],
+		sol: 'parquet',
+		mur: '#3a3f6b',
+		fenetres: ['sud'],
+		titre: { fr: 'Galerie 2036–2046 · Vivre ensemble', en: 'Gallery 2036–2046 · Living together' },
+		guide: { fr: 'Ma galerie préférée. J’ai visité la Lune en 2045… en réalité virtuelle, mais quand même.', en: 'My favourite gallery. I visited the Moon in 2045… in virtual reality, but still.' },
+		oeuvres: [
+			{ type: 'tableau', motif: 'lune', annee: 2038, fiction: true, titre: { fr: 'La base lunaire ouverte', en: 'The open lunar base' }, texte: { fr: 'Une base scientifique internationale diffuse tout en libre accès. Les écoles la visitent à distance.', en: 'An international science base shares everything openly. Schools visit it remotely.' } },
+			{ type: 'tableau', motif: 'particules', annee: 2040, fiction: true, titre: { fr: 'La fin du paludisme', en: 'The end of malaria' }, texte: { fr: 'Après vaccins et moustiquaires connectées, la maladie la plus meurtrière de l’histoire est éliminée.', en: 'After vaccines and smart nets, history’s deadliest disease is eliminated.' } },
+			{ type: 'tableau', motif: 'ville', annee: 2042, fiction: true, titre: { fr: 'Les villes-jardins', en: 'Garden cities' }, texte: { fr: 'Toits potagers, rues fraîches, 15 minutes à pied de tout : les villes respirent.', en: 'Rooftop gardens, cool streets, everything 15 minutes away on foot: cities breathe.' } },
+			{ type: 'tableau', motif: 'reseau', annee: 2046, fiction: true, titre: { fr: 'La 40e Nuit de l’Info', en: 'The 40th Nuit de l’Info' }, texte: { fr: 'Des équipes du monde entier codent toute la nuit… et quelqu’un vient de visiter ce musée. Coïncidence ?', en: 'Teams from all over the world code all night… and someone just visited this museum. Coincidence?' } },
+			{ type: 'vitrine', annee: 2044, fiction: true, titre: { fr: 'Le cristal de mémoire', en: 'The memory crystal' }, texte: { fr: 'Un cristal qui garde toutes les archives de l’humanité pendant 10 000 ans. C’est grâce à lui que ce musée existe.', en: 'A crystal storing all of humanity’s archives for 10,000 years. This museum exists thanks to it.' } }
+		]
+	},
+	{
+		id: 'transports',
+		etage: 1,
+		cellule: [0, -1],
+		sol: 'marbre',
+		mur: '#2d4b3a',
+		fenetres: ['nord'],
+		traversee: true, // contient la maquette du tunnel sous la Manche
+		titre: { fr: 'Salle des voyages', en: 'Travel hall' },
+		guide: { fr: 'La maquette du tunnel sous la Manche ! Clique dessus pour faire la traversée, même sans réseau.', en: 'The Channel Tunnel model! Click it to make the crossing, even offline.' },
+		oeuvres: [
+			{ type: 'tableau', motif: 'vague', annee: 2018, titre: { fr: 'Le train à hydrogène', en: 'The hydrogen train' }, texte: { fr: 'En Allemagne, le premier train de voyageurs à hydrogène ne rejette que de l’eau.', en: 'In Germany, the first hydrogen passenger train emits only water.' } },
+			{ type: 'tableau', motif: 'orbite', annee: 2021, titre: { fr: 'Ingenuity vole sur Mars', en: 'Ingenuity flies on Mars' }, texte: { fr: 'Un hélicoptère de 1,8 kg réalise le premier vol motorisé sur une autre planète.', en: 'A 1.8 kg helicopter makes the first powered flight on another planet.' } }
+		]
+	},
+
+	// ---------------------------------------------------------- TOIT-TERRASSE
+	{
+		id: 'toit',
+		etage: 2,
+		cellule: [0, 0],
+		toit: true,
+		titre: { fr: 'L’observatoire', en: 'The observatory' },
+		guide: { fr: 'Le ciel de 2026 est le même qu’en 2046. Approche du télescope et regarde les constellations !', en: 'The 2026 sky is the same as in 2046. Go to the telescope and look at the constellations!' },
+		oeuvres: []
+	}
+];
+
+/** Phrases des visiteurs (PNJ). Easter eggs : à enrichir ! */
+export const pnj = [
+	{ etage: 0, position: [-12, 2], couleur: '#8a3b3b', fr: 'J’ai lu tout le cartel. Deux fois. Je n’ai rien compris, mais c’était beau.', en: 'I read the whole label. Twice. Didn’t understand a thing, but it was beautiful.' },
+	{ etage: 0, position: [15, -3], couleur: '#2f5d8a', fr: 'Psst… paraît que la taupe creuse un tunnel sous le musée depuis 2026.', en: 'Psst… they say the mole has been digging under the museum since 2026.' },
+	{ etage: 0, position: [3, 4], couleur: '#6a7f3a', fr: 'Je viens de 2046 aussi. Chut, ne le dis pas au gardien.', en: 'I’m from 2046 too. Shh, don’t tell the guard.' },
+	{ etage: 0, position: [-2, -12], couleur: '#5a3b8a', fr: 'Le mot de passe ? Essaie « 1234 ». Non ? Alors je ne sais pas.', en: 'The password? Try “1234”. No? Then I don’t know.' },
+	{ etage: 1, position: [-15, 3], couleur: '#a0663a', fr: 'En 2046, on a enfin fusionné la branche main sans conflit.', en: 'In 2046, we finally merged main without conflicts.' },
+	{ etage: 1, position: [13, -2], couleur: '#3a8a7a', fr: 'Il manque une salle : « Les réussites de la Nuit de l’Info 2026 ». Peut-être la tienne ?', en: 'One room is missing: “Achievements of Nuit de l’Info 2026”. Maybe yours?' },
+	{ etage: 2, position: [-6, 3], couleur: '#4a4a6a', fr: 'Tu vois Cassiopée ? Le W, là-haut. Enfin, je crois.', en: 'See Cassiopeia? The W, up there. I think.' }
+];
+
+/** Les constellations visibles au télescope (direction en degrés : azimut, hauteur) */
+export const constellations = [
+	{ id: 'grande-ourse', nom: { fr: 'La Grande Ourse', en: 'The Big Dipper' }, azimut: 0, hauteur: 45, etoiles: [[0, 0], [4, 1], [8, 0], [11, -2], [12, -7], [17, -8], [17, -2]], liens: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 3]], texte: { fr: 'Sept étoiles en forme de casserole. Prolonge son bord de 5 fois pour trouver l’étoile Polaire.', en: 'Seven stars shaped like a saucepan. Extend its edge 5 times to find Polaris.' } },
+	{ id: 'cassiopee', nom: { fr: 'Cassiopée', en: 'Cassiopeia' }, azimut: 60, hauteur: 55, etoiles: [[0, 0], [3, -4], [6, -1], [9, -5], [12, -1]], liens: [[0, 1], [1, 2], [2, 3], [3, 4]], texte: { fr: 'Un grand W, de l’autre côté de l’étoile Polaire par rapport à la Grande Ourse.', en: 'A big W, opposite the Big Dipper across Polaris.' } },
+	{ id: 'orion', nom: { fr: 'Orion', en: 'Orion' }, azimut: 170, hauteur: 30, etoiles: [[0, 0], [9, 1], [3, -7], [4.5, -7.3], [6, -7.6], [1, -14], [10, -13]], liens: [[0, 2], [1, 4], [2, 3], [3, 4], [2, 5], [4, 6]], texte: { fr: 'Le chasseur de l’hiver, avec ses trois étoiles alignées : la ceinture d’Orion.', en: 'The winter hunter, with three aligned stars: Orion’s belt.' } },
+	{ id: 'taupe', nom: { fr: 'La Taupe (découverte en 2046)', en: 'The Mole (discovered in 2046)' }, azimut: 250, hauteur: 40, etoiles: [[0, 0], [3, 2], [6, 2], [9, 0], [7, -3], [2, -3], [4.5, 4.5]], liens: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 0], [1, 6], [6, 2]], texte: { fr: 'Easter egg : aucun astronome ne la reconnaît… sauf Taupi, qui jure l’avoir vue en 2046.', en: 'Easter egg: no astronomer recognises it… except Taupi, who swears she saw it in 2046.' } }
+];
