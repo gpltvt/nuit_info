@@ -402,17 +402,12 @@ export function construireMusee(scene) {
 		ajouter(scene, new THREE.SphereGeometry(0.6, 16, 12), MAT.haie, x, baseToit + 1.1, z);
 		obstacles[2].push({ x1: x - 0.6, x2: x + 0.6, z1: z - 0.6, z2: z + 0.6 });
 	}
-	// télescope en laiton sur trépied
-	const telescope = new THREE.Group();
-	for (let i = 0; i < 3; i++) {
-		const pied = ajouter(telescope, new THREE.CylinderGeometry(0.03, 0.03, 1.5, 8), MAT.or, Math.cos((i * 2 * Math.PI) / 3) * 0.3, 0.7, Math.sin((i * 2 * Math.PI) / 3) * 0.3);
-		pied.rotation.set(Math.sin((i * 2 * Math.PI) / 3) * 0.25, 0, -Math.cos((i * 2 * Math.PI) / 3) * 0.25);
-	}
-	const tube = ajouter(telescope, new THREE.CylinderGeometry(0.12, 0.18, 1.8, 20), MAT.or, 0, 1.6, 0);
-	tube.rotation.x = -0.9;
+	// télescope : une lunette astronomique ancienne en laiton, sur monture équatoriale et trépied en bois
+	const telescope = construireTelescope();
 	telescope.position.set(6, baseToit, 4);
+	telescope.rotation.y = -0.6;
 	scene.add(telescope);
-	telescope.children.forEach((m) => marquer(m, { type: 'telescope' }));
+	telescope.traverse((m) => m.isMesh && marquer(m, { type: 'telescope' }));
 	obstacles[2].push({ x1: 5.4, x2: 6.6, z1: 3.4, z2: 4.6 });
 
 	// ------------------------------------------------------------ CIEL ÉTOILÉ
@@ -450,4 +445,74 @@ export function construireMusee(scene) {
 	construireJardin(scene, obstacles[0]); // jardin.js
 
 	return { obstacles, interactifs, visiteGuidee, pnjs, traitsConstellations, telescope, ascenseur };
+}
+
+/**
+ * Lunette astronomique « à l'ancienne » :
+ *  - trépied en bois verni (pieds à deux montants, sabots de laiton) et tablette à oculaires ;
+ *  - tête équatoriale en laiton, axe incliné, barre et contrepoids ;
+ *  - tube en laiton cerclé de bagues sombres, pare-buée à l'avant, objectif bleuté,
+ *    porte-oculaire à crémaillère et petite lunette chercheuse.
+ * Tout est dans un groupe : on peut le déplacer ou le tourner d'un bloc.
+ */
+function construireTelescope() {
+	const g = new THREE.Group();
+	const laiton = new THREE.MeshStandardMaterial({ color: '#c9a040', metalness: 0.85, roughness: 0.28 });
+	const bague = new THREE.MeshStandardMaterial({ color: '#2a2018', metalness: 0.5, roughness: 0.4 });
+	const boisVerni = new THREE.MeshStandardMaterial({ color: '#6a3f22', roughness: 0.45 });
+	const verre = new THREE.MeshStandardMaterial({ color: '#6fa8d6', metalness: 0.2, roughness: 0.05, emissive: '#1a3a5a', emissiveIntensity: 0.4 });
+	// trépied : chaque pied = deux montants qui se rejoignent, avec un sabot
+	const hauteurTete = 1.35;
+	for (let i = 0; i < 3; i++) {
+		const a = (i / 3) * Math.PI * 2, pied = new THREE.Group();
+		pied.position.set(0, hauteurTete, 0);
+		pied.rotation.y = a;
+		g.add(pied);
+		const incline = new THREE.Group();
+		incline.rotation.x = 0.36; // les pieds s'écartent vers l'extérieur
+		pied.add(incline);
+		for (const dx of [-0.035, 0.035]) ajouter(incline, new THREE.BoxGeometry(0.035, 1.45, 0.05), boisVerni, dx, -0.72, 0);
+		ajouter(incline, new THREE.BoxGeometry(0.06, 0.1, 0.06), laiton, 0, -1.46, 0); // sabot
+		ajouter(incline, new THREE.BoxGeometry(0.1, 0.04, 0.06), laiton, 0, -0.06, 0); // charnière
+	}
+	// tablette triangulaire entre les pieds, avec deux oculaires de rechange
+	const tablette = ajouter(g, new THREE.CylinderGeometry(0.28, 0.28, 0.025, 3), boisVerni, 0, 0.62, 0);
+	tablette.rotation.y = Math.PI / 6;
+	for (const [x, z] of [[0.08, 0.02], [-0.06, 0.07]]) ajouter(g, new THREE.CylinderGeometry(0.022, 0.022, 0.07, 12), laiton, x, 0.67, z);
+	// tête de monture
+	ajouter(g, new THREE.CylinderGeometry(0.11, 0.13, 0.08, 20), laiton, 0, hauteurTete + 0.02, 0);
+	const tete = new THREE.Group();
+	tete.position.set(0, hauteurTete + 0.1, 0);
+	tete.rotation.x = -0.85; // axe polaire incliné (latitude de Paris)
+	g.add(tete);
+	ajouter(tete, new THREE.CylinderGeometry(0.06, 0.07, 0.3, 16), laiton, 0, 0.12, 0);
+	ajouter(tete, new THREE.CylinderGeometry(0.1, 0.1, 0.03, 24), bague, 0, 0.0, 0); // cercle horaire
+	// axe de déclinaison : barre de contrepoids d'un côté, tube de l'autre
+	const decl = new THREE.Group();
+	decl.position.set(0, 0.3, 0);
+	tete.add(decl);
+	const barre = ajouter(decl, new THREE.CylinderGeometry(0.018, 0.018, 0.65, 10), laiton, -0.3, 0, 0);
+	barre.rotation.z = Math.PI / 2;
+	const contrepoids = ajouter(decl, new THREE.CylinderGeometry(0.07, 0.07, 0.1, 18), bague, -0.55, 0, 0);
+	contrepoids.rotation.z = Math.PI / 2;
+	// le tube optique, pointé vers le ciel
+	const tube = new THREE.Group();
+	tube.position.set(0.12, 0, 0);
+	tube.rotation.x = 1.6; // en coordonnées de la tête : vise haut vers le ciel
+	decl.add(tube);
+	ajouter(tube, new THREE.CylinderGeometry(0.085, 0.07, 1.6, 28), laiton, 0, 0.1, 0);
+	for (const y of [-0.55, -0.1, 0.35, 0.78]) ajouter(tube, new THREE.CylinderGeometry(0.09, 0.09, 0.035, 28), bague, 0, y, 0);
+	ajouter(tube, new THREE.CylinderGeometry(0.11, 0.095, 0.3, 28, 1, true), laiton, 0, 1.03, 0).material = Object.assign(laiton.clone(), { side: THREE.DoubleSide }); // pare-buée
+	ajouter(tube, new THREE.CircleGeometry(0.083, 28), verre, 0, 0.95, 0).rotation.x = -Math.PI / 2; // objectif
+	// colliers qui tiennent le tube sur la monture
+	for (const y of [-0.15, 0.3]) ajouter(tube, new THREE.TorusGeometry(0.09, 0.012, 8, 28), bague, 0, y, 0).rotation.x = Math.PI / 2;
+	// porte-oculaire à crémaillère, oculaire et sa molette
+	ajouter(tube, new THREE.CylinderGeometry(0.035, 0.045, 0.22, 16), laiton, 0, -0.78, 0);
+	ajouter(tube, new THREE.CylinderGeometry(0.028, 0.028, 0.1, 16), bague, 0, -0.93, 0);
+	const molette = ajouter(tube, new THREE.CylinderGeometry(0.03, 0.03, 0.12, 12), laiton, 0.05, -0.74, 0);
+	molette.rotation.z = Math.PI / 2;
+	// lunette chercheuse fixée sur le dessus
+	ajouter(tube, new THREE.CylinderGeometry(0.022, 0.018, 0.4, 14), laiton, 0, 0.2, 0.13);
+	for (const y of [0.05, 0.33]) ajouter(tube, new THREE.BoxGeometry(0.015, 0.02, 0.06), bague, 0, y, 0.1);
+	return g;
 }
