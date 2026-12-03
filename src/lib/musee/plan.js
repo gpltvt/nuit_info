@@ -199,15 +199,38 @@ export const salles = [
 	}
 ];
 
+/**
+ * 🌳 Le jardin à la française (au sud, on y sort par la porte vitrée du hall).
+ * zone : rectangle où l'on peut marcher. Les statues sont des œuvres comme les autres,
+ * posées sur un socle à la « position » [x, z] indiquée.
+ */
+export const jardin = {
+	id: 'jardin',
+	etage: 0,
+	zone: { x1: -44, x2: 44, z1: 6.95, z2: 81.5 },
+	titre: { fr: 'Jardin à la française', en: 'French formal garden' },
+	guide: {
+		fr: 'Le jardin ! Tout est symétrique, comme à Versailles. Les statues racontent des réussites pour la planète. Ne marche pas sur les parterres, le jardinier vient de 2046 lui aussi.',
+		en: 'The garden! Everything is symmetrical, like at Versailles. The statues tell achievements for the planet. Don’t walk on the flowerbeds, the gardener is from 2046 too.'
+	},
+	oeuvres: [
+		{ type: 'buste', position: [-9, 36.4], annee: 2007, titre: { fr: 'La Grande Muraille verte', en: 'The Great Green Wall' }, texte: { fr: 'L’Union africaine lance un projet de 8 000 km de forêts et de terres restaurées à travers le Sahel, du Sénégal à Djibouti, pour freiner l’avancée du désert.', en: 'The African Union launches an 8,000 km belt of forests and restored land across the Sahel, from Senegal to Djibouti, to hold back the desert.' } },
+		{ type: 'buste', position: [9, 36.4], annee: 2016, titre: { fr: 'La couche d’ozone se répare', en: 'The ozone layer is healing' }, texte: { fr: 'Des chercheurs montrent que le trou de la couche d’ozone commence à se refermer, grâce à l’interdiction mondiale des gaz CFC (protocole de Montréal, 1987).', en: 'Researchers show the ozone hole is starting to close, thanks to the worldwide ban on CFC gases (Montreal Protocol, 1987).' } },
+		{ type: 'buste', position: [0, 77.5], annee: 2039, fiction: true, titre: { fr: 'Le retour des abeilles', en: 'The bees come back' }, texte: { fr: 'Haies, prairies fleuries et fin des pesticides les plus toxiques : les pollinisateurs repeuplent l’Europe. (Souvenir du futur.)', en: 'Hedges, wildflower meadows and the end of the most toxic pesticides: pollinators repopulate Europe. (Future memory.)' } }
+	]
+};
+
 /** Phrases des visiteurs (PNJ). Easter eggs : à enrichir ! */
 export const pnj = [
 	{ etage: 0, position: [-12, 2], couleur: '#8a3b3b', fr: 'J’ai lu tout le cartel. Deux fois. Je n’ai rien compris, mais c’était beau.', en: 'I read the whole label. Twice. Didn’t understand a thing, but it was beautiful.' },
 	{ etage: 0, position: [15, -3], couleur: '#2f5d8a', fr: 'Psst… paraît que la taupe creuse un tunnel sous le musée depuis 2026.', en: 'Psst… they say the mole has been digging under the museum since 2026.' },
-	{ etage: 0, position: [3, 4], couleur: '#6a7f3a', fr: 'Je viens de 2046 aussi. Chut, ne le dis pas au gardien.', en: 'I’m from 2046 too. Shh, don’t tell the guard.' },
-	{ etage: 0, position: [-2, -12], couleur: '#5a3b8a', fr: 'Le mot de passe ? Essaie « 1234 ». Non ? Alors je ne sais pas.', en: 'The password? Try “1234”. No? Then I don’t know.' },
+	{ etage: 0, position: [-4, -3.5], couleur: '#6a7f3a', fr: 'Je viens de 2046 aussi. Chut, ne le dis pas au gardien.', en: 'I’m from 2046 too. Shh, don’t tell the guard.' },
+	{ etage: 0, position: [-4.5, -10.5], couleur: '#5a3b8a', fr: 'Le mot de passe ? Essaie « 1234 ». Non ? Alors je ne sais pas.', en: 'The password? Try “1234”. No? Then I don’t know.' },
 	{ etage: 1, position: [-15, 3], couleur: '#a0663a', fr: 'En 2046, on a enfin fusionné la branche main sans conflit.', en: 'In 2046, we finally merged main without conflicts.' },
 	{ etage: 1, position: [13, -2], couleur: '#3a8a7a', fr: 'Il manque une salle : « Les réussites de la Nuit de l’Info 2026 ». Peut-être la tienne ?', en: 'One room is missing: “Achievements of Nuit de l’Info 2026”. Maybe yours?' },
-	{ etage: 2, position: [-6, 3], couleur: '#4a4a6a', fr: 'Tu vois Cassiopée ? Le W, là-haut. Enfin, je crois.', en: 'See Cassiopeia? The W, up there. I think.' }
+	{ etage: 2, position: [-6, 3], couleur: '#4a4a6a', fr: 'Tu vois Cassiopée ? Le W, là-haut. Enfin, je crois.', en: 'See Cassiopeia? The W, up there. I think.' },
+	{ etage: 0, position: [20, 40], couleur: '#b35a7a', fr: 'Il paraît que le bassin est relié au tunnel sous la Manche. Je n’ai pas vérifié.', en: 'They say the pond connects to the Channel Tunnel. I haven’t checked.' },
+	{ etage: 0, position: [-15, 9.6], couleur: '#3a6a8a', fr: 'J’ai compté les orangers : six. Le jardinier de 2046 en avait promis sept.', en: 'I counted the orange trees: six. The 2046 gardener promised seven.' }
 ];
 
 /** Les constellations visibles au télescope (direction en degrés : azimut, hauteur) */

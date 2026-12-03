@@ -6,7 +6,10 @@
 <script>
 	import { tr } from '#lib/i18n.js';
 	import { reglages } from '#lib/etat.svelte.js';
-	import { salles, etages, constellations } from '#lib/musee/plan.js';
+	import { salles as toutesLesSalles, jardin, etages, constellations } from '#lib/musee/plan.js';
+
+	// le jardin se visite avec le rez-de-chaussée
+	const salles = [...toutesLesSalles, jardin];
 	import Partage from '#lib/rgpd/Partage.svelte';
 
 	const L = (o) => (reglages.langue === 'en' ? o.en : o.fr);

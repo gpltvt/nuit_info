@@ -19,7 +19,7 @@ Note : en SvelteKit 3, la configuration est dans `vite.config.js` (plus de `svel
 
 | Défi | Fichiers |
 |---|---|
-| 🏛️ **Sujet national : le musée** | `src/lib/musee/plan.js` (**salles, œuvres, PNJ, constellations : c’est ici qu’on change le contenu**), `construction.js` (bâtiment, décor, jardin), `textures.js` (textures dessinées par code), `peintures.js` (une scène peinte par réussite), `moteur.js` (caméra, déplacements, collisions, clics), `src/routes/musee/+page.svelte` (interface par-dessus la 3D) |
+| 🏛️ **Sujet national : le musée** | `src/lib/musee/plan.js` (**salles, œuvres, PNJ, constellations : c’est ici qu’on change le contenu**), `construction.js` (bâtiment, murs, œuvres), `decor.js` (plantes, lustres, bancs, façade, porte d’entrée), `jardin.js` (jardin à la française visitable), `materiaux.js` (matériaux partagés), `textures.js` (textures dessinées par code), `peintures.js` (une scène peinte par réussite), `moteur.js` (caméra, déplacements, collisions, clics), `src/routes/musee/+page.svelte` (interface par-dessus la 3D) |
 | ♿ Visite 2D accessible | `src/routes/visite/+page.svelte` (générée depuis `plan.js`, lecture à voix haute) |
 | 🐾 Mascotte (CESI Arras) | `src/lib/mascotte/mascotte.svelte.js` (cerveau : `dire()`, conseils par page), `Mascotte.svelte` (dessin + bulle) |
 | ⚖️ RGPD / LCEN (IUT Bayonne) | `src/routes/mentions-legales`, `src/routes/confidentialite`, `src/lib/rgpd/Partage.svelte`, `src/lib/rgpd/audience.js`, `src/routes/api/visite/+server.js`, `src/routes/stats` |
@@ -45,8 +45,9 @@ Une page peut aussi devenir « fournisseur d’indices » : `aide.fournisseur = 
 
 | Étage | Salles |
 |---|---|
-| Rez-de-chaussée | Grand hall (Taupi, gardien détective, colonne d’ascenseur, porte vitrée sur le jardin) · Galerie 2006–2016 · Galerie 2016–2026 · Salle des archives chiffrées (escape game) |
+| Rez-de-chaussée | Grand hall (Taupi, gardien détective, accueil, colonne d’ascenseur, porte ouverte sur le jardin) · Galerie 2006–2016 · Galerie 2016–2026 · Salle des archives chiffrées (escape game) |
 | 1er étage | Rotonde · Galerie 2026–2036 · Galerie 2036–2046 (souvenirs du futur, marqués ✦ fiction) · Salle des voyages (maquette du tunnel → traversée + quiz) |
+| Jardin | Jardin à la française (on y sort par le hall) : parterres de broderie, bassin à vasques, orangers, 3 statues-œuvres |
 | Toit | Observatoire : télescope, constellations (dont un easter egg) |
 
 Commandes : clic sur la vue pour capturer la souris, ZQSD / WASD / flèches, Maj pour courir, E ou clic pour examiner. Sur téléphone : glisser à gauche pour marcher, à droite pour regarder, toucher une œuvre. Bouton « Visite guidée » : passe d’œuvre en œuvre, avec lecture à voix haute en option.

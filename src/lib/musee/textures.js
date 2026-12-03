@@ -403,3 +403,19 @@ function craquelures(c, l, h, r) {
 		c.fillRect(0, y, l, 1);
 	}
 }
+
+/** Panneau avec un texte (accueil, sortie, inscription de la façade) */
+export function enseigne(texte, fond = '#1d232b', couleur = '#f2c14e', l = 512, h = 96) {
+	return texture(l, h, (c) => {
+		c.fillStyle = fond;
+		c.fillRect(0, 0, l, h);
+		c.strokeStyle = couleur;
+		c.lineWidth = 4;
+		c.strokeRect(6, 6, l - 12, h - 12);
+		c.fillStyle = couleur;
+		c.font = `bold ${Math.round(h * 0.45)}px Georgia, serif`;
+		c.textAlign = 'center';
+		c.textBaseline = 'middle';
+		c.fillText(texte, l / 2, h / 2 + 2, l - 30);
+	});
+}

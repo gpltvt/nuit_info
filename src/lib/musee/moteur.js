@@ -14,7 +14,7 @@
 // ================================================================
 import * as THREE from 'three';
 import { construireMusee } from './construction.js';
-import { salles, constellations, TAILLE_CASE as S, HAUTEUR_ETAGE as H } from './plan.js';
+import { salles, jardin, constellations, TAILLE_CASE as S, HAUTEUR_ETAGE as H } from './plan.js';
 
 const HAUTEUR_YEUX = 1.65;
 const RAYON = 0.35; // « épaisseur » du visiteur pour les collisions
@@ -146,8 +146,14 @@ export function creerMusee(conteneur, rappels) {
 
 	/** Le visiteur doit rester sur un sol existant (dans une case de l'étage) */
 	function surLeSol(x, z) {
+		if (joueur.etage === 0 && dansJardin(x, z)) return true; // on peut sortir dans le jardin
 		const etage = joueur.etage === 2 ? 1 : joueur.etage; // le toit couvre les cases du 1er étage
 		return salles.some((s) => s.etage === etage && !s.toit && Math.abs(x - s.cellule[0] * S) < S / 2 && Math.abs(z - s.cellule[1] * S) < S / 2);
+	}
+
+	function dansJardin(x, z) {
+		const { x1, x2, z1, z2 } = jardin.zone;
+		return x > x1 && x < x2 && z > z1 && z < z2;
 	}
 
 	function deplacer(dx, dz) {
@@ -191,7 +197,8 @@ export function creerMusee(conteneur, rappels) {
 		musee.pnjs.forEach((p, i) => (p.groupe.position.y = p.donnees.etage * H + Math.sin(t * 1.5 + i) * 0.02));
 
 		// Salle actuelle → la mascotte peut commenter
-		const salle = salles.find((s) => s.etage === joueur.etage && (s.toit || (Math.abs(joueur.x - s.cellule[0] * S) < S / 2 && Math.abs(joueur.z - s.cellule[1] * S) < S / 2)));
+		const salle = salles.find((s) => s.etage === joueur.etage && (s.toit || (Math.abs(joueur.x - s.cellule[0] * S) < S / 2 && Math.abs(joueur.z - s.cellule[1] * S) < S / 2)))
+			?? (joueur.etage === 0 && dansJardin(joueur.x, joueur.z) ? jardin : null);
 		if (salle && salle !== salleActuelle) {
 			salleActuelle = salle;
 			rappels.surSalle?.(salle);
