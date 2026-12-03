@@ -19,7 +19,7 @@ export function creerMateriaux() {
 		pierreLisse: std({ color: '#ddd3bd', roughness: 0.8 }),
 		marbreBlanc: std({ map: tex.marbre([1, 1]), roughness: 0.25 }),
 		marbreNoir: std({ map: tex.marbre([1, 1], '#2b2b30'), roughness: 0.2 }),
-		verre: std({ color: '#bfe3ff', transparent: true, opacity: 0.18, roughness: 0.05, metalness: 0.1, depthWrite: false }),
+		verre: std({ color: '#bfe3ff', transparent: true, opacity: 0.18, roughness: 0.05, metalness: 0.1, depthWrite: false, side: THREE.DoubleSide }),
 		blanc: std({ color: '#f3efe6', roughness: 0.6 }),
 		plafond: std({ map: tex.plafond([S / 3.5, S / 3.5]), roughness: 0.8 }),
 		haie: std({ color: '#2d5a27', roughness: 0.95 }),

@@ -29,6 +29,8 @@
 	let etape = $state(-1); // n° d'étape de la visite guidée (-1 = pas de visite)
 	let lectureAuto = $state(false); // lire les cartels à voix haute
 	let constellation = $state(null);
+	let ascenseur = $state(null); // { etape, etage, vers } pendant un trajet en ascenseur
+	let boutonsAscenseur = $state(null);
 	const sallesVues = new Set();
 
 	onMount(() => {
@@ -49,7 +51,8 @@
 					},
 					surCible: (c) => (cible = c),
 					surBulle: (b) => (bulle = b),
-					surInteraction: ouvrir
+					surInteraction: ouvrir,
+					surAscenseur
 				});
 				musee.activer(false);
 				// Outil de test : /musee?debug donne accès au moteur dans la console (window.musee)
@@ -86,6 +89,7 @@
 			dire(tr('Hé hé… tu t’es fait avoir ! Le lien s’est ouvert dans un nouvel onglet.', 'Hehe… gotcha! The link opened in a new tab.'), 'joie', 5000);
 			return;
 		}
+		if (interaction.type === 'ascenseur') return musee.appelerAscenseur(); // séquence animée
 		panneau = interaction;
 		musee?.activer(false);
 		if (interaction.type === 'oeuvre' && lectureAuto) lire(interaction.oeuvre);
@@ -124,10 +128,12 @@
 		speechSynthesis.speak(voix);
 	}
 
-	function prendreAscenseur(n) {
-		musee.allerEtage(n);
-		fermer();
-		dire(tr(`Ding ! ${L(etages[n].nom)}.`, `Ding! ${L(etages[n].nom)}.`), 'joie', 3000);
+	// --- Ascenseur : le moteur raconte chaque étape (appel, choix, trajet, arrivée, fin)
+	function surAscenseur(e) {
+		ascenseur = e.etape === 'fin' ? null : e;
+		if (e.etape === 'choix') setTimeout(() => boutonsAscenseur?.querySelector('button')?.focus(), 50);
+		if (e.etape === 'arrivee') dire(tr(`Ding ! ${L(etages[e.etage].nom)}.`, `Ding! ${L(etages[e.etage].nom)}.`), 'joie', 3000);
+		if (e.etape === 'fin') conteneur.querySelector('canvas')?.focus();
 	}
 
 	function regarder(c) {
@@ -144,7 +150,11 @@
 
 <svelte:head><title>{tr('Le musée des réussites de l’Humanité', 'The museum of humanity’s achievements')}</title></svelte:head>
 
-<svelte:window onkeydown={(e) => e.key === 'Escape' && panneau && fermer()} />
+<svelte:window onkeydown={(e) => {
+	if (e.key !== 'Escape') return;
+	if (panneau) fermer();
+	else if (ascenseur?.etape === 'choix') musee.choisirEtage(ascenseur.etage); // Échap = ressortir
+}} />
 
 <div class="musee">
 	<div class="vue" bind:this={conteneur}></div>
@@ -154,7 +164,7 @@
 		<a class="bouton secondaire" href="/">← {tr('Sortir', 'Exit')}</a>
 		<p class="salle" aria-live="polite">{salle ? `${L(etages[salle.etage].nom)} · ${L(salle.titre)}` : ''}</p>
 		<div class="actions">
-			<button class="bouton secondaire" onclick={() => visiteGuidee(0)} disabled={!musee || accueil}>🎧 {tr('Visite guidée', 'Guided tour')}</button>
+			<button class="bouton secondaire" onclick={() => visiteGuidee(0)} disabled={!musee || accueil || ascenseur}>🎧 {tr('Visite guidée', 'Guided tour')}</button>
 			<a class="bouton secondaire" href="/visite">♿ {tr('Visite 2D', '2D tour')}</a>
 		</div>
 	</div>
@@ -219,13 +229,6 @@
 							<button class="bouton" onclick={() => visiteGuidee(etape + 1)} disabled={etape + 1 >= musee.nombreEtapes()}>{tr('Œuvre suivante', 'Next artwork')} → ({etape + 1}/{musee.nombreEtapes()})</button>
 						{/if}
 					</div>
-				{:else if panneau.type === 'ascenseur'}
-					<h2> {tr('Ascenseur', 'Lift')}</h2>
-					<div class="boutons colonne">
-						{#each etages as e}
-							<button class="bouton" class:secondaire={salle?.etage !== e.numero} onclick={() => prendreAscenseur(e.numero)}>{L(e.nom)}</button>
-						{/each}
-					</div>
 				{:else if panneau.type === 'gardien'}
 					<Detective gardien />
 				{:else if panneau.type === 'escape'}
@@ -251,6 +254,24 @@
 				{/if}
 			</div>
 		</div>
+	{/if}
+
+	<!-- Ascenseur : écran d'étage pendant le trajet, tableau de boutons dans la cabine -->
+	{#if ascenseur}
+		<p class="ecran-etage" role="status">
+			{#if ascenseur.vers !== undefined && ascenseur.vers !== ascenseur.etage}{ascenseur.vers > ascenseur.etage ? '▲' : '▼'}{/if}
+			<strong>{ascenseur.etage}</strong> · {L(etages[ascenseur.etage].nom)}
+		</p>
+	{/if}
+	{#if ascenseur?.etape === 'choix'}
+		<section class="tableau-ascenseur" aria-label={tr('Boutons de l’ascenseur', 'Lift buttons')} bind:this={boutonsAscenseur}>
+			<p>{tr('Quel étage ?', 'Which floor?')}</p>
+			{#each [...etages].reverse() as e}
+				<button onclick={() => musee.choisirEtage(e.numero)} aria-current={e.numero === ascenseur.etage ? 'true' : undefined}>
+					<span class="rond">{e.numero}</span> {e.numero === ascenseur.etage ? tr('Ouvrir et sortir', 'Open and exit') : L(e.nom)}
+				</button>
+			{/each}
+		</section>
 	{/if}
 
 	<!-- Observation au télescope : petite carte en bas pour laisser voir le ciel -->
@@ -300,6 +321,28 @@
 	.badge { font-size: 0.8rem; background: var(--accent-2); color: #1d232b; padding: 0.1em 0.5em; border-radius: 999px; margin-left: 0.4rem; }
 	.salle-oeuvre { color: var(--texte-doux); font-style: italic; margin-top: 0; }
 	.fermer { position: absolute; top: 0.6rem; right: 0.6rem; border: 0; background: none; font-size: 1.2rem; cursor: pointer; color: var(--texte); }
+	.ecran-etage {
+		position: absolute; top: 3.4rem; left: 50%; transform: translateX(-50%); margin: 0;
+		background: #120c02; color: #ffb347; border: 2px solid #b08d3c; border-radius: 8px;
+		padding: 0.3rem 1rem; font-family: 'Courier New', monospace; font-size: 1.1rem; text-shadow: 0 0 6px #ff8c00;
+	}
+	.ecran-etage strong { font-size: 1.5rem; }
+	.tableau-ascenseur {
+		position: absolute; right: 1.5rem; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 0.5rem;
+		background: linear-gradient(160deg, #d9bd72, #a5822f); padding: 1rem; border-radius: 12px; box-shadow: 0 6px 24px rgb(0 0 0 / 0.5);
+		border: 2px solid #f2dc9a; min-width: 13rem;
+	}
+	.tableau-ascenseur p { margin: 0; color: #2a1c08; font-weight: 700; text-align: center; }
+	.tableau-ascenseur button {
+		display: flex; align-items: center; gap: 0.6rem; border: 0; border-radius: 999px; cursor: pointer;
+		background: rgb(42 28 8 / 0.15); color: #2a1c08; font: inherit; font-weight: 600; padding: 0.35rem 0.9rem 0.35rem 0.35rem; text-align: left;
+	}
+	.tableau-ascenseur button:hover, .tableau-ascenseur button:focus-visible { background: rgb(42 28 8 / 0.3); outline: 2px solid #2a1c08; }
+	.tableau-ascenseur .rond {
+		display: grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%;
+		background: #f4efe2; border: 3px solid #7a5c1a; font-family: Georgia, serif; font-size: 1.1rem; box-shadow: 0 0 8px #ffb347;
+	}
+	.tableau-ascenseur button[aria-current] .rond { background: #ffb347; }
 	.ciel { position: absolute; left: 1rem; right: 1rem; bottom: 1rem; max-width: 560px; margin: auto; background: rgb(10 14 30 / 0.85); color: #f4efe2; border-color: #c9a227; }
 	.ciel h2 { margin: 0; font-family: Georgia, serif; color: #f2c14e; }
 	.ciel .bouton { font-size: 0.85rem; }

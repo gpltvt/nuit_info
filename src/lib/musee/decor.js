@@ -102,8 +102,6 @@ export function decorerSalle(scene, obstacles, salle, cx, cz, base) {
 		obstacles[salle.etage].push({ x1: x - 1.6, x2: x + 1.6, z1: z - 0.55, z2: z + 0.55 });
 		// panneau « Sortie » au-dessus de la porte du jardin
 		panneau(scene, 'SORTIE · JARDIN ↓', cx, base + 5.2, cz + INT - 0.03, Math.PI, 1.8, 0.4, '#1f9d55', '#ffffff');
-		// panneau de plan près de l'ascenseur
-		panneau(scene, '↑ 1er : 2026–2046 · Toit : observatoire', cx, base + 2.2, cz + 1.5, 0, 2.2, 0.3);
 	}
 
 	if (salle.escape) {

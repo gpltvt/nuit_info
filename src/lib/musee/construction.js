@@ -14,6 +14,7 @@ import { MAT, creerMateriaux, ajouter } from './materiaux.js';
 import { decorerSalle, facade, porteEntree } from './decor.js';
 import { construireJardin } from './jardin.js';
 import { creerPersonnage } from './personnages.js';
+import { construireAscenseur } from './ascenseur.js';
 
 const EP = 0.4; // épaisseur des murs
 const LARGEUR_PORTE = 3.2;
@@ -197,7 +198,6 @@ export function construireMusee(scene) {
 		}
 
 		// Éléments spéciaux
-		if (salle.id.startsWith('hall')) ascenseur(cx, cz, base, e, 6);
 		if (salle.escape) sallesEscape(cx, cz, base, e);
 		if (salle.traversee) maquetteTunnel(cx, cz, base, e);
 		if (salle.id === 'hall') gardien(cx + 3.5, cz + 4.5, base, e);
@@ -276,18 +276,6 @@ export function construireMusee(scene) {
 	}
 
 	// ------------------------------------------------------------ ÉLÉMENTS SPÉCIAUX
-	/** Colonne d'ascenseur en verre et or au centre des halls (clin d'œil à 2046) */
-	function ascenseur(x, z, base, etage, hauteur) {
-		const cabine = ajouter(scene, new THREE.CylinderGeometry(1.3, 1.3, hauteur, 32, 1, true), MAT.verre, x, base + hauteur / 2, z);
-		ajouter(scene, new THREE.CylinderGeometry(1.4, 1.4, 0.2, 32), MAT.or, x, base + 0.1, z);
-		ajouter(scene, new THREE.CylinderGeometry(1.4, 1.4, 0.2, 32), MAT.or, x, base + hauteur - 0.1, z);
-		const bouton = ajouter(scene, new THREE.SphereGeometry(0.35, 24, 16), new THREE.MeshStandardMaterial({ color: '#7cc4f5', emissive: '#7cc4f5', emissiveIntensity: 1.2 }), x, base + 1.4, z);
-		bouton.userData.tourne = true;
-		marquer(cabine, { type: 'ascenseur' });
-		marquer(bouton, { type: 'ascenseur' });
-		obstacles[etage].push({ x1: x - 1.4, x2: x + 1.4, z1: z - 1.4, z2: z + 1.4 });
-	}
-
 	function sallesEscape(cx, cz, base, etage) {
 		// trois terminaux face au hall + une porte de coffre au mur nord
 		[-3.5, 0, 3.5].forEach((dx, i) => {
@@ -371,7 +359,6 @@ export function construireMusee(scene) {
 			void cote;
 		}
 	}
-	ascenseur(0, 0, baseToit, 2, 3);
 	// pots de buis taillés en boule
 	for (const [x, z] of [[-18, -5], [-18, 5], [18, -5], [18, 5], [-5, -18], [5, -18]]) {
 		ajouter(scene, new THREE.CylinderGeometry(0.4, 0.3, 0.6, 12), MAT.pierre, x, baseToit + 0.3, z);
@@ -418,8 +405,12 @@ export function construireMusee(scene) {
 		traitsConstellations[c.id] = { traits, centre: directionCiel(c.azimut + moy[0] * 0.9, c.hauteur + moy[1] * 0.9 - 6) };
 	}
 
+	// ------------------------------------------------------------ ASCENSEUR (ascenseur.js)
+	// une gaine vitrée au centre des halls, du rez-de-chaussée au toit, et sa cabine
+	const ascenseur = construireAscenseur(scene, obstacles, (mesh, etage) => marquer(mesh, { type: 'ascenseur', etage }));
+
 	// ------------------------------------------------------------ JARDIN À LA FRANÇAISE
 	construireJardin(scene, obstacles[0]); // jardin.js
 
-	return { obstacles, interactifs, visiteGuidee, pnjs, traitsConstellations, telescope };
+	return { obstacles, interactifs, visiteGuidee, pnjs, traitsConstellations, telescope, ascenseur };
 }

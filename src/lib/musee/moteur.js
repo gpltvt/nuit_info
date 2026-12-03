@@ -10,11 +10,12 @@
 //
 // La page Svelte reçoit les événements via les fonctions « rappels » :
 //   surSalle(salle), surCible(interaction|null), surBulle({texte,x,y}|null),
-//   surInteraction(interaction)
+//   surInteraction(interaction), surAscenseur({etape, etage, vers})
 // ================================================================
 import * as THREE from 'three';
 import { construireMusee } from './construction.js';
 import { animerPersonnage } from './personnages.js';
+import { piloterAscenseur } from './ascenseur.js';
 import { salles, jardin, constellations, TAILLE_CASE as S, HAUTEUR_ETAGE as H } from './plan.js';
 
 const HAUTEUR_YEUX = 1.65;
@@ -50,6 +51,35 @@ export function creerMusee(conteneur, rappels) {
 	let salleActuelle = null;
 	let cibleActuelle = null;
 	let bulleActuelle = null;
+	let hauteurCabine = null; // pendant un trajet en ascenseur, la caméra suit la cabine
+
+	// --- Petites animations « de A à B » (portes, cabine, pas du visiteur)
+	// animer(duree, maj) appelle maj(k) avec k de 0 à 1, puis tient sa promesse.
+	const animations = [];
+	function animer(duree, maj) {
+		return new Promise((fin) => {
+			if (MOUVEMENT_REDUIT || duree <= 0) {
+				maj(1); // pas d'animation : on saute directement à la fin
+				return fin();
+			}
+			animations.push({ debut: null, duree, maj, fin });
+		});
+	}
+
+	// --- L'ascenseur (ascenseur.js)
+	const ascenseur = piloterAscenseur({
+		asc: musee.ascenseur,
+		joueur,
+		animer,
+		bloquer(oui) {
+			actif = !oui;
+			touches.clear();
+			joystick.x = joystick.y = 0;
+			if (oui && document.pointerLockElement) document.exitPointerLock();
+		},
+		hauteurCamera: (y) => (hauteurCabine = y),
+		rappel: (etat) => rappels.surAscenseur?.(etat)
+	});
 
 	// --- Taille ---
 	function redimensionner() {
@@ -187,8 +217,21 @@ export function creerMusee(conteneur, rappels) {
 			if (avant || cote) deplacer((-sin * avant + cos * cote) * vitesse, (-cos * avant - sin * cote) * vitesse);
 		}
 
-		// Caméra
-		camera.position.set(joueur.x, joueur.etage * H + HAUTEUR_YEUX, joueur.z);
+		// Animations en cours (ascenseur…)
+		for (const a of [...animations]) {
+			a.debut ??= t;
+			const k = Math.min(1, (t - a.debut) / a.duree);
+			a.maj(k);
+			if (k >= 1) {
+				animations.splice(animations.indexOf(a), 1);
+				a.fin();
+			}
+		}
+
+		// Caméra (dans l'ascenseur en marche : elle suit la cabine, avec une légère vibration)
+		const enTrajet = hauteurCabine !== null && hauteurCabine !== joueur.etage * H;
+		const vibration = enTrajet && !MOUVEMENT_REDUIT ? Math.sin(t * 45) * 0.004 : 0;
+		camera.position.set(joueur.x, (hauteurCabine ?? joueur.etage * H) + HAUTEUR_YEUX + vibration, joueur.z);
 		if (!modeTelescope) camera.rotation.set(joueur.tangage, joueur.lacet, 0);
 
 		// Animations : vitrines qui tournent, navette du tunnel, jets d'eau, visiteurs vivants
@@ -241,12 +284,19 @@ export function creerMusee(conteneur, rappels) {
 			touches.clear();
 			if (!oui && document.pointerLockElement) document.exitPointerLock();
 		},
-		/** Ascenseur : téléporte au centre du hall de l'étage demandé */
+		/** Ascenseur animé : appel depuis le palier, puis choix de l'étage dans la cabine */
+		appelerAscenseur: () => ascenseur.appeler(),
+		choisirEtage: (n) => ascenseur.choisir(n),
+		get dansAscenseur() {
+			return ascenseur.occupe;
+		},
+		/** Téléporte au centre du hall de l'étage demandé (outil de test) */
 		allerEtage(etage) {
+			ascenseur.placer(etage);
 			joueur.etage = etage;
 			joueur.x = 0;
-			joueur.z = 2.6;
-			joueur.lacet = 0;
+			joueur.z = 2.9;
+			joueur.lacet = Math.PI;
 			joueur.tangage = 0;
 		},
 		/** Visite guidée : se placer devant l'œuvre n° i */
