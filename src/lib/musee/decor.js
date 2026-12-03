@@ -139,7 +139,16 @@ export function facade(scene, { axe, fixe, centre, signe, base, etage, ouverture
 	// corniche : du haut du mur jusqu'au plancher de l'étage au-dessus (plus de « fente » visible)
 	boite(S + EP + 0.7, H - HM + 0.3, 0.32, base + HM + (H - HM) / 2);
 	boite(S + EP + 0.9, 0.14, 0.48, base + H + 0.08); // larmier qui dépasse
-	if (etage === 0) boite(S + EP + 0.5, 0.6, 0.22, base + 0.3); // soubassement
+	// soubassement en pierre au pied du mur, interrompu devant la porte d'entrée (sinon on bute dans un muret)
+	if (etage === 0) {
+		const debut = -(S + EP + 0.5) / 2, fin = -debut;
+		const portes = ouvertures.filter((o) => o.type === 'entree').map((o) => [o.centre - centre - o.largeur / 2 - 0.9, o.centre - centre + o.largeur / 2 + 0.9]);
+		let curseur = debut;
+		for (const [a, b] of [...portes, [fin, fin]]) {
+			if (a > curseur) boite(a - curseur, 0.6, 0.22, base + 0.3, (curseur + a) / 2);
+			curseur = b;
+		}
+	}
 	// pilastres entre les ouvertures
 	for (const d of [-6.5, -2.1, 2.1, 6.5]) {
 		const libre = ouvertures.every((o) => Math.abs(centre + d - o.centre) > o.largeur / 2 + 0.45);

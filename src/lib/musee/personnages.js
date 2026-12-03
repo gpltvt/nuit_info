@@ -35,7 +35,7 @@ function geometries() {
 		oeil: new THREE.SphereGeometry(0.016, 8, 6),
 		nez: new THREE.SphereGeometry(0.02, 8, 6),
 		oreille: new THREE.SphereGeometry(0.025, 8, 6),
-		cheveuxDessus: new THREE.SphereGeometry(0.125, 20, 12, 0, Math.PI * 2, 0, Math.PI * 0.55),
+		cheveuxDessus: new THREE.SphereGeometry(0.125, 20, 12, 0, Math.PI * 2, 0, Math.PI * 0.4), // calotte : s'arrête au-dessus des sourcils
 		boucle: new THREE.SphereGeometry(0.045, 8, 6),
 		jupe: new THREE.CylinderGeometry(0.17, 0.3, 0.55, 16, 1, true),
 		torse: new THREE.LatheGeometry([[0, 0], [0.16, 0], [0.17, 0.12], [0.19, 0.3], [0.23, 0.47], [0.21, 0.55], [0.09, 0.6], [0, 0.6]].map(([a, b]) => new THREE.Vector2(a, b)), 16)
@@ -127,7 +127,11 @@ export function creerPersonnage(options = {}) {
 	piece(tete, new THREE.BoxGeometry(0.04, 0.008, 0.01), mat('#8a4a3a'), 0, -0.055, 0.105); // bouche
 	for (const x of [-0.105, 0.105]) piece(tete, G.oreille, peau, x, 0, 0);
 
-	if (o.coiffure !== 'chauve') piece(tete, G.cheveuxDessus, cheveux, 0, 0.012, -0.012).scale.set(0.98, 1.05, 1.06);
+	if (o.coiffure !== 'chauve') {
+		const calotte = piece(tete, G.cheveuxDessus, cheveux, 0, 0.012, -0.012);
+		calotte.scale.set(0.98, 1.05, 1.06);
+		calotte.rotation.x = -0.35; // basculée vers l'arrière : front dégagé, nuque couverte
+	}
 	if (o.coiffure === 'long') piece(tete, new THREE.BoxGeometry(0.24, 0.28, 0.08), cheveux, 0, -0.1, -0.08);
 	if (o.coiffure === 'chignon') piece(tete, G.boucle, cheveux, 0, 0.1, -0.1).scale.setScalar(1.4);
 	if (o.coiffure === 'queue') piece(tete, new THREE.CapsuleGeometry(0.035, 0.18, 4, 8), cheveux, 0, -0.04, -0.14).rotation.x = 0.4;
