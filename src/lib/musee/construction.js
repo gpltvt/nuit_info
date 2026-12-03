@@ -13,6 +13,7 @@ import * as tex from './textures.js';
 import { MAT, creerMateriaux, ajouter } from './materiaux.js';
 import { decorerSalle, facade, porteEntree } from './decor.js';
 import { construireJardin } from './jardin.js';
+import { creerPersonnage } from './personnages.js';
 
 const EP = 0.4; // épaisseur des murs
 const LARGEUR_PORTE = 3.2;
@@ -327,39 +328,26 @@ export function construireMusee(scene) {
 	}
 
 	// ------------------------------------------------------------ PERSONNAGES
-	function personnage(couleur, chapeau) {
-		const g = new THREE.Group();
-		const vetement = new THREE.MeshStandardMaterial({ color: couleur, roughness: 0.8 });
-		const pantalon = new THREE.MeshStandardMaterial({ color: '#2a2a33', roughness: 0.9 });
-		const peau = new THREE.MeshStandardMaterial({ color: ['#e0b48f', '#a8724c', '#f1cfb0', '#6b4630'][Math.floor(Math.random() * 4)], roughness: 0.7 });
-		for (const x of [-0.12, 0.12]) ajouter(g, new THREE.CylinderGeometry(0.09, 0.08, 0.85, 10), pantalon, x, 0.43, 0);
-		ajouter(g, new THREE.CylinderGeometry(0.2, 0.26, 0.7, 14), vetement, 0, 1.2, 0); // buste
-		for (const x of [-0.3, 0.3]) ajouter(g, new THREE.CylinderGeometry(0.06, 0.06, 0.65, 8), vetement, x, 1.15, 0).rotation.z = x > 0 ? 0.12 : -0.12;
-		ajouter(g, new THREE.SphereGeometry(0.17, 20, 14), peau, 0, 1.72, 0);
-		ajouter(g, new THREE.SphereGeometry(0.18, 20, 14, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#2b1d12' }), 0, 1.76, -0.02); // cheveux
-		if (chapeau) ajouter(g, new THREE.CylinderGeometry(0.2, 0.22, 0.14, 20), new THREE.MeshStandardMaterial({ color: chapeau }), 0, 1.9, 0);
-		return g;
-	}
-
 	function gardien(x, z, base, etage) {
-		const g = personnage('#1d2d50', '#101828');
-		ajouter(g, new THREE.CircleGeometry(0.06, 12), MAT.or, 0.1, 1.35, 0.24);
+		const g = creerPersonnage({ couleur: '#1d2d50', uniforme: true, coiffure: 'court', lunettes: false, sacADos: false, echarpe: false, audioguide: false, jupe: false, taille: 1.04, graine: 99 });
 		g.position.set(x, base, z);
 		g.rotation.y = -0.6;
 		scene.add(g);
-		g.children.forEach((m) => marquer(m, { type: 'gardien' }));
+		g.traverse((m) => m.isMesh && marquer(m, { type: 'gardien' }));
+		pnjs.push({ groupe: g, donnees: null }); // animé comme les visiteurs, mais sans bulle
 		obstacles[etage].push({ x1: x - 0.4, x2: x + 0.4, z1: z - 0.4, z2: z + 0.4 });
 	}
 
-	for (const p of pnj) {
-		const g = personnage(p.couleur, null);
+	pnj.forEach((p, i) => {
+		// tout ce qui est précisé dans plan.js (coiffure, lunettes…) l'emporte sur le hasard
+		const g = creerPersonnage({ graine: i * 7 + 3, ...p });
 		const base = p.etage * H;
 		g.position.set(p.position[0], base, p.position[1]);
-		g.rotation.y = Math.random() * Math.PI * 2;
+		g.rotation.y = p.regard ?? i * 2.39; // angle (radians) vers lequel il regarde
 		scene.add(g);
 		pnjs.push({ groupe: g, donnees: p });
 		obstacles[p.etage].push({ x1: p.position[0] - 0.4, x2: p.position[0] + 0.4, z1: p.position[1] - 0.4, z2: p.position[1] + 0.4 });
-	}
+	});
 
 	// ------------------------------------------------------------ TOIT-TERRASSE
 	const toit = salles.find((s) => s.toit);

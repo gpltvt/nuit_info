@@ -14,11 +14,14 @@
 // ================================================================
 import * as THREE from 'three';
 import { construireMusee } from './construction.js';
+import { animerPersonnage } from './personnages.js';
 import { salles, jardin, constellations, TAILLE_CASE as S, HAUTEUR_ETAGE as H } from './plan.js';
 
 const HAUTEUR_YEUX = 1.65;
 const RAYON = 0.35; // « épaisseur » du visiteur pour les collisions
 const PORTEE = 6; // distance max pour examiner un objet
+// Accessibilité : si l'utilisateur préfère réduire les animations, le décor reste immobile
+const MOUVEMENT_REDUIT = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export function creerMusee(conteneur, rappels) {
 	// --- Rendu ---
@@ -188,13 +191,15 @@ export function creerMusee(conteneur, rappels) {
 		camera.position.set(joueur.x, joueur.etage * H + HAUTEUR_YEUX, joueur.z);
 		if (!modeTelescope) camera.rotation.set(joueur.tangage, joueur.lacet, 0);
 
-		// Animations : vitrines qui tournent, navette du tunnel, PNJ qui respirent, jet d'eau
-		animes.forEach((o) => {
-			if (o.userData.tourne) o.rotation.y = t;
-			if (o.userData.navette) o.position.x = THREE.MathUtils.lerp(o.userData.navette.x0, o.userData.navette.x1, (Math.sin(t * 0.6) + 1) / 2);
-			if (o.userData.jet) o.scale.y = 1 + Math.sin(t * 3) * 0.05;
-		});
-		musee.pnjs.forEach((p, i) => (p.groupe.position.y = p.donnees.etage * H + Math.sin(t * 1.5 + i) * 0.02));
+		// Animations : vitrines qui tournent, navette du tunnel, jets d'eau, visiteurs vivants
+		if (!MOUVEMENT_REDUIT) {
+			animes.forEach((o) => {
+				if (o.userData.tourne) o.rotation.y = t;
+				if (o.userData.navette) o.position.x = THREE.MathUtils.lerp(o.userData.navette.x0, o.userData.navette.x1, (Math.sin(t * 0.6) + 1) / 2);
+				if (o.userData.jet) o.scale.y = 1 + Math.sin(t * 3) * 0.05;
+			});
+			musee.pnjs.forEach((p) => animerPersonnage(p.groupe, t, p.groupe.position.y === joueur.etage * H ? joueur : null));
+		}
 
 		// Salle actuelle → la mascotte peut commenter
 		const salle = salles.find((s) => s.etage === joueur.etage && (s.toit || (Math.abs(joueur.x - s.cellule[0] * S) < S / 2 && Math.abs(joueur.z - s.cellule[1] * S) < S / 2)))
@@ -214,7 +219,7 @@ export function creerMusee(conteneur, rappels) {
 		// Bulle du PNJ le plus proche (moins de 4 m, devant nous)
 		let bulle = null;
 		for (const p of musee.pnjs) {
-			if (p.donnees.etage !== joueur.etage) continue;
+			if (!p.donnees || p.donnees.etage !== joueur.etage) continue; // le gardien n'a pas de bulle
 			const d = Math.hypot(p.groupe.position.x - joueur.x, p.groupe.position.z - joueur.z);
 			if (d > 4) continue;
 			tete.set(p.groupe.position.x, p.donnees.etage * H + 2.1, p.groupe.position.z).project(camera);

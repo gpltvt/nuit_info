@@ -19,7 +19,7 @@ Note : en SvelteKit 3, la configuration est dans `vite.config.js` (plus de `svel
 
 | Défi | Fichiers |
 |---|---|
-| 🏛️ **Sujet national : le musée** | `src/lib/musee/plan.js` (**salles, œuvres, PNJ, constellations : c’est ici qu’on change le contenu**), `construction.js` (bâtiment, murs, œuvres), `decor.js` (plantes, lustres, bancs, façade, porte d’entrée), `jardin.js` (jardin à la française visitable), `materiaux.js` (matériaux partagés), `textures.js` (textures dessinées par code), `peintures.js` (une scène peinte par réussite), `moteur.js` (caméra, déplacements, collisions, clics), `src/routes/musee/+page.svelte` (interface par-dessus la 3D) |
+| 🏛️ **Sujet national : le musée** | `src/lib/musee/plan.js` (**salles, œuvres, PNJ, constellations : c’est ici qu’on change le contenu**), `construction.js` (bâtiment, murs, œuvres), `decor.js` (plantes, lustres, bancs, façade, porte d’entrée), `jardin.js` (jardin à la française visitable), `materiaux.js` (matériaux partagés), `personnages.js` (visiteurs et gardien : apparence variée, ils se tournent vers toi), `textures.js` (textures dessinées par code), `peintures.js` (une scène peinte par réussite), `moteur.js` (caméra, déplacements, collisions, clics), `src/routes/musee/+page.svelte` (interface par-dessus la 3D) |
 | ♿ Visite 2D accessible | `src/routes/visite/+page.svelte` (générée depuis `plan.js`, lecture à voix haute) |
 | 🐾 Mascotte (CESI Arras) | `src/lib/mascotte/mascotte.svelte.js` (cerveau : `dire()`, conseils par page), `Mascotte.svelte` (dessin + bulle) |
 | ⚖️ RGPD / LCEN (IUT Bayonne) | `src/routes/mentions-legales`, `src/routes/confidentialite`, `src/lib/rgpd/Partage.svelte`, `src/lib/rgpd/audience.js`, `src/routes/api/visite/+server.js`, `src/routes/stats` |

@@ -220,15 +220,22 @@ export const jardin = {
 	]
 };
 
-/** Phrases des visiteurs (PNJ). Easter eggs : à enrichir ! */
+/**
+ * Phrases des visiteurs (PNJ). Easter eggs : à enrichir !
+ * Leur apparence est tirée au hasard (toujours la même), mais on peut l'imposer :
+ *   coiffure: 'court'|'long'|'chignon'|'boucles'|'queue'|'chauve', jupe, lunettes,
+ *   chapeau: 'beret'|'casquette', sacADos, echarpe, audioguide (true/false),
+ *   peau, cheveux (couleurs), regard (angle en radians), taille (≈ 1)
+ * Ils se tournent vers toi quand tu t'approches (voir personnages.js).
+ */
 export const pnj = [
 	{ etage: 0, position: [-12, 2], couleur: '#8a3b3b', fr: 'J’ai lu tout le cartel. Deux fois. Je n’ai rien compris, mais c’était beau.', en: 'I read the whole label. Twice. Didn’t understand a thing, but it was beautiful.' },
 	{ etage: 0, position: [15, -3], couleur: '#2f5d8a', fr: 'Psst… paraît que la taupe creuse un tunnel sous le musée depuis 2026.', en: 'Psst… they say the mole has been digging under the museum since 2026.' },
-	{ etage: 0, position: [-4, -3.5], couleur: '#6a7f3a', fr: 'Je viens de 2046 aussi. Chut, ne le dis pas au gardien.', en: 'I’m from 2046 too. Shh, don’t tell the guard.' },
+	{ etage: 0, position: [-4, -3.5], couleur: '#6a7f3a', audioguide: true, fr: 'Je viens de 2046 aussi. Chut, ne le dis pas au gardien.', en: 'I’m from 2046 too. Shh, don’t tell the guard.' },
 	{ etage: 0, position: [-4.5, -10.5], couleur: '#5a3b8a', fr: 'Le mot de passe ? Essaie « 1234 ». Non ? Alors je ne sais pas.', en: 'The password? Try “1234”. No? Then I don’t know.' },
-	{ etage: 1, position: [-15, 3], couleur: '#a0663a', fr: 'En 2046, on a enfin fusionné la branche main sans conflit.', en: 'In 2046, we finally merged main without conflicts.' },
+	{ etage: 1, position: [-15, 3], couleur: '#a0663a', lunettes: true, sacADos: true, coiffure: 'boucles', fr: 'En 2046, on a enfin fusionné la branche main sans conflit.', en: 'In 2046, we finally merged main without conflicts.' },
 	{ etage: 1, position: [13, -2], couleur: '#3a8a7a', fr: 'Il manque une salle : « Les réussites de la Nuit de l’Info 2026 ». Peut-être la tienne ?', en: 'One room is missing: “Achievements of Nuit de l’Info 2026”. Maybe yours?' },
-	{ etage: 2, position: [-6, 3], couleur: '#4a4a6a', fr: 'Tu vois Cassiopée ? Le W, là-haut. Enfin, je crois.', en: 'See Cassiopeia? The W, up there. I think.' },
+	{ etage: 2, position: [-6, 3], couleur: '#4a4a6a', chapeau: 'beret', echarpe: true, regard: Math.PI, fr: 'Tu vois Cassiopée ? Le W, là-haut. Enfin, je crois.', en: 'See Cassiopeia? The W, up there. I think.' },
 	{ etage: 0, position: [20, 40], couleur: '#b35a7a', fr: 'Il paraît que le bassin est relié au tunnel sous la Manche. Je n’ai pas vérifié.', en: 'They say the pond connects to the Channel Tunnel. I haven’t checked.' },
 	{ etage: 0, position: [-15, 9.6], couleur: '#3a6a8a', fr: 'J’ai compté les orangers : six. Le jardinier de 2046 en avait promis sept.', en: 'I counted the orange trees: six. The 2046 gardener promised seven.' }
 ];
