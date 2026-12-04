@@ -11,6 +11,7 @@
 import * as THREE from 'three';
 import * as tex from './textures.js';
 import { MAT, ajouter, carre } from './materiaux.js';
+import { construireFontaine } from './fontaine.js';
 
 const BASSIN = { x: 0, z: 40, rayon: 6 }; // le bassin, au croisement des allées
 const PARTERRES = [-1, 1].flatMap((sx) => [24, 56].map((z) => ({ x: sx * 17, z, l: 24, p: 22 })));
@@ -123,35 +124,8 @@ export function construireJardin(scene, obstacles) {
 	q.identity();
 	scene.add(instTroncs, instBranches, instFeuilles);
 
-	// ------------------------------------------------------------ BASSIN À VASQUES ET JETS D'EAU
-	const { x: bx, z: bz, rayon } = BASSIN;
-	ajouter(scene, new THREE.CylinderGeometry(rayon + 0.4, rayon + 0.5, 0.6, 48, 1, true), MAT.pierreLisse, bx, 0.3, bz); // margelle
-	ajouter(scene, new THREE.TorusGeometry(rayon + 0.2, 0.28, 8, 48), MAT.pierreLisse, bx, 0.6, bz).rotation.x = Math.PI / 2;
-	ajouter(scene, new THREE.CircleGeometry(rayon, 48), MAT.eau, bx, 0.45, bz).rotation.x = -Math.PI / 2;
-	// pied central et deux vasques superposées
-	ajouter(scene, new THREE.CylinderGeometry(0.35, 0.55, 2.6, 16), MAT.pierreLisse, bx, 1.3, bz);
-	for (const [y, r] of [[1.9, 2], [3.1, 1.1]]) {
-		const profil = [[0, 0], [r, 0.3], [r + 0.1, 0.45], [r - 0.1, 0.5], [0, 0.25]].map(([a, b]) => new THREE.Vector2(a, b));
-		ajouter(scene, new THREE.LatheGeometry(profil, 32), MAT.pierreLisse, bx, y, bz);
-		ajouter(scene, new THREE.CircleGeometry(r - 0.12, 32), MAT.eau, bx, y + 0.44, bz).rotation.x = -Math.PI / 2;
-	}
-	ajouter(scene, new THREE.CylinderGeometry(0.2, 0.3, 1.2, 12), MAT.pierreLisse, bx, 3.2, bz);
-	// jet central
-	const jet = ajouter(scene, new THREE.CylinderGeometry(0.04, 0.16, 3.2, 10), MAT.jetEau, bx, 5.4, bz);
-	jet.userData.jet = true;
-	animes.push(jet);
-	// rideau d'eau qui tombe de la grande vasque
-	ajouter(scene, new THREE.CylinderGeometry(2.05, 2.25, 1.5, 32, 1, true), MAT.jetEau, bx, 1.6, bz);
-	// 8 petits jets en arc depuis la margelle vers le centre
-	const geoArc = new THREE.TorusGeometry(1.6, 0.04, 6, 16, Math.PI);
-	for (let i = 0; i < 8; i++) {
-		const a = (i / 8) * Math.PI * 2;
-		const arc = ajouter(scene, geoArc, MAT.jetEau, bx + Math.cos(a) * (rayon - 1.6), 0.45, bz + Math.sin(a) * (rayon - 1.6));
-		arc.rotation.y = -a;
-		arc.userData.jet = true;
-		animes.push(arc);
-	}
-	obstacles.push(carre(bx, bz, rayon + 0.3));
+	// ------------------------------------------------------------ FONTAINE (fichier à part : fontaine.js)
+	construireFontaine(scene, obstacles, BASSIN);
 
 	// ------------------------------------------------------------ LAMPADAIRES (jamais dans le bassin)
 	const lampadaire = (x, z) => {
