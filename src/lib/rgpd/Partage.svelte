@@ -30,7 +30,6 @@
 <section class="partage" aria-label={t('partage.titre')}>
 	<span>{t('partage.titre')} :</span>
 	<a class="bouton secondaire" href={lienLinkedIn} target="_blank" rel="noopener noreferrer">LinkedIn</a>
-	<button class="bouton secondaire" onclick={copier}>🔗{t('partage.copier')}</button>
 </section>
 
 <style>
