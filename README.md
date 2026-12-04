@@ -26,14 +26,17 @@ Note : en SvelteKit 3, la configuration est dans `vite.config.js` (plus de `svel
 | 🔐 Escape game (AMAN) | `src/lib/escape/enigmes.js` (les énigmes), `EscapeGame.svelte` (salle des archives du musée + page `/escape`) |
 | 🚆 Traversée (Eurotunnel) | maquette du tunnel dans la salle des voyages (1er étage), `src/lib/traversee/Animation.svelte` (animation : la Manche en coupe avec le train dans le tunnel + vue par la fenêtre, en canvas, hors ligne ; trajet dans les deux sens, ferry 1 h 30 donc plus lent que la navette), `src/lib/traversee/scenario.js` (événements + quiz), `Quiz.svelte`, `src/routes/traversee/+page.svelte`, `src/service-worker.js` (hors ligne), `static/manifest.webmanifest` |
 | 🕵️ Détective (DELIWRAPP) | `src/lib/detective/moteur.js` (règles, verdict, emplacement IA), `Detective.svelte` (gardien du hall + page `/detective`) |
-| Commun | `src/lib/etat.svelte.js` (thème, langue, mascotte muette), `src/lib/i18n.js` (FR/EN), `src/app.css` (couleurs, mode sombre, tremblement) |
+| Commun | `src/lib/etat.svelte.js` (thème, langue, réglages de la mascotte), `src/lib/i18n.js` (FR/EN), `src/app.css` (couleurs, mode sombre, tremblement) |
 
 ### Faire parler la mascotte depuis n’importe où
 
 ```js
 import { dire } from '#lib/mascotte/mascotte.svelte.js';
 dire('Bravo !', 'joie');   // humeurs : neutre, joie, inquiete, surprise, detective
+dire('Raté…', 'inquiete', 4000, 'alerte'); // 4e paramètre : type du message
 ```
+
+Le type décide si le message passe selon le curseur de présence (⚙️ à côté de la chouette) : `aide` et `alerte` passent toujours, `reaction` et `conseil` à partir de « normale », `bavardage` (relance après inactivité) en « bavarde » et en « mode Clippy » (relance toutes les 12 s, conseils répétés, exprès). Le bouton « — » réduit la mascotte en petit bouton 🦉. Tous ces choix sont gardés dans `localStorage « reglages »`.
 
 Une page peut aussi devenir « fournisseur d’indices » : `aide.fournisseur = () => 'mon indice'` (voir l’escape game).
 
@@ -95,5 +98,9 @@ Pour changer une réponse, calculer sa nouvelle empreinte avec Node et la coller
 
 ## Détective : comment il juge
 
-Règles dans `analyserReponse()` : texte collé (+30), frappe trop rapide (+20), formules typiques d’IA (+25), tiret cadratin « — » (+10), réponse trop longue (+15), 17×23 trouvé en moins de 4 s (+20) ; à l’inverse corrections au clavier, langage SMS, émojis, mauvaise réponse au calcul font baisser le soupçon. ≥ 50 : IA, ≥ 20 : douteux, sinon humain. Les 3 premières remarques servent d’arguments au verdict.
+Règles dans `analyserReponse()` : texte collé (+30), frappe trop rapide (+20), formules typiques d’IA (+25), tiret cadratin « — » (+10), réponse trop longue (+15), 17×23 trouvé en moins de 4 s (+20) ; à l’inverse corrections au clavier, langage SMS, émojis, mauvaise réponse au calcul font baisser le soupçon. ≥ 50 : IA, ≥ 20 : douteux, sinon humain. Les 3 remarques les plus fortes dans le sens du verdict servent d’arguments.
+
+**Enquête** : quand une réponse est suspecte (+10 ou plus), l’inspecteur pose une relance ciblée sur l’indice (texte collé → « retape-le en cinq mots », réponse longue → « résume en trois mots », 391 trop vite → « 391 ÷ 17 ? »…), au plus 2 par interrogatoire, puis vérifie avec `verifierRelance()` qu’on a fait ce qu’il demandait.
+
+**Incertitude** : le verdict affiche un degré de certitude (plafonné à 90 %, plus bas s’il a peu d’indices), les indices qui le font hésiter, et rappelle les limites de ses règles.
 Pour brancher une vraie IA : compléter `demanderIA()` (route serveur à créer) et mettre à jour la politique de confidentialité.
