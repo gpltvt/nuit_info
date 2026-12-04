@@ -4,7 +4,7 @@
 
 > Tu reviens de 2046. Tes souvenirs du futur s’effacent déjà… Heureusement, Minerve la chouette a tout sauvé dans un musée. Visite-le avant qu’il ne soit trop tard !
 
-🌐 **Site en ligne : https://nuit-info-eight.vercel.app**
+**Site en ligne : https://nuit-info-eight.vercel.app**
 
 Le sujet national demandait un « musée des réussites de l’Humanité » entre 2006 et 2046. Nous avons construit un vrai musée classique à la française, **à visiter en 3D dans le navigateur** (ou en 2D, version accessible). On y trouve des peintures à l’huile, des bustes de marbre, des lustres en cristal, un jardin à la française et un observatoire sur le toit. **Les 5 défis partenaires sont intégrés au musée** : chacun a sa salle ou son personnage, et aussi sa propre page.
 
@@ -47,7 +47,7 @@ Partout sur le site :
 
 ## Le musée 3D
 
-Tout est **généré par le code** : aucun modèle 3D, aucune image ni police n’est téléchargé. Les murs, tableaux, statues, lustres et personnages sont construits avec Three.js au chargement. Le site reste ainsi léger et fonctionne hors ligne.
+Tout est **généré par le code** : aucun modèle 3D, aucune image ni police n’est téléchargé. Les murs, tableaux, statues, lustres et personnages sont construits avec `Three.js` au chargement. Le site reste ainsi léger et fonctionne hors ligne.
 
 ### Le bâtiment
 
@@ -123,7 +123,7 @@ Minerve la chouette accompagne le visiteur sur toutes les pages.
   - les données sont conservées **13 mois au plus**, puis effacées automatiquement (`EXPIREAT`).
 - **Hébergement en Europe :** fonction serveur à Paris (Vercel, `cdg1`), base Upstash Redis à Francfort.
 - **Statistiques publiques** sur `/stats`, et données brutes sur `/api/visite`.
-- **Pages légales** en français et en anglais, qui disent toujours la même chose.
+- **Pages légales** en français et en anglais.
 - **Dossier PDF de 3 pages :** `docs/dossier-rgpd.pdf`.
 - **Fichiers :** `src/routes/mentions-legales`, `src/routes/confidentialite`, `src/lib/rgpd/`, `src/routes/api/visite/+server.js`, `src/routes/stats`
 
@@ -131,7 +131,7 @@ Minerve la chouette accompagne le visiteur sur toutes les pages.
 
 4 énigmes dans la salle des archives chiffrées (ou sur `/escape`), qui font découvrir de vraies notions de sécurité :
 
-1. le chiffre de César ;
+1. le chiffrement de César ;
 2. un indice oublié dans le code de la page ;
 3. une attaque par force brute à repérer dans les journaux d’un serveur ;
 4. un badge falsifié en Base64.
