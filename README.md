@@ -8,6 +8,8 @@
 
 Le sujet national demandait un « musée des réussites de l’Humanité » entre 2006 et 2046. Nous avons construit un vrai musée classique à la française, **à visiter en 3D dans le navigateur** (ou en 2D, version accessible). On y trouve des peintures à l’huile, des bustes de marbre, des lustres en cristal, un jardin à la française et un observatoire sur le toit. **Les 5 défis partenaires sont intégrés au musée** : chacun a sa salle ou son personnage, et aussi sa propre page.
 
+**À savoir**: ce site a été fait par une personne (Gaëlle PLAETEVOET). Une aide extérieure a donc été nécessaire pour porter ce projet à son résultat le plus complet. Veuillez apprécier les petits détails...
+
 ---
 
 ## Sommaire
