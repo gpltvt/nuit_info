@@ -30,10 +30,11 @@
 	afterNavigate(() => {
 		const chemin = page.url.pathname;
 		compterVisite(chemin);
-		if (!dejaVues.has(chemin)) {
+		// (en mode Clippy, elle le répète à chaque fois : c'est fait exprès)
+		if (!dejaVues.has(chemin) || reglages.mascotteNiveau === 'clippy') {
 			dejaVues.add(chemin);
 			const conseil = conseilPourPage(chemin);
-			if (conseil) setTimeout(() => dire(conseil), 600);
+			if (conseil) setTimeout(() => dire(conseil, 'neutre', 8000, 'conseil'), 600);
 		}
 	});
 
@@ -46,7 +47,9 @@
 				reseau.enLigne
 					? (reglages.langue === 'en' ? 'Network is back! 📶' : 'Le réseau est revenu ! 📶')
 					: (reglages.langue === 'en' ? 'No more network… no panic, I saved everything.' : 'Plus de réseau… pas de panique, j’ai tout gardé en mémoire.'),
-				reseau.enLigne ? 'joie' : 'inquiete'
+				reseau.enLigne ? 'joie' : 'inquiete',
+				8000,
+				'alerte'
 			);
 		};
 		reseau.enLigne = navigator.onLine;

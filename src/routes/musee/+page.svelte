@@ -47,7 +47,7 @@
 						salle = s;
 						if (!sallesVues.has(s.id) && !accueil) {
 							sallesVues.add(s.id);
-							dire(L(s.guide), 'joie', 9000);
+							dire(L(s.guide), 'joie', 9000, 'conseil');
 						}
 					},
 					surCible: (c) => (cible = c),
@@ -77,7 +77,7 @@
 		musee?.activer(true);
 		if (salle) {
 			sallesVues.add(salle.id);
-			dire(L(salle.guide), 'joie', 10000);
+			dire(L(salle.guide), 'joie', 10000, 'conseil');
 		}
 		conteneur.querySelector('canvas')?.focus();
 	}

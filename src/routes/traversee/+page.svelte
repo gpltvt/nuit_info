@@ -57,7 +57,7 @@
 			appliquer(ev);
 			const texte = reglages.langue === 'en' ? ev.en : ev.fr;
 			journal = [{ minute: m, texte }, ...journal];
-			dire(texte, ev.type === 'secousse' ? 'surprise' : 'neutre', 6000);
+			dire(texte, ev.type === 'secousse' ? 'surprise' : 'neutre', 6000, 'alerte'); // changement d'état : toujours annoncé
 		}
 	}
 

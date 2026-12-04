@@ -60,7 +60,7 @@
 		} else {
 			secoue = true;
 			setTimeout(() => (secoue = false), 500);
-			dire(tr('Raté… Clique sur moi pour un indice !', 'Nope… Click me for a hint!'), 'inquiete', 4000);
+			dire(tr('Raté… Clique sur moi pour un indice !', 'Nope… Click me for a hint!'), 'inquiete', 4000, 'alerte');
 		}
 	}
 

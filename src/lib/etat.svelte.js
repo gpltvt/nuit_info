@@ -15,7 +15,9 @@ const CLE = 'reglages';
 const defaut = {
 	theme: 'clair', // 'clair' | 'sombre'
 	langue: 'fr', // 'fr' | 'en'
-	mascotteMuette: false // true = la mascotte se tait
+	mascotteMuette: false, // true = la mascotte se tait
+	mascotteReduite: false, // true = la mascotte est repliée en petit bouton
+	mascotteNiveau: 'normale' // 'discrete' | 'normale' | 'bavarde' | 'clippy' (voir mascotte.svelte.js)
 };
 
 function charger() {

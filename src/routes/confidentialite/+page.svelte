@@ -70,7 +70,7 @@
 		<table>
 			<thead><tr><th>Item</th><th>Content</th><th>Purpose</th><th>Duration</th></tr></thead>
 			<tbody>
-				<tr><td><code>localStorage “reglages”</code></td><td>theme, language, muted mascot</td><td>remember your preferences</td><td>until you clear it</td></tr>
+				<tr><td><code>localStorage “reglages”</code></td><td>theme, language, mascot settings (muted, minimised, presence level)</td><td>remember your preferences</td><td>until you clear it</td></tr>
 				<tr><td><code>localStorage “escape”</code></td><td>solved puzzles</td><td>resume the game</td><td>same (“Restart” button)</td></tr>
 				<tr><td><code>localStorage “audience”</code></td><td>the word “refus”, only if you click “Don’t count me”</td><td>remember your objection to audience measurement</td><td>until you click “Count me again” or clear it</td></tr>
 				<tr><td>Service worker cache</td><td>pages and files of the site</td><td>work offline</td><td>until the next version of the site</td></tr>
@@ -155,7 +155,7 @@
 		<table>
 			<thead><tr><th>Élément</th><th>Contenu</th><th>But</th><th>Durée</th></tr></thead>
 			<tbody>
-				<tr><td><code>localStorage « reglages »</code></td><td>thème, langue, mascotte muette</td><td>retenir vos préférences</td><td>jusqu’à ce que vous l’effaciez</td></tr>
+				<tr><td><code>localStorage « reglages »</code></td><td>thème, langue, réglages de la mascotte (muette, réduite, niveau de présence)</td><td>retenir vos préférences</td><td>jusqu’à ce que vous l’effaciez</td></tr>
 				<tr><td><code>localStorage « escape »</code></td><td>énigmes résolues</td><td>reprendre la partie</td><td>idem (bouton « Recommencer »)</td></tr>
 				<tr><td><code>localStorage « audience »</code></td><td>le mot « refus », seulement si vous cliquez sur « Ne pas me compter »</td><td>retenir votre opposition à la mesure d’audience</td><td>jusqu’à ce que vous cliquiez sur « Me compter à nouveau » ou l’effaciez</td></tr>
 				<tr><td>Cache du service worker</td><td>pages et fichiers du site</td><td>fonctionner hors ligne</td><td>jusqu’à la prochaine version du site</td></tr>
