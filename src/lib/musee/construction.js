@@ -17,6 +17,9 @@ import { creerCiel } from './ciel.js';
 import { nouvellesMoulures, profilMural, cadreMural, fusionnerMoulures } from './moulures.js';
 import { creerPersonnage, HAUTEUR_ASSISE } from './personnages.js';
 import { construireAscenseur } from './ascenseur.js';
+import { construireRelique } from './reliques.js';
+import { construireManche } from './manche.js';
+import { construireBuste } from './sculptures.js';
 
 const EP = 0.4; // épaisseur des murs
 const LARGEUR_PORTE = 3.2;
@@ -273,10 +276,12 @@ export function construireMusee(scene) {
 		ajouter(scene, new THREE.BoxGeometry(1.05, 0.08, 1.05), MAT.or, x, base + 1.12, z);
 		let objet;
 		if (oeuvre.type === 'buste') {
-			// buste : profil tourné (épaules + cou) + tête
-			const profil = [[0, 0], [0.42, 0], [0.45, 0.12], [0.38, 0.35], [0.16, 0.55], [0.12, 0.7], [0, 0.72]].map(([a, b]) => new THREE.Vector2(a, b));
-			objet = ajouter(scene, new THREE.LatheGeometry(profil, 32), MAT.marbreBlanc, x, base + 1.16, z);
-			ajouter(scene, new THREE.SphereGeometry(0.2, 24, 16), MAT.marbreBlanc, x, base + 2.05, z).scale.set(0.9, 1.15, 1);
+			// buste à l'antique (sculptures.js) : marbre + couronne de laurier dorée
+			const buste = construireBuste(MAT.marbreBlanc, MAT.or);
+			buste.position.set(x, base + 1.16, z);
+			scene.add(buste);
+			objet = buste.children[0];
+			marquer(buste.children[1], { type: 'oeuvre', oeuvre, salle });
 			// cordon de velours autour (4 potelets dorés)
 			const coins = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => [x + a * 1.05, z + b * 1.05]);
 			coins.forEach(([px, pz], i) => {
@@ -286,6 +291,17 @@ export function construireMusee(scene) {
 				const corde = ajouter(scene, new THREE.CylinderGeometry(0.025, 0.025, 2.1, 6), MAT.velours, (px + qx) / 2, base + 0.82, (pz + qz) / 2);
 				corde.rotation.set(px === qx ? Math.PI / 2 : 0, 0, px === qx ? 0 : Math.PI / 2);
 			});
+		} else if (oeuvre.type === 'relique') {
+			// relique de 2026 (reliques.js) : sur un coussin de velours, sous une cloche de verre
+			ajouter(scene, new THREE.CylinderGeometry(0.4, 0.42, 0.06, 32), MAT.velours, x, base + 1.19, z);
+			const relique = construireRelique(oeuvre.objet);
+			relique.position.set(x, base + 1.22, z);
+			relique.rotation.y = oeuvre.orientation ?? 0;
+			scene.add(relique);
+			objet = ajouter(scene, new THREE.CylinderGeometry(0.43, 0.43, 0.82, 32, 1, true), MAT.verre, x, base + 1.63, z);
+			ajouter(scene, new THREE.SphereGeometry(0.43, 32, 12, 0, Math.PI * 2, 0, Math.PI / 2), MAT.verre, x, base + 2.04, z);
+			ajouter(scene, new THREE.SphereGeometry(0.05, 12, 8), MAT.or, x, base + 2.5, z); // bouton de la cloche
+			ajouter(scene, new THREE.TorusGeometry(0.43, 0.015, 6, 40), MAT.or, x, base + 1.22, z).rotation.x = Math.PI / 2;
 		} else {
 			// vitrine : cube de verre + objet du futur qui tourne et brille
 			ajouter(scene, new THREE.BoxGeometry(0.9, 1, 0.9), MAT.verre, x, base + 1.66, z);
@@ -325,16 +341,10 @@ export function construireMusee(scene) {
 	}
 
 	function maquetteTunnel(cx, cz, base, etage) {
-		const x = cx, z = cz + 2;
-		ajouter(scene, new THREE.BoxGeometry(7, 0.9, 2.4), MAT.marbreNoir, x, base + 0.45, z);
-		ajouter(scene, new THREE.BoxGeometry(7, 0.05, 2.4), MAT.eau, x, base + 1.4, z); // la mer au-dessus
-		const tunnel = ajouter(scene, new THREE.CylinderGeometry(0.45, 0.45, 6.6, 24, 1, true, 0, Math.PI), new THREE.MeshStandardMaterial({ color: '#c9b79c', side: THREE.DoubleSide }), x, base + 0.95, z);
-		tunnel.rotation.z = Math.PI / 2;
-		const train = ajouter(scene, new THREE.BoxGeometry(1.4, 0.3, 0.3), new THREE.MeshStandardMaterial({ color: '#e94f37', emissive: '#e94f37', emissiveIntensity: 0.4 }), x, base + 1.08, z);
-		train.userData.navette = { x0: x - 2.6, x1: x + 2.6 };
-		marquer(tunnel, { type: 'traversee' });
-		marquer(train, { type: 'traversee' });
-		obstacles[etage].push({ x1: x - 3.6, x2: x + 3.6, z1: z - 1.3, z2: z + 1.3 });
+		// maquette détaillée en coupe (manche.js) : côtes, mer, géologie, tubes et trains
+		const { cliquables, obstacle } = construireManche(scene, { x: cx, y: base, z: cz + 2 });
+		for (const m of cliquables) marquer(m, { type: 'traversee' });
+		obstacles[etage].push(obstacle);
 	}
 
 	function banquette(x, z, base, etage) {

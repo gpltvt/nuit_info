@@ -14,6 +14,7 @@
 //   type 'tableau' → accroché au mur (peinture générée par code selon « motif »)
 //   type 'buste'   → sculpture sur socle
 //   type 'vitrine' → objet du futur qui flotte dans une vitrine
+//   type 'relique' → objet du quotidien de 2026 sous cloche (objet : clé de reliques.js)
 //   fiction: true  → « souvenir du futur » (inventé), affiché comme tel
 //   lien           → au clic, ouvre ce site dans un nouvel onglet (pas de panneau)
 //   discret: true  → petit tableau caché, hors de la visite guidée
@@ -56,7 +57,11 @@ export const salles = [
 				type: 'tableau', motif: 'nuit2026', annee: 2026,
 				titre: { fr: 'La 20e Nuit de l’Info', en: 'The 20th Nuit de l’Info' },
 				texte: { fr: 'Le 3 décembre 2026, des milliers d’étudiantes et d’étudiants codent toute la nuit. C’est ici que commence le voyage.', en: 'On 3 December 2026, thousands of students code all night long. This is where the journey begins.' }
-			}
+			},
+			{ type: 'relique', objet: 'smartphone', annee: 2026, titre: { fr: 'Le smartphone (relique de 2026)', en: 'The smartphone (2026 relic)' }, texte: { fr: 'En 2026, presque tout le monde le regardait 4 h par jour, souvent en marchant. On l’appelait « téléphone », même si on s’en servait rarement pour téléphoner. En 2046, on le range entre la machine à écrire et le Minitel.', en: 'In 2026, almost everyone stared at it 4 hours a day, often while walking. It was called a “phone”, even though people rarely made calls with it. In 2046, it sits between the typewriter and the Minitel.' } },
+			{ type: 'relique', objet: 'assistantIA', annee: 2026, titre: { fr: 'L’assistant IA de 2026', en: 'The 2026 AI assistant' }, texte: { fr: 'Un programme à qui l’on posait des questions en tapant au clavier (oui, avec les doigts). Les étudiants de la Nuit de l’Info lui demandaient de l’aide vers 3 h du matin. Certains s’appelaient Claude. On les vérifiait encore : ils pouvaient se tromper.', en: 'A program you asked questions by typing on a keyboard (yes, with your fingers). Nuit de l’Info students asked it for help around 3 a.m. Some were called Claude. People still double-checked them: they could be wrong.' } },
+			{ type: 'relique', objet: 'ecouteurs', annee: 2026, titre: { fr: 'Les écouteurs sans fil', en: 'Wireless earbuds' }, texte: { fr: 'Deux petits haut-parleurs à glisser dans les oreilles, et une boîte pour les recharger. On en perdait toujours un seul, jamais les deux.', en: 'Two tiny speakers you slipped into your ears, and a box to charge them. People always lost just one, never both.' } },
+			{ type: 'relique', objet: 'carteBancaire', annee: 2026, titre: { fr: 'La carte bancaire', en: 'The bank card' }, texte: { fr: 'Un rectangle de plastique qu’on posait sur une machine pour payer (« sans contact »). Il fallait retenir un code à 4 chiffres. Beaucoup choisissaient 0000.', en: 'A plastic rectangle you tapped on a machine to pay (“contactless”). You had to remember a 4-digit code. Many people chose 0000.' } }
 		]
 	},
 	{
@@ -80,7 +85,9 @@ export const salles = [
 			// 🎵 Easter egg : petit tableau sur le mur de la porte (on ne le voit qu'en se retournant).
 			// Simple lien, aucune vidéo intégrée : YouTube n'est contacté qu'après le clic (voir /confidentialite).
 			{ type: 'tableau', motif: 'rickroll', annee: 2007, discret: true, place: { cote: 'est', d: 4.6 }, lien: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', titre: { fr: 'Tableau mystère', en: 'Mystery painting' }, texte: { fr: '2007 : naissance du « rickroll », la farce la plus partagée d’Internet. Ce tableau ouvre une vidéo sur YouTube (site tiers) dans un nouvel onglet. Oserez-vous ?', en: '2007: the birth of the “rickroll”, the Internet’s most shared prank. This painting opens a YouTube video (third-party site) in a new tab. Dare you?' } },
-			{ type: 'buste', annee: 2015,titre: { fr: 'L’Accord de Paris', en: 'The Paris Agreement' }, texte: { fr: '195 délégations s’accordent pour limiter le réchauffement climatique bien en dessous de 2 °C. Un buste pour toutes les mains qui ont signé.', en: '195 delegations agree to keep global warming well below 2 °C. A bust for all the hands that signed.' } }
+			{ type: 'buste', annee: 2015,titre: { fr: 'L’Accord de Paris', en: 'The Paris Agreement' }, texte: { fr: '195 délégations s’accordent pour limiter le réchauffement climatique bien en dessous de 2 °C. Un buste pour toutes les mains qui ont signé.', en: '195 delegations agree to keep global warming well below 2 °C. A bust for all the hands that signed.' } },
+			{ type: 'relique', objet: 'cleUSB', annee: 2026, titre: { fr: 'La clé USB', en: 'The USB stick' }, texte: { fr: 'On y transportait ses fichiers dans sa poche. Il fallait toujours essayer trois fois pour la brancher dans le bon sens.', en: 'People carried their files in their pocket with it. It always took three tries to plug it in the right way up.' } },
+			{ type: 'relique', objet: 'chargeur', annee: 2026, titre: { fr: 'Le chargeur et ses câbles', en: 'The charger and its cables' }, texte: { fr: 'Chaque appareil avait son câble, et tous s’emmêlaient dans un tiroir. En 2024, l’Europe a imposé l’USB-C pour tous : le début de la fin du tiroir à câbles.', en: 'Every device had its own cable, and they all tangled in a drawer. In 2024, Europe made USB-C mandatory for all: the beginning of the end of the cable drawer.' } }
 		]
 	},
 	{
@@ -101,7 +108,9 @@ export const salles = [
 			{ type: 'tableau', motif: 'arnm', annee: 2020, titre: { fr: 'Les vaccins à ARN messager', en: 'mRNA vaccines' }, texte: { fr: 'Fruit de 30 ans de recherche (Katalin Karikó et Drew Weissman, Nobel 2023), ils sont développés en moins d’un an face à la Covid-19.', en: 'The result of 30 years of research (Katalin Karikó and Drew Weissman, Nobel 2023), developed in under a year against Covid-19.' } },
 			{ type: 'tableau', motif: 'alphafold', annee: 2021, titre: { fr: 'AlphaFold', en: 'AlphaFold' }, texte: { fr: 'Une IA prédit la forme 3D de presque toutes les protéines connues et partage gratuitement ses résultats. Prix Nobel de chimie 2024.', en: 'An AI predicts the 3D shape of almost every known protein and shares the results for free. Nobel Prize in Chemistry 2024.' } },
 			{ type: 'tableau', motif: 'jwst', annee: 2021, titre: { fr: 'Le télescope James Webb', en: 'The James Webb telescope' }, texte: { fr: '18 miroirs dorés dépliés à 1,5 million de km de la Terre pour voir les premières galaxies.', en: '18 golden mirrors unfolded 1.5 million km from Earth to see the first galaxies.' } },
-			{ type: 'buste', annee: 2022, titre: { fr: 'L’ignition par fusion', en: 'Fusion ignition' }, texte: { fr: 'Au NIF (États-Unis), une réaction de fusion produit pour la première fois plus d’énergie que celle apportée par les lasers.', en: 'At the NIF (USA), a fusion reaction produces for the first time more energy than the lasers delivered.' } }
+			{ type: 'buste', annee: 2022, titre: { fr: 'L’ignition par fusion', en: 'Fusion ignition' }, texte: { fr: 'Au NIF (États-Unis), une réaction de fusion produit pour la première fois plus d’énergie que celle apportée par les lasers.', en: 'At the NIF (USA), a fusion reaction produces for the first time more energy than the lasers delivered.' } },
+			{ type: 'relique', objet: 'cleVoiture', annee: 2026, titre: { fr: 'La clé de voiture à essence', en: 'The petrol car key' }, texte: { fr: 'Elle ouvrait une voiture qui roulait en brûlant du pétrole. L’Europe a prévu de ne plus vendre de voitures neuves de ce type à partir de 2035.', en: 'It opened a car that ran by burning oil. Europe planned to stop selling new cars of this kind from 2035.' } },
+			{ type: 'relique', objet: 'postIt', annee: 2026, titre: { fr: 'Le mot de passe sur post-it', en: 'The password on a sticky note' }, texte: { fr: 'Pour ne pas oublier ses mots de passe, on les écrivait… sur un papier collé à l’écran. Les pirates de 2026 adoraient. En 2046, plus de mot de passe : des clés d’accès dans nos appareils.', en: 'To avoid forgetting passwords, people wrote them… on a note stuck to the screen. 2026 hackers loved it. In 2046, no more passwords: passkeys live in our devices.' } }
 		]
 	},
 	{
