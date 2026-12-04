@@ -87,23 +87,63 @@ function veines(c, l, h, couleur, graine) {
 	}
 }
 
-/** Mur peint avec lambris (soubassement) et filet doré */
+/**
+ * Mur tendu de soie damassée (au-dessus de la cimaise) et lambris peint plus sombre (dessous).
+ * Les vraies moulures (plinthe, cadres, cimaise, corniche) sont en relief : voir moulures.js.
+ * La texture couvre 4 m de large × toute la hauteur du mur (6 m) ; le motif se répète tous les mètres.
+ */
 export function mur(couleur) {
 	return texture(256, 512, (c, l, h) => {
+		const appui = h * (1 - 1 / 6); // hauteur de la cimaise (1 m sur 6)
 		c.fillStyle = couleur;
 		c.fillRect(0, 0, l, h);
-		// soubassement plus clair en bas (environ 1 m sur 6)
-		c.fillStyle = 'rgba(255,245,220,0.18)';
-		c.fillRect(0, h * 0.83, l, h * 0.17);
-		c.strokeStyle = '#c9a227';
-		c.lineWidth = 4;
-		c.strokeRect(20, h * 0.85, l - 40, h * 0.12);
-		// filets dorés
-		c.fillStyle = '#c9a227';
-		c.fillRect(0, h * 0.82, l, 5);
-		c.fillRect(0, h * 0.06, l, 8);
-		c.fillStyle = 'rgba(255,255,255,0.15)';
-		c.fillRect(0, 0, l, h * 0.06);
+		// fines rayures verticales de la soie (reflets alternés)
+		for (let x = 0; x < l; x += 4) {
+			c.fillStyle = x % 8 ? 'rgba(255,255,255,0.025)' : 'rgba(0,0,0,0.03)';
+			c.fillRect(x, 0, 2, appui);
+		}
+		// damas : un ornement ton sur ton tous les 64 px (1 m), en quinconce
+		const ornement = (x, y) => {
+			c.save();
+			c.translate(x, y);
+			c.fillStyle = 'rgba(255,248,230,0.065)';
+			c.strokeStyle = 'rgba(0,0,0,0.055)';
+			c.lineWidth = 1.2;
+			// médaillon en losange aux côtés galbés
+			c.beginPath();
+			c.moveTo(0, -30);
+			c.quadraticCurveTo(14, -14, 20, 0);
+			c.quadraticCurveTo(14, 14, 0, 30);
+			c.quadraticCurveTo(-14, 14, -20, 0);
+			c.quadraticCurveTo(-14, -14, 0, -30);
+			c.fill();
+			c.stroke();
+			// fleur au centre (4 pétales) et rinceaux
+			for (let k = 0; k < 4; k++) {
+				c.rotate(Math.PI / 2);
+				c.beginPath();
+				c.ellipse(0, -8, 3.5, 7, 0, 0, Math.PI * 2);
+				c.fill();
+				c.beginPath();
+				c.moveTo(0, -30);
+				c.quadraticCurveTo(10, -38, 4, -44);
+				c.stroke();
+			}
+			c.restore();
+		};
+		for (let y = 0, rang = 0; y < appui + 40; y += 42, rang++)
+			for (let x = rang % 2 ? 32 : 0; x <= l + 32; x += 64) ornement(x, y);
+		// lambris sous la cimaise : peinture plus sombre et un peu mate
+		c.fillStyle = couleur;
+		c.fillRect(0, appui, l, h - appui);
+		c.fillStyle = 'rgba(40,25,10,0.22)';
+		c.fillRect(0, appui, l, h - appui);
+		// ombre douce sous la corniche, en haut du mur
+		const g = c.createLinearGradient(0, 0, 0, h * 0.12);
+		g.addColorStop(0, 'rgba(0,0,0,0.25)');
+		g.addColorStop(1, 'rgba(0,0,0,0)');
+		c.fillStyle = g;
+		c.fillRect(0, 0, l, h * 0.12);
 	});
 }
 

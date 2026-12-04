@@ -14,6 +14,7 @@ import { MAT, creerMateriaux, ajouter } from './materiaux.js';
 import { decorerSalle, facade, porteEntree } from './decor.js';
 import { construireJardin } from './jardin.js';
 import { creerCiel } from './ciel.js';
+import { nouvellesMoulures, profilMural, cadreMural, fusionnerMoulures } from './moulures.js';
 import { creerPersonnage, HAUTEUR_ASSISE } from './personnages.js';
 import { construireAscenseur } from './ascenseur.js';
 
@@ -26,6 +27,7 @@ const DIRECTIONS = { nord: [0, -1], sud: [0, 1], ouest: [-1, 0], est: [1, 0] };
 // ================================================================
 export function construireMusee(scene) {
 	creerMateriaux();
+	nouvellesMoulures();
 	const obstacles = { 0: [], 1: [], 2: [] }; // rectangles {x1,x2,z1,z2} par étage
 	const interactifs = []; // meshes cliquables (userData.interaction)
 	const visiteGuidee = []; // étapes de la visite : { oeuvre, salle, position, regard }
@@ -83,6 +85,26 @@ export function construireMusee(scene) {
 			coordonneesMonde(geo, axe, base);
 			scene.add(new THREE.Mesh(geo, faces));
 			if (bas === 0 && haut === HM) obstacles[etage].push(rect(axe, fixe, de, a));
+			if (bas === 0) moulurerMur(axe, fixe, Math.max(de, debut + EP), Math.min(a, fin - EP), base, haut, matPlus, matMoins);
+		}
+	}
+
+	/**
+	 * Moulures en relief sur le bas d'un morceau de mur, côté salle seulement (pas sur la façade) :
+	 * plinthe, panneaux de lambris encadrés, cimaise dorée.
+	 */
+	function moulurerMur(axe, fixe, de, a, base, haut, matPlus, matMoins) {
+		if (a - de < 0.3) return;
+		for (const [sens, mat] of [[1, matPlus], [-1, matMoins]]) {
+			if (![...matMur.values()].includes(mat)) continue; // face extérieure (pierre) : rien
+			const o = { axe, face: fixe + (sens * EP) / 2, sens, de, a };
+			profilMural('plinthe', 'stuc', { ...o, y: base });
+			if (haut < 1.1) continue; // sous une fenêtre : juste la plinthe
+			profilMural('cimaise', 'or', { ...o, y: base + 1.0 });
+			// panneaux de lambris : cadres d'environ 1,3 m, répartis régulièrement
+			const n = Math.max(1, Math.round((a - de) / 1.5));
+			const pas = (a - de) / n;
+			for (let i = 0; i < n; i++) cadreMural({ ...o, de: de + i * pas + 0.14, a: de + (i + 1) * pas - 0.14, bas: base + 0.32, hautCadre: base + 0.84 });
 		}
 	}
 
@@ -116,7 +138,7 @@ export function construireMusee(scene) {
 
 	const matMur = new Map();
 	const materiauMur = (salle) => {
-		if (!matMur.has(salle.id)) matMur.set(salle.id, new THREE.MeshStandardMaterial({ map: tex.mur(salle.mur ?? '#e9dfc9'), roughness: 0.85 }));
+		if (!matMur.has(salle.id)) matMur.set(salle.id, (() => { const t = tex.mur(salle.mur ?? '#e9dfc9'); return new THREE.MeshStandardMaterial({ map: t, bumpMap: t, bumpScale: 0.8, roughness: 0.8 }); })());
 		return matMur.get(salle.id);
 	};
 
@@ -451,6 +473,7 @@ export function construireMusee(scene) {
 	// ------------------------------------------------------------ JARDIN À LA FRANÇAISE
 	construireJardin(scene, obstacles[0]); // jardin.js
 
+	fusionnerMoulures(scene); // toutes les moulures des salles en 2 maillages
 	ciel.maj(); // premier calcul du ciel, une fois toutes les étoiles connues
 	return { obstacles, interactifs, visiteGuidee, pnjs, traitsConstellations, telescope, ascenseur, ciel };
 }

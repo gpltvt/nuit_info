@@ -9,7 +9,8 @@
 import * as THREE from 'three';
 import * as tex from './textures.js';
 import { MAT, ajouter, carre } from './materiaux.js';
-import { lustre } from './lustre.js'; // lustre à pampilles (fichier à part : c'est un gros morceau)
+import { lustre } from './lustre.js';
+import { profilMural } from './moulures.js'; // lustre à pampilles (fichier à part : c'est un gros morceau)
 import { TAILLE_CASE as S, HAUTEUR_ETAGE as H, HAUTEUR_MUR as HM } from './plan.js';
 
 const EP = 0.4; // épaisseur des murs (comme construction.js)
@@ -56,13 +57,12 @@ function panneau(scene, texte, x, y, z, rotY, l = 1.6, h = 0.3, fond, couleur) {
 export function decorerSalle(scene, obstacles, salle, cx, cz, base) {
 	const haut = base + HM;
 
-	// corniche moulurée en haut des murs (blanche + filet doré)
-	for (const [axeX, signe] of [[true, -1], [true, 1], [false, -1], [false, 1]]) {
-		const geo = axeX ? new THREE.BoxGeometry(S - EP, 0.28, 0.22) : new THREE.BoxGeometry(0.22, 0.28, S - EP);
-		const x = axeX ? cx : cx + signe * (INT - 0.11), z = axeX ? cz + signe * (INT - 0.11) : cz;
-		ajouter(scene, geo, MAT.blanc, x, haut - 0.14, z);
-		const filet = axeX ? new THREE.BoxGeometry(S - EP, 0.05, 0.26) : new THREE.BoxGeometry(0.26, 0.05, S - EP);
-		ajouter(scene, filet, MAT.or, x, haut - 0.3, z);
+	// corniche moulurée en haut des murs (doucine en stuc) + baguette dorée dessous (moulures.js)
+	for (const [axe, signe] of [['x', -1], ['x', 1], ['z', -1], ['z', 1]]) {
+		const face = (axe === 'x' ? cz : cx) + signe * INT, centre = axe === 'x' ? cx : cz;
+		const o = { axe, face, sens: -signe, de: centre - INT, a: centre + INT };
+		profilMural('corniche', 'stuc', { ...o, y: haut });
+		profilMural('cimaise', 'or', { ...o, face: face - signe * 0.01, y: haut - 0.56 });
 	}
 
 	// plantes dans les coins (sauf dans la salle des archives, pleine d'étagères)
