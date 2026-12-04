@@ -104,3 +104,7 @@ Règles dans `analyserReponse()` : texte collé (+30), frappe trop rapide (+20),
 
 **Incertitude** : le verdict affiche un degré de certitude (plafonné à 90 %, plus bas s’il a peu d’indices), les indices qui le font hésiter, et rappelle les limites de ses règles.
 Pour brancher une vraie IA : compléter `demanderIA()` (route serveur à créer) et mettre à jour la politique de confidentialité.
+
+## Dossier RGPD (défi IUT de Bayonne)
+
+`docs/dossier-rgpd.html` est la source du PDF à rendre (`docs/dossier-rgpd.pdf`, 3 pages). Avant l’envoi, remplacer l’URL du site (en rouge) puis régénérer le PDF avec la commande indiquée en tête du fichier HTML. Toute affirmation du dossier doit aussi figurer dans `/confidentialite`, en français et en anglais.

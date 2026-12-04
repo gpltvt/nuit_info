@@ -15,6 +15,8 @@
 import { json } from '@sveltejs/kit';
 
 export const prerender = false; // cette route tourne côté serveur, elle n'est pas figée au build
+// La fonction tourne à Paris (région Vercel « cdg1 ») : les requêtes de comptage restent dans l'UE.
+export const config = { regions: ['cdg1'] };
 
 const URL_KV = process.env.KV_REST_API_URL;
 const JETON_KV = process.env.KV_REST_API_TOKEN;

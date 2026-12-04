@@ -1,0 +1,162 @@
+<!doctype html>
+<!--
+	Dossier RGPD du défi IUT de Bayonne (4 pages maximum).
+	Pour régénérer le PDF après une modification (depuis le dossier du projet) :
+	  "C:\Program Files\Google\Chrome\Application\chrome.exe" --headless --no-pdf-header-footer --print-to-pdf="docs\dossier-rgpd.pdf" "docs\dossier-rgpd.html"
+	⚠️ Remplacer l'URL du site (classe « url ») partout avant d'envoyer.
+-->
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<title>Dossier RGPD · Musée des réussites · équipe PyQt</title>
+<style>
+	@page { size: A4; margin: 14mm 15mm; }
+	* { box-sizing: border-box; }
+	body { font-family: "Segoe UI", Arial, sans-serif; font-size: 9.6pt; line-height: 1.38; color: #1d232b; margin: 0; }
+	h1 { font-size: 17pt; margin: 0 0 2mm; color: #1f4e79; }
+	h2 { font-size: 12pt; margin: 5mm 0 2mm; color: #1f4e79; border-bottom: 1.5px solid #1f4e79; padding-bottom: 1mm; }
+	h3 { font-size: 10pt; margin: 3mm 0 1mm; }
+	p { margin: 1.2mm 0; }
+	ul { margin: 1mm 0; padding-left: 5mm; }
+	li { margin: 0.6mm 0; }
+	h3 { break-after: avoid; }
+	tr { break-inside: avoid; }
+	table { border-collapse: collapse; width: 100%; margin: 1.5mm 0; font-size: 8.6pt; }
+	th, td { border: 1px solid #9aa7b4; padding: 1.2mm 1.6mm; text-align: left; vertical-align: top; }
+	th { background: #e6eef6; }
+	code { font-family: Consolas, monospace; font-size: 8.4pt; background: #f1f3f5; padding: 0 0.6mm; }
+	pre { font-family: Consolas, monospace; font-size: 8pt; background: #f1f3f5; padding: 2mm; margin: 1.5mm 0; white-space: pre-wrap; border-left: 3px solid #1f4e79; }
+	.sous-titre { color: #555; margin-bottom: 3mm; }
+	.encadre { border: 1.5px solid #1f4e79; border-radius: 2mm; padding: 2mm 3mm; background: #f5f9fc; margin: 2mm 0; }
+	.ok { color: #1b7a3a; font-weight: 600; }
+	.url { font-weight: 700; color: #b3261e; }
+	.saut { break-before: page; }
+	.petit { font-size: 8.4pt; color: #444; }
+</style>
+</head>
+<body>
+
+<h1>Dossier RGPD : Musée des réussites</h1>
+<p class="sous-titre">Nuit de l’Info 2026 · défi « IUT de Bayonne Pays Basque » · équipe <strong>PyQt</strong> · responsable : Gaëlle PLAETEVOET · 4 décembre 2026</p>
+
+<h2>1. Le site et ses statistiques</h2>
+<table>
+	<tr><th style="width:32%">Adresse du site</th><td><span class="url">https://[URL DU SITE]</span></td></tr>
+	<tr><th>Statistiques (lecture, sans compte)</th><td><span class="url">https://[URL DU SITE]/stats</span> : page publique, accessible à tous, mise à jour en direct (pas de cache).</td></tr>
+	<tr><th>Données brutes des statistiques</th><td><span class="url">https://[URL DU SITE]/api/visite</span> (JSON : total des vues par page, et total par jour)</td></tr>
+	<tr><th>Mentions légales / confidentialité</th><td><code>/mentions-legales</code> · <code>/confidentialite</code> (en français et en anglais, bouton « English »)</td></tr>
+	<tr><th>Code source</th><td>github.com/gpltvt/nuit_info</td></tr>
+</table>
+
+<div class="encadre">
+	<strong>Visite témoin proposée au jury :</strong>
+	<ol style="margin:1mm 0; padding-left:5mm">
+		<li>Ouvrir <code>/stats</code> et noter le nombre de vues de la page <code>/traversee</code>.</li>
+		<li>Visiter <span class="url">https://[URL DU SITE]/traversee</span> (fenêtre normale).</li>
+		<li>Recharger <code>/stats</code> : le compteur de <code>/traversee</code> a augmenté de 1.</li>
+	</ol>
+	<p class="petit">Par respect du choix des visiteurs, la visite n’est <em>pas</em> comptée si le navigateur envoie
+	« Do Not Track » ou « Global Privacy Control » (envoyé par défaut par Brave et par certaines fenêtres privées), ou si
+	l’on a cliqué sur « Ne pas me compter ». La page <code>/confidentialite</code>, section 3, indique en direct si
+	la visite est comptée sur ce navigateur.</p>
+</div>
+
+<h2>2. Ce que fait le site, en bref</h2>
+<ul>
+	<li><span class="ok">0 cookie</span>, 0 traceur publicitaire, 0 script tiers, 0 police externe, 0 vidéo intégrée.</li>
+	<li>Mesure d’audience <strong>maison</strong> : un compteur côté serveur, sans adresse IP ni identifiant.</li>
+	<li>Boutons de partage <strong>Bluesky</strong> et <strong>LinkedIn</strong> : de simples liens, rien n’est chargé avant le clic.</li>
+	<li>Le détective (« To IA or not to BE ») et l’escape game analysent les réponses <strong>dans le navigateur</strong> : rien n’est envoyé.</li>
+	<li>Préférences et progression gardées sur l’appareil (<code>localStorage</code>), jamais envoyées.</li>
+	<li>Hébergement : Vercel ; la fonction de comptage tourne à <strong>Paris</strong> (région <code>cdg1</code>).</li>
+</ul>
+
+<h2>3. Registre des activités de traitement (art. 30 RGPD)</h2>
+<p class="petit">Responsable du traitement pour toutes les fiches : Gaëlle PLAETEVOET (équipe PyQt), gaelle.plaetevoet@icloud.com. Pas de délégué à la protection des données (non obligatoire).</p>
+
+<h3>Fiche 1 : Mesure d’audience</h3>
+<table>
+	<tr><th style="width:24%">Finalité</th><td>Compter les pages vues pour connaître la fréquentation du site (statistiques uniquement, aucun profilage).</td></tr>
+	<tr><th>Base légale</th><td>Intérêt légitime (art. 6.1.f). Accès au terminal exempté de consentement (art. 82 loi Informatique et Libertés, lignes directrices CNIL du 17/09/2020 sur la mesure d’audience) : voir section 4.</td></tr>
+	<tr><th>Personnes concernées</th><td>Visiteurs du site.</td></tr>
+	<tr><th>Données</th><td>Chemin de la page vue (ex. <code>/escape</code>) et date du jour. <strong>Aucune</strong> adresse IP, aucun identifiant, aucun cookie, aucune donnée du navigateur. Données agrégées : on ne garde que des totaux.</td></tr>
+	<tr><th>Destinataires</th><td>L’équipe ; résultats agrégés publiés sur <code>/stats</code>.<br />Sous-traitants : <strong>Vercel Inc.</strong> (fonction de comptage, région Paris ; société américaine certifiée Data Privacy Framework) ; <strong>Upstash</strong> (base Redis qui stocke les totaux, région Union européenne).</td></tr>
+	<tr><th>Transferts hors UE</th><td>Aucun pour les compteurs (fonction à Paris, base dans l’UE). Vercel étant une société américaine, l’encadrement par le DPF (décision d’adéquation du 10/07/2023) est mentionné dans la politique.</td></tr>
+	<tr><th>Durée de conservation</th><td><strong>13 mois au plus</strong> : un compteur par mois, effacé automatiquement par la base (<code>EXPIREAT</code>).</td></tr>
+	<tr><th>Sécurité</th><td>HTTPS ; seuls des chemins simples sont acceptés (filtre <code>/^\/[a-z0-9\-/]*$/</code>) ; clé d’accès à la base gardée dans les variables d’environnement Vercel.</td></tr>
+	<tr><th>Droits</th><td>Opposition : bouton « Ne pas me compter » (un clic), plus respect automatique de Do Not Track et GPC. Accès / effacement : sans objet, aucune donnée ne permet de retrouver une personne.</td></tr>
+</table>
+
+<h3>Fiche 2 : Hébergement du site (journaux techniques)</h3>
+<table>
+	<tr><th style="width:24%">Finalité</th><td>Afficher les pages et protéger le site (journaux techniques de l’hébergeur).</td></tr>
+	<tr><th>Base légale</th><td>Intérêt légitime (art. 6.1.f) : faire fonctionner et sécuriser le site.</td></tr>
+	<tr><th>Données</th><td>Adresse IP, date, page demandée, données techniques de la requête, traitées par l’hébergeur.</td></tr>
+	<tr><th>Destinataires</th><td>Sous-traitant : <strong>Vercel Inc.</strong>, 440 N Barranca Ave #4133, Covina, CA 91723, États-Unis (réseau mondial de serveurs).</td></tr>
+	<tr><th>Transferts hors UE</th><td>Possibles vers les États-Unis, encadrés par le Data Privacy Framework UE–États-Unis (Vercel certifié) et l’accord de traitement des données de Vercel (vercel.com/legal/dpa).</td></tr>
+	<tr><th>Durée de conservation</th><td>Celle fixée par Vercel pour ses journaux (vercel.com/legal/privacy-policy). L’équipe n’exporte ni ne conserve ces journaux.</td></tr>
+</table>
+
+<h3>Fiche 3 : Échanges par e-mail</h3>
+<table>
+	<tr><th style="width:24%">Finalité</th><td>Répondre aux questions envoyées à l’adresse de contact (mentions légales, exercice des droits).</td></tr>
+	<tr><th>Base légale</th><td>Intérêt légitime (art. 6.1.f) : répondre à une demande que la personne a elle-même envoyée.</td></tr>
+	<tr><th>Données</th><td>Adresse e-mail, nom si indiqué, contenu du message.</td></tr>
+	<tr><th>Destinataires</th><td>La responsable. Sous-traitant : Apple (messagerie iCloud).</td></tr>
+	<tr><th>Durée de conservation</th><td>Supprimé au plus tard un an après le dernier échange.</td></tr>
+</table>
+
+<h3>Ce qui n’est pas un traitement de notre part (rien ne nous parvient)</h3>
+<table>
+	<tr><th style="width:24%">Élément</th><th>Où ça reste</th><th>Pourquoi pas de consentement</th></tr>
+	<tr><td><code>localStorage « reglages »</code></td><td>Sur l’appareil : thème, langue, réglages de la mascotte</td><td>Strictement nécessaire à un service demandé (art. 82)</td></tr>
+	<tr><td><code>localStorage « escape »</code></td><td>Sur l’appareil : énigmes résolues</td><td>Idem (reprendre sa partie)</td></tr>
+	<tr><td><code>localStorage « audience »</code></td><td>Sur l’appareil : le mot « refus », seulement après le clic</td><td>Sert justement à respecter le refus</td></tr>
+	<tr><td>Cache du service worker</td><td>Sur l’appareil : pages du site</td><td>Nécessaire au mode hors ligne (défi Eurotunnel)</td></tr>
+	<tr><td>Réponses au détective et à l’escape game</td><td>Dans la page, oubliées à la fermeture</td><td>Jamais envoyées</td></tr>
+</table>
+
+<h2>4. Nos choix pour le partage et l’audience, et leurs preuves</h2>
+
+<h3>Partage : exempté de consentement, car ce sont de simples liens</h3>
+<p>Aucun bouton officiel ni SDK (ceux-ci déposeraient des traceurs dès l’affichage de la page et exigeraient un consentement).
+Les boutons sont des liens HTML ordinaires, ouverts dans un nouvel onglet seulement si on clique (<code>src/lib/rgpd/Partage.svelte</code>) :</p>
+<pre>'https://bsky.app/intent/compose?text=' + encodeURIComponent(`${texte} ${url}`)
+'https://www.linkedin.com/sharing/share-offsite/?url=' + encodeURIComponent(url)
+&lt;a href={lienBluesky} target="_blank" rel="noopener noreferrer"&gt;🦋 Bluesky&lt;/a&gt;</pre>
+
+<h3>Audience : exemptée de consentement (critères de la CNIL)</h3>
+<table>
+	<tr><th style="width:40%">Condition de la CNIL pour l’exemption</th><th>Comment le site la respecte</th></tr>
+	<tr><td>Finalité strictement limitée à la mesure d’audience</td><td>Un seul usage : compter les pages vues ; résultats publics</td></tr>
+	<tr><td>Données anonymes, pas de suivi d’une page à l’autre ni d’un site à l’autre</td><td>Seul le chemin de la page est envoyé ; ni IP, ni identifiant, ni cookie : aucun recoupement possible</td></tr>
+	<tr><td>Pas de croisement avec d’autres traitements, pas de transmission à des tiers</td><td>Totaux gardés dans notre propre base, aucun service d’analyse externe</td></tr>
+	<tr><td>Durée de vie limitée (13 mois)</td><td>Compteurs par mois effacés automatiquement après 13 mois</td></tr>
+	<tr><td>Information des personnes et droit d’opposition simple</td><td>Politique de confidentialité, section 3 ; bouton « Ne pas me compter » en un clic ; DNT et GPC respectés</td></tr>
+</table>
+<p>Ce qui est envoyé au serveur (<code>src/lib/rgpd/audience.js</code>) et ce qui est stocké (<code>src/routes/api/visite/+server.js</code>) :</p>
+<pre>// navigateur : seul le chemin de la page part, sans cookie
+if (signalNavigateur() || audienceRefusee()) return;
+navigator.sendBeacon('/api/visite', new Blob([JSON.stringify({ page: chemin })], { type: 'application/json' }));
+
+// serveur : deux totaux, rangés par mois, qui s'effacent seuls après 13 mois
+['HINCRBY', `vues:pages:${mois}`, page, 1],   ['HINCRBY', `vues:jours:${mois}`, jour, 1],
+['EXPIREAT', `vues:pages:${mois}`, fin],        ['EXPIREAT', `vues:jours:${mois}`, fin]</pre>
+
+<h3>Aucun traceur avant le choix de l’utilisateur, et un refus aussi simple que l’acceptation</h3>
+<p>Comme rien n’est soumis à consentement, le site n’affiche pas de bandeau cookies (un bandeau inutile serait lui-même trompeur).
+Pour la mesure d’audience, refuser se fait en <strong>un clic</strong> (« Ne pas me compter »), et revenir en arrière aussi (« Me compter à nouveau »).</p>
+<p><strong>Relevé fait le 4 décembre 2026</strong> sur chaque page, dans un navigateur vierge (outils de développement : onglet Réseau, <code>document.cookie</code>, <code>localStorage</code>) :</p>
+<table>
+	<tr><th>Page</th><th>Domaines contactés au chargement</th><th>Cookies</th><th>localStorage</th></tr>
+	<tr><td><code>/</code>, <code>/musee</code>, <code>/escape</code>, <code>/traversee</code>, <code>/detective</code>, <code>/confidentialite</code>, <code>/stats</code></td><td>uniquement le site lui-même</td><td class="ok">aucun</td><td><code>reglages</code> seulement</td></tr>
+</table>
+<p class="petit">Le jury peut refaire ce relevé en 30 secondes : outils de développement (F12), onglet Réseau, filtre « domaine différent » : la liste reste vide ; onglet Application → Cookies : vide.</p>
+
+<h2>5. Cohérence entre les documents et le site</h2>
+<p>Chaque affirmation de ce dossier figure aussi dans la politique de confidentialité, dans les deux langues :
+mesure d’audience (section 3), stockages sur l’appareil (section 2), partage et liens vers YouTube (section 5), hébergement et transfert (section 6),
+e-mails et droits (section 7). La règle de l’équipe : toute nouvelle fonctionnalité qui stocke ou envoie une donnée met à jour la politique, en français et en anglais, avant d’être publiée.</p>
+
+</body>
+</html>

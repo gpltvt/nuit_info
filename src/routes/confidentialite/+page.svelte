@@ -90,6 +90,10 @@
 			“Do Not Track” or “Global Privacy Control” signal, nothing is sent.
 		</p>
 		<p>
+			Counting is done by a Vercel function running in Paris; the counters are stored in an Upstash (Redis)
+			database located in the European Union. They contain no personal data.
+		</p>
+		<p>
 			<strong>Retention:</strong> counters are kept for <strong>13 months at most</strong>, then deleted
 			automatically. The results are public: <a href="/stats">statistics</a>.
 		</p>
@@ -133,7 +137,9 @@
 
 		<h2>7. Your rights</h2>
 		<p>
-			As we hold no data about you, there is nothing to access or erase on our side. For any question:
+			Browsing the site gives us no data about you, so there is nothing to access or erase on our side.
+			If you email us, your address and message are only used to answer you and are deleted at the latest
+			one year after our last exchange; you can ask for access or erasure at any time. For any question:
 			<a href="mailto:{MAIL}">{MAIL}</a>. You can also lodge a complaint with the
 			<a href="https://www.cnil.fr/fr/plaintes" rel="noopener noreferrer">CNIL</a> (French data protection authority).
 		</p>
@@ -173,6 +179,10 @@
 			au total du jour. Aucune adresse IP, aucun identifiant, aucun cookie, aucune information sur
 			votre navigateur n’est enregistré, et aucun suivi d’une page à l’autre n’est possible. Si votre
 			navigateur envoie le signal « Do Not Track » ou « Global Privacy Control », rien n’est envoyé.
+		</p>
+		<p>
+			Le comptage est fait par une fonction Vercel qui tourne à Paris ; les compteurs sont stockés dans une
+			base Upstash (Redis) située dans l’Union européenne. Ils ne contiennent aucune donnée personnelle.
 		</p>
 		<p>
 			<strong>Conservation :</strong> les compteurs sont gardés <strong>13 mois au plus</strong>, puis
@@ -221,8 +231,10 @@
 
 		<h2>7. Vos droits</h2>
 		<p>
-			Comme nous ne détenons aucune donnée vous concernant, il n’y a rien à consulter ni à effacer
-			de notre côté. Pour toute question : <a href="mailto:{MAIL}">{MAIL}</a>. Vous pouvez aussi saisir la
+			Visiter le site ne nous donne aucune donnée vous concernant : il n’y a rien à consulter ni à effacer
+			de notre côté. Si vous nous écrivez, votre adresse et votre message servent seulement à vous répondre
+			et sont supprimés au plus tard un an après le dernier échange ; vous pouvez en demander l’accès ou
+			l’effacement à tout moment. Pour toute question : <a href="mailto:{MAIL}">{MAIL}</a>. Vous pouvez aussi saisir la
 			<a href="https://www.cnil.fr/fr/plaintes" rel="noopener noreferrer">CNIL</a>.
 		</p>
 		<p><em>Dernière mise à jour : 4 décembre 2026.</em></p>
