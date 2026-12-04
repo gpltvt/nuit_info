@@ -14,7 +14,7 @@
 
 <section class="carte">
 	<h2>1. Responsable du traitement</h2>
-	<p>[Prénom Nom], contact : [adresse e-mail]. Voir les <a href="/mentions-legales">mentions légales</a>.</p>
+	<p>Gaëlle PLAETEVOET (équipe PyQt), contact : <a href="mailto:gaelle.plaetevoet@icloud.com">gaelle.plaetevoet@icloud.com</a>. Voir les <a href="/mentions-legales">mentions légales</a>.</p>
 
 	<h2>2. Ce qui est stocké sur votre appareil (et seulement là)</h2>
 	<table>
@@ -81,7 +81,7 @@
 	<h2>7. Vos droits</h2>
 	<p>
 		Comme nous ne détenons aucune donnée vous concernant, il n’y a rien à consulter ni à effacer
-		de notre côté. Pour toute question : [adresse e-mail]. Vous pouvez aussi saisir la
+		de notre côté. Pour toute question : <a href="mailto:gaelle.plaetevoet@icloud.com">gaelle.plaetevoet@icloud.com</a>. Vous pouvez aussi saisir la
 		<a href="https://www.cnil.fr/fr/plaintes" rel="noopener noreferrer">CNIL</a>.
 	</p>
 	<p><em>Dernière mise à jour : 4 décembre 2026.</em></p>

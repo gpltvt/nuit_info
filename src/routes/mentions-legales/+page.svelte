@@ -1,6 +1,6 @@
 <!--
 	Mentions légales (obligation LCEN, art. 6 III).
-	⚠️ À COMPLÉTER : les champs entre [crochets]. Vérifier l'adresse de l'hébergeur sur vercel.com/legal.
+	Identité de l'équipe PyQt (Nuit de l'Info 2026). Adresse de l'hébergeur : vercel.com/legal.
 -->
 <svelte:head><title>Mentions légales</title></svelte:head>
 
@@ -9,11 +9,11 @@
 <section class="carte">
 	<h2>Éditeur du site</h2>
 	<p>
-		Site réalisé dans le cadre de la Nuit de l’Info 2026 par l’équipe <strong>[nom de l’équipe]</strong>.<br />
-		Responsable : [Prénom Nom], particulier.<br />
-		Contact : <a href="mailto:[adresse]">[adresse e-mail de contact]</a>
+		Site réalisé dans le cadre de la Nuit de l’Info 2026 par l’équipe <strong>PyQt</strong>.<br />
+		Responsable : Gaëlle PLAETEVOET, particulier.<br />
+		Contact : <a href="mailto:gaelle.plaetevoet@icloud.com">gaelle.plaetevoet@icloud.com</a>
 	</p>
-	<p>Directrice de la publication : [Prénom Nom].</p>
+	<p>Directrice de la publication : Gaëlle PLAETEVOET.</p>
 
 	<h2>Hébergeur</h2>
 	<p>
@@ -27,7 +27,7 @@
 
 	<h2>Propriété intellectuelle</h2>
 	<p>
-		Code et contenus : © [nom de l’équipe], 2026, sauf mention contraire.
+		Code et contenus : © équipe PyQt, 2026, sauf mention contraire.
 		La mascotte Minerve la chouette est une création originale de l’équipe.
 		<!-- Si vous réutilisez des images/sons : citez auteur et licence ici. -->
 	</p>
