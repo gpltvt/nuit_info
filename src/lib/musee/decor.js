@@ -9,6 +9,7 @@
 import * as THREE from 'three';
 import * as tex from './textures.js';
 import { MAT, ajouter, carre } from './materiaux.js';
+import { lustre } from './lustre.js'; // lustre à pampilles (fichier à part : c'est un gros morceau)
 import { TAILLE_CASE as S, HAUTEUR_ETAGE as H, HAUTEUR_MUR as HM } from './plan.js';
 
 const EP = 0.4; // épaisseur des murs (comme construction.js)
@@ -21,18 +22,6 @@ function plante(scene, x, y, z) {
 	ajouter(scene, new THREE.CylinderGeometry(0.34, 0.34, 0.05, 14), MAT.terre, x, y + 0.68, z);
 	ajouter(scene, new THREE.CylinderGeometry(0.04, 0.06, 0.9, 6), MAT.bois, x, y + 1.1, z);
 	for (const [dx, dy, dz, r] of [[0, 1.75, 0, 0.5], [0.25, 1.5, 0.15, 0.35], [-0.22, 1.55, -0.1, 0.38]]) ajouter(scene, new THREE.IcosahedronGeometry(r, 1), MAT.feuillage, x + dx, y + dy, z + dz);
-}
-
-/** Lustre doré à bougies */
-function lustre(scene, x, y, z) {
-	ajouter(scene, new THREE.CylinderGeometry(0.03, 0.03, 0.9, 6), MAT.or, x, y - 0.45, z);
-	ajouter(scene, new THREE.SphereGeometry(0.18, 12, 10), MAT.or, x, y - 0.95, z);
-	ajouter(scene, new THREE.TorusGeometry(0.85, 0.04, 8, 32), MAT.or, x, y - 1.05, z).rotation.x = Math.PI / 2;
-	for (let i = 0; i < 10; i++) {
-		const a = (i / 10) * Math.PI * 2;
-		ajouter(scene, new THREE.CylinderGeometry(0.025, 0.025, 0.16, 6), MAT.blanc, x + Math.cos(a) * 0.85, y - 0.95, z + Math.sin(a) * 0.85);
-		ajouter(scene, new THREE.SphereGeometry(0.05, 8, 6), MAT.lampe, x + Math.cos(a) * 0.85, y - 0.84, z + Math.sin(a) * 0.85);
-	}
 }
 
 /** Banc de musée en velours (assise + pieds dorés), orienté selon x */

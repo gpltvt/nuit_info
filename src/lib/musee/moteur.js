@@ -43,7 +43,8 @@ export function creerMusee(conteneur, rappels) {
 	const musee = construireMusee(scene);
 	// Objets animés, repérés une seule fois (plus rapide que de tout parcourir à chaque image)
 	const animes = [];
-	scene.traverse((o) => (o.userData.tourne || o.userData.navette || o.userData.jet) && animes.push(o));
+	// (userData.anime = fonction appelée à chaque image : flammes des lustres, eau de la fontaine…)
+	scene.traverse((o) => (o.userData.tourne || o.userData.navette || o.userData.jet || o.userData.anime) && animes.push(o));
 
 	// --- État du visiteur ---
 	const joueur = { x: 0, z: 5.5, etage: 0, lacet: 0, tangage: 0 }; // lacet = gauche/droite, tangage = haut/bas
@@ -243,6 +244,7 @@ export function creerMusee(conteneur, rappels) {
 				if (o.userData.tourne) o.rotation.y = t;
 				if (o.userData.navette) o.position.x = THREE.MathUtils.lerp(o.userData.navette.x0, o.userData.navette.x1, (Math.sin(t * 0.6) + 1) / 2);
 				if (o.userData.jet) o.scale.y = 1 + Math.sin(t * 3) * 0.05;
+				o.userData.anime?.(t);
 			});
 			musee.pnjs.forEach((p) => animerPersonnage(p.groupe, t, p.groupe.position.y === joueur.etage * H ? joueur : null));
 		}
@@ -321,8 +323,8 @@ export function creerMusee(conteneur, rappels) {
 		},
 		nombreEtapes: () => musee.visiteGuidee.length,
 		/** Placer le visiteur où l'on veut (pratique pour tester : ?debug dans l'adresse) */
-		positionner(x, z, lacet = 0, etage = joueur.etage) {
-			Object.assign(joueur, { x, z, lacet, etage, tangage: 0 });
+		positionner(x, z, lacet = 0, etage = joueur.etage, tangage = 0) {
+			Object.assign(joueur, { x, z, lacet, etage, tangage });
 		},
 		/** Télescope : regarder une constellation (null pour quitter) */
 		regarderCiel(id) {
