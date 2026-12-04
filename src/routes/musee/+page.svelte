@@ -276,7 +276,14 @@
 		</section>
 	{/if}
 
-	<!-- Observation au télescope : petite carte en bas pour laisser voir le ciel -->
+	<!-- Observation au télescope : vue dans l'oculaire (cercle, réticule, graduations) + petite carte en bas -->
+	{#if constellation}
+		<div class="oculaire" aria-hidden="true">
+			<div class="lentille"></div>
+			<div class="graduations"></div>
+			<span class="reglage">×60 · {tr('lunette de laiton, 1889', 'brass refractor, 1889')} · Az {constellation.azimut}° · {tr('Haut.', 'Alt.')} {constellation.hauteur}°</span>
+		</div>
+	{/if}
 	{#if constellation}
 		<section class="carte ciel" aria-live="polite">
 			<h2>✦ {L(constellation.nom)}</h2>
@@ -292,6 +299,38 @@
 </div>
 
 <style>
+	.oculaire { position: absolute; inset: 0; pointer-events: none; --r: min(36vmin, 46vw); }
+	/* tout est noir autour du cercle de l'oculaire, avec un bord flou comme dans une vraie lunette */
+	.oculaire::before {
+		content: ''; position: absolute; inset: 0;
+		background: radial-gradient(circle at 50% 50%, transparent 0 calc(var(--r) - 6px), rgb(0 0 0 / 0.85) var(--r), #000 calc(var(--r) + 14px));
+		animation: mise-au-point 1.1s ease-out;
+	}
+	.lentille, .graduations {
+		position: absolute; left: 50%; top: 50%; width: calc(var(--r) * 2); height: calc(var(--r) * 2);
+		transform: translate(-50%, -50%); border-radius: 50%;
+	}
+	/* reflet bleuté du verre et bague de laiton */
+	.lentille {
+		background: radial-gradient(circle at 35% 30%, rgb(160 200 255 / 0.08), transparent 45%);
+		box-shadow: 0 0 0 3px rgb(201 162 39 / 0.75), inset 0 0 50px rgb(0 0 0 / 0.75);
+	}
+	/* graduations tous les 10° sur le bord intérieur */
+	.graduations {
+		background: repeating-conic-gradient(rgb(242 193 78 / 0.75) 0 0.5deg, transparent 0.5deg 10deg);
+		-webkit-mask: radial-gradient(circle, transparent 0 calc(var(--r) - 14px), #000 calc(var(--r) - 13px) calc(var(--r) - 3px), transparent calc(var(--r) - 2px));
+		mask: radial-gradient(circle, transparent 0 calc(var(--r) - 14px), #000 calc(var(--r) - 13px) calc(var(--r) - 3px), transparent calc(var(--r) - 2px));
+	}
+	/* réticule : croix fine et petit cercle central */
+	.lentille::before, .lentille::after { content: ''; position: absolute; background: rgb(255 80 60 / 0.55); }
+	.lentille::before { left: 8%; right: 8%; top: 50%; height: 1px; }
+	.lentille::after { top: 8%; bottom: 8%; left: 50%; width: 1px; }
+	.reglage {
+		position: absolute; left: 50%; top: calc(50% - var(--r) - 24px); transform: translateX(-50%);
+		font: 0.8rem/1 ui-monospace, monospace; color: #f2c14e; letter-spacing: 0.08em; white-space: nowrap;
+	}
+	@keyframes mise-au-point { from { opacity: 0; filter: blur(6px); } }
+	@media (prefers-reduced-motion: reduce) { .oculaire::before { animation: none; } }
 	.musee { position: fixed; inset: 0; z-index: 40; background: #0b0e17; color: #f4efe2; }
 	.vue { position: absolute; inset: 0; }
 	.vue :global(canvas) { display: block; touch-action: none; outline: none; }

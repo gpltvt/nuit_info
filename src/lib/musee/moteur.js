@@ -88,6 +88,7 @@ export function creerMusee(conteneur, rappels) {
 	const joystick = { x: 0, y: 0 }; // -1..1 (tactile)
 	let actif = true; // false quand une fenêtre (panneau) est ouverte
 	let modeTelescope = null; // id de constellation regardée
+	let fovCible = 70; // champ de vision visé : 70° à l'œil nu, très serré dans la lunette (zoom progressif)
 	let salleActuelle = null;
 	let cibleActuelle = null;
 	let bulleActuelle = null;
@@ -273,6 +274,10 @@ export function creerMusee(conteneur, rappels) {
 		const vibration = enTrajet && !MOUVEMENT_REDUIT ? Math.sin(t * 45) * 0.004 : 0;
 		camera.position.set(joueur.x, (hauteurCabine ?? joueur.etage * H) + HAUTEUR_YEUX + vibration, joueur.z);
 		if (!modeTelescope) camera.rotation.set(joueur.tangage, joueur.lacet, 0);
+		else if (Math.abs(camera.fov - fovCible) > 0.05) {
+			camera.fov += (fovCible - camera.fov) * Math.min(1, dt * 3); // mise au point progressive
+			camera.updateProjectionMatrix();
+		}
 
 		// Animations : vitrines qui tournent, navette du tunnel, jets d'eau, visiteurs vivants
 		if (!MOUVEMENT_REDUIT) {
@@ -368,11 +373,15 @@ export function creerMusee(conteneur, rappels) {
 			modeTelescope = id;
 			for (const [cle, c] of Object.entries(musee.traitsConstellations)) c.traits.material.userData.base = cle === id ? 0.95 : 0.18;
 			musee.ciel.telescope(!!id); // en plein jour, on voit quand même les étoiles dans la lunette
-			if (id) {
-				camera.fov = 28;
-				camera.lookAt(musee.traitsConstellations[id].centre);
-			} else camera.fov = 70;
-			camera.updateProjectionMatrix();
+			// vue « lunette » : champ serré (32°) atteint en douceur par la boucle ; on cache la lunette
+			// elle-même, sinon on verrait son tube devant l'oculaire
+			fovCible = id ? 32 : 70;
+			musee.telescope.visible = !id;
+			if (id) camera.lookAt(musee.traitsConstellations[id].centre);
+			if (MOUVEMENT_REDUIT || !id) {
+				camera.fov = fovCible;
+				camera.updateProjectionMatrix();
+			}
 		},
 		constellations,
 		pret,

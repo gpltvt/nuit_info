@@ -347,6 +347,68 @@ export function construireMusee(scene) {
 		obstacles[etage].push(obstacle);
 	}
 
+	function peintre(x, z, base) {
+		const bois = new THREE.MeshStandardMaterial({ color: '#8a5a32', roughness: 0.8 });
+		// chevalet (3 pieds) et toile tournée vers le peintre (donc vers le visiteur derrière lui)
+		const chevalet = new THREE.Group();
+		chevalet.position.set(x, base, z + 0.8);
+		chevalet.rotation.y = Math.PI;
+		scene.add(chevalet);
+		for (const [px, pz, rx, rz] of [[-0.42, 0, 0.06, -0.1], [0.42, 0, 0.06, 0.1], [0, -0.38, -0.3, 0]]) {
+			const pied = ajouter(chevalet, new THREE.BoxGeometry(0.045, 2.05, 0.045), bois, px, 1.0, pz);
+			pied.rotation.set(rx, 0, rz);
+		}
+		ajouter(chevalet, new THREE.BoxGeometry(1.0, 0.04, 0.12), bois, 0, 1.0, 0.2); // tablette
+		ajouter(chevalet, new THREE.BoxGeometry(0.12, 0.06, 0.1), bois, 0, 1.86, 0.17); // serre-toile
+		const toile = new THREE.Group();
+		toile.position.set(0, 1.42, 0.2);
+		toile.rotation.x = -0.1;
+		chevalet.add(toile);
+		ajouter(toile, new THREE.BoxGeometry(1.08, 0.82, 0.03), new THREE.MeshStandardMaterial({ color: '#efe6cf', roughness: 0.9 }), 0, 0, -0.016);
+		const peinture = tex.tableau('jardinPeintre', 7);
+		ajouter(toile, new THREE.PlaneGeometry(1.04, 0.78), new THREE.MeshStandardMaterial({ map: peinture, emissiveMap: peinture, emissive: '#ffffff', emissiveIntensity: 0.25, roughness: 0.75 }), 0, 0, 0.001);
+		// pots de peinture et chiffon au pied du chevalet
+		['#d1342f', '#f2c14e', '#3f7a3a', '#3b6fb6'].forEach((couleur, i) => {
+			ajouter(scene, new THREE.CylinderGeometry(0.05, 0.05, 0.1, 12), new THREE.MeshStandardMaterial({ color: '#d9d4c7', metalness: 0.5, roughness: 0.4 }), x + 0.55 + (i % 2) * 0.13, base + 0.05, z + 0.55 + Math.floor(i / 2) * 0.13);
+			ajouter(scene, new THREE.CylinderGeometry(0.044, 0.044, 0.01, 12), new THREE.MeshStandardMaterial({ color: couleur, roughness: 0.3 }), x + 0.55 + (i % 2) * 0.13, base + 0.1, z + 0.55 + Math.floor(i / 2) * 0.13);
+		});
+
+		// le peintre : béret, blouse, écharpe ; palette dans une main, pinceau dans l'autre
+		const g = creerPersonnage({ graine: 77, couleur: '#3b5a7a', chapeau: 'beret', echarpe: true, lunettes: true, sacADos: false, audioguide: false, jupe: false, coiffure: 'court' });
+		g.position.set(x, base, z);
+		g.rotation.y = 0; // regarde le chevalet et le jardin (vers +z)
+		g.userData.figeBras = true;
+		g.userData.immobile = true;
+		g.userData.lacetRepos = 0;
+		scene.add(g);
+		const [brasPalette, brasPinceau] = g.userData.parties.bras;
+		brasPalette.rotation.set(-0.55, 0, 0.15);
+		brasPalette.userData.coude.rotation.x = -1.35;
+		const palette = ajouter(brasPalette.userData.coude, new THREE.CylinderGeometry(0.13, 0.13, 0.012, 24), new THREE.MeshStandardMaterial({ color: '#c79a5b', roughness: 0.6 }), 0.06, -0.36, 0.06);
+		palette.rotation.set(Math.PI / 2 - 0.4, 0, 0);
+		['#d1342f', '#f2c14e', '#3f7a3a', '#3b6fb6', '#f7f4ee'].forEach((couleur, i) => {
+			const a = i * 0.9;
+			ajouter(palette, new THREE.SphereGeometry(0.018, 8, 6), new THREE.MeshStandardMaterial({ color: couleur, roughness: 0.3 }), Math.cos(a) * 0.08, 0.008, Math.sin(a) * 0.08).scale.y = 0.4;
+		});
+		const pinceau = ajouter(brasPinceau.userData.coude, new THREE.CylinderGeometry(0.006, 0.009, 0.26, 8), new THREE.MeshStandardMaterial({ color: '#7a1f2b' }), 0, -0.44, 0.03);
+		ajouter(pinceau, new THREE.ConeGeometry(0.012, 0.04, 8), new THREE.MeshStandardMaterial({ color: '#3f7a3a' }), 0, -0.14, 0).rotation.x = Math.PI;
+		// il peint : petites touches du bras, puis il recule la tête pour juger
+		g.userData.anime = (t) => {
+			brasPinceau.rotation.x = -1.05 + Math.sin(t * 2.6) * 0.1;
+			brasPinceau.rotation.z = -0.15 + Math.sin(t * 0.9) * 0.18;
+			brasPinceau.userData.coude.rotation.x = -0.35 + Math.sin(t * 2.6 + 1) * 0.12;
+		};
+		pnjs.push({
+			groupe: g,
+			donnees: {
+				etage: 2,
+				fr: 'Je peins le jardin à la française tel qu’il est en 2026. En 2046, on me demande encore pourquoi je ne laisse pas une IA le faire… Parce que j’aime les taches de peinture !',
+				en: 'I’m painting the French garden as it is in 2026. In 2046, people still ask why I don’t let an AI do it… Because I love paint stains!'
+			}
+		});
+		obstacles[2].push({ x1: x - 0.5, x2: x + 0.85, z1: z - 0.45, z2: z + 1.25 });
+	}
+
 	function banquette(x, z, base, etage) {
 		ajouter(scene, new THREE.BoxGeometry(2.4, 0.45, 0.8), new THREE.MeshStandardMaterial({ color: '#7a1f2b', roughness: 0.9 }), x, base + 0.45, z);
 		ajouter(scene, new THREE.BoxGeometry(2.4, 0.25, 0.8), MAT.or, x, base + 0.12, z);
@@ -442,6 +504,9 @@ export function construireMusee(scene) {
 	scene.add(telescope);
 	telescope.traverse((m) => m.isMesh && marquer(m, { type: 'telescope' }));
 	obstacles[2].push({ x1: 5.4, x2: 6.6, z1: 3.4, z2: 4.6 });
+
+	// peintre en plein air : face au jardin, il peint le jardin à la française sur son chevalet
+	peintre(-3, 5.15, baseToit);
 
 	// ------------------------------------------------------------ CIEL ÉTOILÉ
 	const etoiles = [];

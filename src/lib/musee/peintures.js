@@ -972,5 +972,90 @@ export const PEINTURES = {
 		// ombre au sol
 		c.fillStyle = 'rgba(60,20,10,0.35)';
 		c.beginPath(); c.ellipse(x + 20, 270, 50, 8, 0, 0, TAU); c.fill();
+	},
+
+	/**
+	 * Le tableau EN COURS du peintre du toit : le jardin à la française vu d'en haut.
+	 * Perspective centrale (allée vers la grille), parterres de broderie, bandes de tulipes,
+	 * ifs taillés, bassin et son jet ; le côté droit n'est encore qu'une esquisse au crayon.
+	 */
+	jardinPeintre(c, l, h, r) {
+		const fuite = [256, 150]; // point de fuite au bout de l'allée
+		fond(c, l, h, ['#9ccbec', '#f1e7cf']);
+		// nuages et collines au loin
+		for (const [x, y, s] of [[90, 50, 1], [330, 34, 1.3], [450, 70, 0.8]]) for (let k = 0; k < 4; k++) rond(c, x + k * 22 * s, y + Math.sin(k) * 6, 20 * s, 'rgba(255,255,255,0.8)');
+		c.fillStyle = '#8fae86';
+		c.beginPath(); c.moveTo(0, 150); c.quadraticCurveTo(140, 120, 256, 146); c.quadraticCurveTo(380, 125, l, 150); c.lineTo(l, 160); c.lineTo(0, 160); c.fill();
+		// grille dorée au fond
+		c.strokeStyle = '#3a3a3a'; c.lineWidth = 1.5;
+		for (let x = 196; x <= 316; x += 6) { c.beginPath(); c.moveTo(x, 150); c.lineTo(x, 136); c.stroke(); }
+		c.fillStyle = '#c9a227'; c.fillRect(196, 135, 120, 2);
+		// pelouse en perspective
+		c.fillStyle = '#6f9c4e';
+		c.beginPath(); c.moveTo(0, 158); c.lineTo(l, 158); c.lineTo(l, h); c.lineTo(0, h); c.fill();
+		// allée centrale et allées obliques (sable)
+		c.fillStyle = '#e6d3a6';
+		c.beginPath(); c.moveTo(fuite[0] - 6, 158); c.lineTo(fuite[0] + 6, 158); c.lineTo(330, h); c.lineTo(182, h); c.fill();
+		for (const s of [-1, 1]) {
+			c.beginPath(); c.moveTo(fuite[0] + s * 20, 170); c.lineTo(fuite[0] + s * 34, 170); c.lineTo(256 + s * 560, h); c.lineTo(256 + s * 470, h); c.fill();
+		}
+		// parterres de broderie : arabesques de buis sur gazon
+		c.strokeStyle = '#2f5a2a';
+		for (const s of [-1, 1]) for (let rang = 0; rang < 4; rang++) {
+			const y = 178 + rang * rang * 13 + rang * 14, e = 0.35 + rang * 0.3;
+			const x = 256 + s * (60 + rang * 40);
+			c.lineWidth = 1 + rang;
+			for (let k = 0; k < 3; k++) {
+				c.beginPath();
+				c.ellipse(x + s * k * 26 * e, y, 14 * e, 6 * e, 0, 0, TAU);
+				c.stroke();
+				c.beginPath();
+				c.arc(x + s * (k * 26 + 12) * e, y - 4 * e, 5 * e, 0, Math.PI * 1.5);
+				c.stroke();
+			}
+		}
+		// bandes de tulipes (rouge, jaune, rose, blanc) le long des allées
+		const couleurs = ['#d1342f', '#f2c14e', '#e07aa5', '#f7f4ee'];
+		for (const s of [-1, 1]) for (let i = 0; i < 4; i++) {
+			c.strokeStyle = couleurs[i];
+			c.lineWidth = 2 + i * 1.6;
+			c.beginPath();
+			c.moveTo(fuite[0] + s * (24 + i * 3), 172 + i * 4);
+			c.lineTo(256 + s * (90 + i * 46), h);
+			c.stroke();
+		}
+		// bassin, jet d'eau, vasques
+		c.fillStyle = '#cfc3a8'; c.beginPath(); c.ellipse(256, 250, 62, 16, 0, 0, TAU); c.fill();
+		c.fillStyle = '#5c9cc4'; c.beginPath(); c.ellipse(256, 250, 54, 12, 0, 0, TAU); c.fill();
+		c.fillStyle = '#e8e0cc'; c.fillRect(252, 222, 8, 26);
+		c.beginPath(); c.ellipse(256, 222, 20, 5, 0, 0, TAU); c.fill();
+		c.strokeStyle = 'rgba(235,248,255,0.9)'; c.lineWidth = 2;
+		for (const s of [-1, 0, 1]) { c.beginPath(); c.moveTo(256, 222); c.quadraticCurveTo(256 + s * 10, 170, 256 + s * 26, 222); c.stroke(); }
+		// ifs taillés en cône et orangers en caisse, de chaque côté
+		for (const s of [-1, 1]) for (let i = 0; i < 4; i++) {
+			const y = 180 + i * i * 14 + i * 20, e = 0.4 + i * 0.35, x = 256 + s * (40 + i * 26);
+			c.fillStyle = '#244a2a';
+			c.beginPath(); c.moveTo(x, y - 46 * e); c.lineTo(x - 11 * e, y); c.lineTo(x + 11 * e, y); c.fill();
+		}
+		for (const [x, y, e] of [[40, 340, 1.4], [470, 340, 1.4]]) {
+			boite(c, x - 12 * e, y, 24 * e, 18 * e, 2, '#4a6a8a');
+			rond(c, x, y - 14 * e, 18 * e, '#3f7a3a');
+			for (let k = 0; k < 6; k++) rond(c, x + (r() - 0.5) * 26 * e, y - 14 * e + (r() - 0.5) * 22 * e, 2.5 * e, '#f39c12');
+		}
+		// partie droite pas encore peinte : toile nue + traits de crayon
+		const g = c.createLinearGradient(370, 0, 410, 0);
+		g.addColorStop(0, 'rgba(244,236,214,0)');
+		g.addColorStop(1, 'rgba(244,236,214,1)');
+		c.fillStyle = g;
+		c.fillRect(370, 0, l - 370, h);
+		return () => {
+			c.strokeStyle = 'rgba(80,70,60,0.55)';
+			c.lineWidth = 1;
+			c.beginPath(); c.moveTo(400, 150); c.quadraticCurveTo(460, 132, 512, 148); c.stroke();
+			c.beginPath(); c.moveTo(390, 158); c.lineTo(512, 158); c.stroke();
+			for (let i = 0; i < 3; i++) { c.beginPath(); c.moveTo(410 + i * 30, 160 + i * 50); c.lineTo(512, 200 + i * 60); c.stroke(); }
+			for (const [x, y] of [[430, 230], [470, 300], [420, 330]]) { c.beginPath(); c.moveTo(x, y - 30); c.lineTo(x - 8, y); c.lineTo(x + 8, y); c.closePath(); c.stroke(); }
+			ecrire(c, 'M. 2046', 330, 372, 12, 'rgba(60,40,20,0.8)');
+		};
 	}
 };
