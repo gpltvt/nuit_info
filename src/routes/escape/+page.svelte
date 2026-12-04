@@ -3,6 +3,8 @@
 	import EscapeGame from '#lib/escape/EscapeGame.svelte';
 </script>
 
-<svelte:head><title>Escape game</title></svelte:head>
+<svelte:head><title>Cyber Escape Challenge</title></svelte:head>
+
+<h1>Cyber Escape Challenge</h1>
 
 <EscapeGame />

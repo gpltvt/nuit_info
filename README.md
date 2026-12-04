@@ -129,7 +129,7 @@ Minerve la chouette accompagne le visiteur sur toutes les pages.
 - **Dossier PDF de 3 pages :** `docs/dossier-rgpd.pdf`.
 - **Fichiers :** `src/routes/mentions-legales`, `src/routes/confidentialite`, `src/lib/rgpd/`, `src/routes/api/visite/+server.js`, `src/routes/stats`
 
-### 🕵️ AMAN : l’escape game cybersécurité
+### 🕵️ Cyber Escape Challenge
 
 4 énigmes dans la salle des archives chiffrées (ou sur `/escape`), qui font découvrir de vraies notions de sécurité :
 

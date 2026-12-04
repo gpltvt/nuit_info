@@ -121,7 +121,7 @@ export const salles = [
 		mur: '#1f2a36',
 		fenetres: [],
 		escape: true, // contient les terminaux de l'escape game
-		titre: { fr: 'Salle des archives chiffrées', en: 'Encrypted archives room' },
+		titre: { fr: 'Salle des archives chiffrées · Cyber Escape Challenge', en: 'Encrypted archives room · Cyber Escape Challenge' },
 		guide: {
 			fr: 'Les archives de 2046 ont été verrouillées par un pirate. Les terminaux sont devant toi : à toi de forcer le coffre !',
 			en: 'The 2046 archives were locked by a hacker. The terminals are in front of you: crack the vault!'
