@@ -1,5 +1,5 @@
 <!--
-	🚆 ANIMATION DE LA TRAVERSÉE SOUS LA MANCHE (défi Eurotunnel)
+	ANIMATION DE LA TRAVERSÉE SOUS LA MANCHE (défi Eurotunnel)
 	Deux dessins sur <canvas>, refaits à chaque image (aucune image ni bibliothèque :
 	tout marche hors ligne) :
 	 - la COUPE : la Manche vue de côté, du terminal de Coquelles à Folkestone.
@@ -297,7 +297,7 @@
 				c.fillStyle = lum;
 				c.fillRect(x - traine, Hc * 0.2, traine + 10, 5);
 			}
-			texte(c, tr('🌑 Dans le tunnel', '🌑 In the tunnel'), L / 2, Hc * 0.75, 13, 'rgba(255,255,255,0.6)');
+			texte(c, tr('Dans le tunnel', 'In the tunnel'), L / 2, Hc * 0.75, 13, 'rgba(255,255,255,0.6)');
 		} else {
 			// paysage : ciel, collines au loin (lentes), poteaux et haies tout près (rapides)
 			const anglais = xt > 0.5;

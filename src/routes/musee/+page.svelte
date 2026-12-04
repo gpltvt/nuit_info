@@ -167,7 +167,7 @@
 		<p class="salle" aria-live="polite">{salle ? `${L(etages[salle.etage].nom)} · ${L(salle.titre)}` : ''}</p>
 		<div class="actions">
 			<button class="bouton secondaire" onclick={() => visiteGuidee(0)} disabled={!musee || accueil || ascenseur}>🎧 {tr('Visite guidée', 'Guided tour')}</button>
-			<a class="bouton secondaire" href="/visite">♿ {tr('Visite 2D', '2D tour')}</a>
+			<a class="bouton secondaire" href="/visite">{tr('Visite 2D', '2D tour')}</a>
 		</div>
 	</div>
 
@@ -175,7 +175,7 @@
 	{#if !accueil && !panneau}
 		<div class="viseur" aria-hidden="true"></div>
 		{#if cible}
-			<p class="invite">🔍 {libelleCible(cible)} — <kbd>E</kbd> / {tr('clic', 'click')}</p>
+			<p class="invite">{libelleCible(cible)} — <kbd>E</kbd> / {tr('clic', 'click')}</p>
 		{/if}
 	{/if}
 
@@ -200,7 +200,7 @@
 					<li> {tr('E ou clic pour examiner une œuvre', 'E or click to examine an artwork')}</li>
 					<li> {tr('Sur téléphone : glisse à gauche pour marcher, à droite pour regarder, touche une œuvre', 'On a phone: swipe left side to walk, right side to look, tap an artwork')}</li>
 				</ul>
-				<label><input type="checkbox" bind:checked={lectureAuto} /> 🔊 {tr('Lire les cartels à voix haute', 'Read labels aloud')}</label>
+				<label><input type="checkbox" bind:checked={lectureAuto} /> {tr('Lire les cartels à voix haute', 'Read labels aloud')}</label>
 				<div class="boutons">
 					{#if erreur3D}
 						<p role="alert">{tr('La 3D ne fonctionne pas sur cet appareil.', '3D does not work on this device.')}</p>

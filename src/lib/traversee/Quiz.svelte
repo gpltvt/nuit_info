@@ -13,7 +13,7 @@
 		reponduQuiz = i;
 		if (i === quiz[q].bonne) {
 			score++;
-			dire(tr('Bravo ! 🎉', 'Well done! 🎉'), 'joie', 2500);
+			dire(tr('Bravo !', 'Well done!'), 'joie', 2500);
 		} else {
 			dire(tr('Presque !', 'Almost!'), 'inquiete', 2500);
 		}
@@ -21,7 +21,7 @@
 	}
 </script>
 
-<h3>❓ {tr('Quiz du tunnel', 'Tunnel quiz')}</h3>
+<h3>{tr('Quiz du tunnel', 'Tunnel quiz')}</h3>
 {#if q < quiz.length}
 	<p>{reglages.langue === 'en' ? quiz[q].en : quiz[q].fr}</p>
 	<div class="choix">
@@ -34,7 +34,7 @@
 		{/each}
 	</div>
 {:else}
-	<p>{tr('Score', 'Score')} : {score} / {quiz.length} 🏅</p>
+	<p>{tr('Score', 'Score')} : {score} / {quiz.length}</p>
 	<button class="bouton secondaire" onclick={() => { q = 0; score = 0; }}>{tr('Rejouer', 'Play again')}</button>
 {/if}
 

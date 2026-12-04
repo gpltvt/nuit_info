@@ -1,15 +1,15 @@
 # Le musée des réussites de l’Humanité — Nuit de l’Info 2026
 
-Sujet national : « votre musée des réussites de l’Humanité » (2006 → 2046). De retour de 2046, Minerve la chouette (l’oiseau des guides et de la sagesse) a sauvé nos souvenirs du futur dans un musée classique à la française, à visiter en 3D (ou en 2D accessible). Les 5 défis sont intégrés au musée.
+Sujet national : « votre musée des réussites de l’Humanité » (2006 → 2046). De retour de 2046, Minerve la chouette (l’oiseau des guides et de la sagesse) a sauvé nos souvenirs du futur dans un musée classique à la française, à visiter en 3D ou en 2D. Les 5 défis sont intégrés au musée.
 Code commenté en français, une idée par fichier.
 
 ## Démarrer
 
 ```bash
 npm install
-npm run dev        # http://localhost:5173
-npm run build      # build de production
-npm run preview    # tester le build (service worker et hors ligne compris)
+npm run dev
+npm run build
+npm run preview  
 ```
 
 Node 20 ou plus récent. Pile : **SvelteKit 3 + Svelte 5** (runes `$state`, `$derived`, `$props`), JavaScript sans TypeScript.
@@ -19,13 +19,13 @@ Note : en SvelteKit 3, la configuration est dans `vite.config.js` (plus de `svel
 
 | Défi | Fichiers |
 |---|---|
-| 🏛️ **Sujet national : le musée** | `src/lib/musee/plan.js` (**salles, œuvres, PNJ, constellations : c’est ici qu’on change le contenu**), `construction.js` (bâtiment, murs, œuvres), `decor.js` (plantes, lustres, bancs, façade, porte d’entrée), `jardin.js` (jardin à la française visitable), `materiaux.js` (matériaux partagés), `personnages.js` (visiteurs et gardien articulés : apparence variée, yeux qui clignent, pose assise, ils se tournent vers toi), `ascenseur.js` (gaine vitrée, cabine et séquence animée : appel, portes, boutons, trajet, arrivée), `textures.js` (textures dessinées par code), `peintures.js` (une scène peinte par réussite, « passée à l’huile » par `textures.js` : coups de pinceau, vernis, clair-obscur, craquelures), `moteur.js` (caméra, déplacements, collisions, clics), `src/routes/musee/+page.svelte` (interface par-dessus la 3D) |
-| ♿ Visite 2D accessible | `src/routes/visite/+page.svelte` (générée depuis `plan.js`, lecture à voix haute) |
-| 🦉 Mascotte (CESI Arras) | `src/lib/mascotte/mascotte.svelte.js` (cerveau : `dire()`, conseils par page), `Mascotte.svelte` (dessin + bulle) |
-| ⚖️ RGPD / LCEN (IUT Bayonne) | `src/routes/mentions-legales`, `src/routes/confidentialite`, `src/lib/rgpd/Partage.svelte`, `src/lib/rgpd/audience.js`, `src/routes/api/visite/+server.js`, `src/routes/stats` |
-| 🔐 Escape game (AMAN) | `src/lib/escape/enigmes.js` (les énigmes), `EscapeGame.svelte` (salle des archives du musée + page `/escape`) |
-| 🚆 Traversée (Eurotunnel) | maquette du tunnel dans la salle des voyages (1er étage), `src/lib/traversee/Animation.svelte` (animation : la Manche en coupe avec le train dans le tunnel + vue par la fenêtre, en canvas, hors ligne ; trajet dans les deux sens, ferry 1 h 30 donc plus lent que la navette), `src/lib/traversee/scenario.js` (événements + quiz), `Quiz.svelte`, `src/routes/traversee/+page.svelte`, `src/service-worker.js` (hors ligne), `static/manifest.webmanifest` |
-| 🕵️ Détective (DELIWRAPP) | `src/lib/detective/moteur.js` (règles, verdict, emplacement IA), `Detective.svelte` (gardien du hall + page `/detective`) |
+| **Sujet national : le musée** | `src/lib/musee/plan.js` (**salles, œuvres, PNJ, constellations : c’est ici qu’on change le contenu**), `construction.js` (bâtiment, murs, œuvres), `decor.js` (plantes, lustres, bancs, façade, porte d’entrée), `jardin.js` (jardin à la française visitable), `materiaux.js` (matériaux partagés), `personnages.js` (visiteurs et gardien articulés : apparence variée, yeux qui clignent, pose assise, ils se tournent vers toi), `ascenseur.js` (gaine vitrée, cabine et séquence animée : appel, portes, boutons, trajet, arrivée), `textures.js` (textures dessinées par code), `peintures.js` (une scène peinte par réussite, « passée à l’huile » par `textures.js` : coups de pinceau, vernis, clair-obscur, craquelures), `moteur.js` (caméra, déplacements, collisions, clics), `src/routes/musee/+page.svelte` (interface par-dessus la 3D) |
+| Visite 2D | `src/routes/visite/+page.svelte` (générée depuis `plan.js`, lecture à voix haute) |
+| Mascotte (CESI Arras) | `src/lib/mascotte/mascotte.svelte.js` (cerveau : `dire()`, conseils par page), `Mascotte.svelte` (dessin + bulle) |
+| RGPD / LCEN (IUT Bayonne) | `src/routes/mentions-legales`, `src/routes/confidentialite`, `src/lib/rgpd/Partage.svelte`, `src/lib/rgpd/audience.js`, `src/routes/api/visite/+server.js`, `src/routes/stats` |
+| Escape game (AMAN) | `src/lib/escape/enigmes.js` (les énigmes), `EscapeGame.svelte` (salle des archives du musée + page `/escape`) |
+| Traversée (Eurotunnel) | maquette du tunnel dans la salle des voyages (1er étage), `src/lib/traversee/Animation.svelte` (animation : la Manche en coupe avec le train dans le tunnel + vue par la fenêtre, en canvas, hors ligne ; trajet dans les deux sens, ferry 1 h 30 donc plus lent que la navette), `src/lib/traversee/scenario.js` (événements + quiz), `Quiz.svelte`, `src/routes/traversee/+page.svelte`, `src/service-worker.js` (hors ligne), `static/manifest.webmanifest` |
+| Détective (DELIWRAPP) | `src/lib/detective/moteur.js` (règles, verdict, emplacement IA), `Detective.svelte` (gardien du hall + page `/detective`) |
 | Commun | `src/lib/etat.svelte.js` (thème, langue, réglages de la mascotte), `src/lib/i18n.js` (FR/EN), `src/app.css` (couleurs, mode sombre, tremblement) |
 
 ### Faire parler la mascotte depuis n’importe où
@@ -36,7 +36,7 @@ dire('Bravo !', 'joie');   // humeurs : neutre, joie, inquiete, surprise, detect
 dire('Raté…', 'inquiete', 4000, 'alerte'); // 4e paramètre : type du message
 ```
 
-Le type décide si le message passe selon le curseur de présence (⚙️ à côté de la chouette) : `aide` et `alerte` passent toujours, `reaction` et `conseil` à partir de « normale », `bavardage` (relance après inactivité) en « bavarde » et en « mode Clippy » (relance toutes les 12 s, conseils répétés, exprès). Le bouton « — » réduit la mascotte en petit bouton 🦉. Tous ces choix sont gardés dans `localStorage « reglages »`.
+Le type décide si le message passe selon le curseur de présence (à côté de la chouette) : `aide` et `alerte` passent toujours, `reaction` et `conseil` à partir de « normale », `bavardage` (relance après inactivité) en « bavarde » et en « mode Clippy » (relance toutes les 12 s, conseils répétés, exprès). Le bouton « — » réduit la mascotte en petit bouton 🦉. Tous ces choix sont gardés dans `localStorage « reglages »`.
 
 Une page peut aussi devenir « fournisseur d’indices » : `aide.fournisseur = () => 'mon indice'` (voir l’escape game).
 
@@ -44,7 +44,7 @@ Une page peut aussi devenir « fournisseur d’indices » : `aide.fournisseur = 
 
 `t('nav.accueil')` pour les petits textes rangés dans `src/lib/i18n.js`, `tr('Bonjour', 'Hello')` pour les textes écrits directement dans une page.
 
-## 🏛️ Le musée
+## Le musée
 
 | Étage | Salles |
 |---|---|
@@ -62,9 +62,8 @@ Commandes : clic sur la vue pour capturer la souris, ZQSD / WASD / flèches, Maj
 
 3D : Three.js, tout généré par code (aucun modèle à télécharger, donc léger et utilisable hors ligne).
 
-## ✅ Reste à faire
+## Reste à faire
 
-- [ ] `mentions-legales` : compléter les [crochets] (nom, contact, équipe).
 - [ ] Relire les textes des œuvres (`plan.js`) et en ajouter si le temps le permet.
 - [ ] Mettre à jour `confidentialite` si une fonctionnalité collecte ou envoie des données.
 

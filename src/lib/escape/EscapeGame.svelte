@@ -1,5 +1,5 @@
 <!--
-	🔐 Composant escape game (utilisé par la page /escape ET par la salle des archives du musée). La progression est gardée dans le navigateur
+	Composant escape game (utilisé par la page /escape ET par la salle des archives du musée). La progression est gardée dans le navigateur
 	(localStorage « escape ») : on peut quitter et revenir, même hors ligne.
 	La mascotte donne les indices (clic sur elle).
 -->
@@ -54,7 +54,7 @@
 			resolues = [...resolues, actuelle.id];
 			sauvegarder();
 			dire(
-				fini ? tr('🏆 Coffre ouvert ! Tu es un·e vrai·e expert·e cyber.', '🏆 Vault open! You are a true cyber expert.') : tr('Bien joué ! Énigme suivante…', 'Well done! Next puzzle…'),
+				fini ? tr('Coffre ouvert ! Tu es un·e vrai·e expert·e cyber.', 'Vault open! You are a true cyber expert.') : tr('Bien joué ! Énigme suivante…', 'Well done! Next puzzle…'),
 				'joie'
 			);
 		} else {
@@ -70,7 +70,7 @@
 	}
 </script>
 
-<h2 class="titre">🔐 {tr('Le coffre des archives de 2046', 'The 2046 archives vault')}</h2>
+<h2 class="titre">{tr('Le coffre des archives de 2046', 'The 2046 archives vault')}</h2>
 
 <!-- Progression -->
 <ol class="progression" aria-label={tr('Progression', 'Progress')}>

@@ -32,15 +32,15 @@
 		{#if signal}
 			<p>
 				{en
-					? '✅ Your browser sends “Do Not Track” or “Global Privacy Control”: you are already not counted.'
-					: '✅ Votre navigateur envoie « Do Not Track » ou « Global Privacy Control » : vous n’êtes déjà pas compté·e.'}
+					? 'Your browser sends “Do Not Track” or “Global Privacy Control”: you are already not counted.'
+					: 'Votre navigateur envoie « Do Not Track » ou « Global Privacy Control » : vous n’êtes déjà pas compté·e.'}
 			</p>
 		{:else}
 			<p aria-live="polite">
 				{#if refus}
-					{en ? '🚫 You are not counted on this device.' : '🚫 Vous n’êtes pas compté·e sur cet appareil.'}
+					{en ? 'You are not counted on this device.' : 'Vous n’êtes pas compté·e sur cet appareil.'}
 				{:else}
-					{en ? '📊 Your page views are counted (anonymously).' : '📊 Vos pages vues sont comptées (anonymement).'}
+					{en ? 'Your page views are counted (anonymously).' : 'Vos pages vues sont comptées (anonymement).'}
 				{/if}
 			</p>
 			<button class="bouton" aria-pressed={refus} onclick={basculerRefus}>

@@ -7,11 +7,11 @@
 
 	// Les modules du projet. Chaque carte = un défi.
 	let modules = $derived([
-		{ href: '/musee', icone: '🏛️', titre: tr('Le musée en 3D', 'The 3D museum'), texte: tr('Salles, étages, jardins et observatoire.', 'Rooms, floors, gardens and observatory.') },
-		{ href: '/visite', icone: '♿', titre: tr('Visite accessible', 'Accessible tour'), texte: tr('Toutes les œuvres en version texte et audio.', 'Every artwork as text and audio.') },
-		{ href: '/escape', icone: '🔐', titre: 'Escape game', texte: tr('4 énigmes de cybersécurité.', '4 cybersecurity puzzles.') },
-		{ href: '/traversee', icone: '🚆', titre: tr('Traversée sous la Manche', 'Channel crossing'), texte: tr('35 minutes sous la mer, même hors ligne.', '35 minutes under the sea, even offline.') },
-		{ href: '/detective', icone: '🕵️', titre: tr('L’inspecteur', 'The inspector'), texte: tr('Prouve que tu n’es pas une IA.', 'Prove you are not an AI.') }
+		{ href: '/musee', titre: tr('Le musée en 3D', 'The 3D museum'), texte: tr('Salles, étages, jardins et observatoire.', 'Rooms, floors, gardens and observatory.') },
+		{ href: '/visite', titre: tr('Visite accessible', 'Accessible tour'), texte: tr('Toutes les œuvres en version texte et audio.', 'Every artwork as text and audio.') },
+		{ href: '/escape', titre: 'Escape game', texte: tr('4 énigmes de cybersécurité.', '4 cybersecurity puzzles.') },
+		{ href: '/traversee', titre: tr('Traversée sous la Manche', 'Channel crossing'), texte: tr('35 minutes sous la mer, même hors ligne.', '35 minutes under the sea, even offline.') },
+		{ href: '/detective', titre: tr('L’inspecteur', 'The inspector'), texte: tr('Prouve que tu n’es pas une IA.', 'Prove you are not an AI.') }
 	]);
 </script>
 
@@ -20,8 +20,8 @@
 	<h1>{tr('Le musée des réussites de l’Humanité', 'The museum of humanity’s achievements')}</h1>
 	<p>{tr('De retour de 2046, Minerve la chouette a sauvé nos souvenirs du futur avant qu’ils ne s’effacent. Visitez vingt ans de découvertes… et vingt ans à inventer.', 'Back from 2046, Minerve the owl saved our memories of the future before they faded. Visit twenty years of discoveries… and twenty years yet to invent.')}</p>
 	<p class="boutons">
-		<a class="bouton" href="/musee">🏛️ {tr('Entrer dans le musée', 'Enter the museum')}</a>
-		<a class="bouton secondaire" href="/visite">♿ {tr('Visite accessible', 'Accessible tour')}</a>
+		<a class="bouton" href="/musee">{tr('Entrer dans le musée', 'Enter the museum')}</a>
+		<a class="bouton secondaire" href="/visite">{tr('Visite accessible', 'Accessible tour')}</a>
 	</p>
 </section>
 

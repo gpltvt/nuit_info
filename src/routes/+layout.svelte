@@ -45,7 +45,7 @@
 			reseau.enLigne = navigator.onLine;
 			dire(
 				reseau.enLigne
-					? (reglages.langue === 'en' ? 'Network is back! 📶' : 'Le réseau est revenu ! 📶')
+					? (reglages.langue === 'en' ? 'Network is back!' : 'Le réseau est revenu !')
 					: (reglages.langue === 'en' ? 'No more network… no panic, I saved everything.' : 'Plus de réseau… pas de panique, j’ai tout gardé en mémoire.'),
 				reseau.enLigne ? 'joie' : 'inquiete',
 				8000,
@@ -101,7 +101,7 @@
 				{reglages.theme === 'sombre' ? '☀️ ' + t('reglage.clair') : '🌙 ' + t('reglage.sombre')}
 			</button>
 			<button class="bouton secondaire" onclick={basculerLangue} lang={reglages.langue === 'fr' ? 'en' : 'fr'}>
-				🌐 {t('reglage.langue')}
+				{t('reglage.langue')}
 			</button>
 		</div>
 	</div>
@@ -119,7 +119,7 @@
 		<a href="/mentions-legales">{t('pied.mentions')}</a>
 		<a href="/confidentialite">{t('pied.confidentialite')}</a>
 		<a href="/stats">{t('pied.stats')}</a>
-		<span>🍪 0 cookie</span>
+		<span>0 cookie</span>
 	</div>
 </footer>
 

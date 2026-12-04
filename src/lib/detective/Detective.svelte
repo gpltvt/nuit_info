@@ -1,5 +1,5 @@
 <!--
-	🕵️ Composant « inspecteur » (page /detective ET gardien du musée).
+	Composant « inspecteur » (page /detective ET gardien du musée).
 	L'inspecteur soupçonne le visiteur d'être une IA (défi DELIWRAPP).
 	6 questions, analyse de chaque réponse, relances ciblées quand une réponse est suspecte,
 	verdict argumenté avec son degré de certitude et ce qui fait hésiter l'inspecteur.
@@ -113,11 +113,11 @@
 
 	function quitter() {
 		etape = 'parti';
-		dire(tr('Bien joué, on s’est échappé·es ! 🏃', 'Nice, we escaped! 🏃'), 'joie', 4000);
+		dire(tr('Bien joué, on s’est échappé·es !', 'Nice, we escaped!'), 'joie', 4000);
 	}
 </script>
 
-<h2 class="titre">🕵️ {gardien ? tr('Le gardien du musée', 'The museum guard') : tr('L’inspecteur', 'The inspector')}</h2>
+<h2 class="titre">{gardien ? tr('Le gardien du musée', 'The museum guard') : tr('L’inspecteur', 'The inspector')}</h2>
 
 {#if etape === 'accueil' || etape === 'parti'}
 	<section class="carte">
@@ -152,7 +152,7 @@
 		{#if etape === 'interrogatoire'}
 			<p class="compteur">
 				{tr('Question', 'Question')} {numero + 1} / {questions.length}
-				{#if enRelance}· 🔎 {tr('l’inspecteur creuse', 'the inspector digs deeper')}{/if}
+				{#if enRelance}· {tr('l’inspecteur creuse', 'the inspector digs deeper')}{/if}
 			</p>
 			<form onsubmit={envoyer} class="ligne">
 				<label for="saisie" class="visuellement-cache">{tr('Ta réponse', 'Your answer')}</label>
@@ -178,14 +178,14 @@
 						{#each resultat.hesitations as a}<li>{L(a)}</li>{/each}
 					</ul>
 				{/if}
-				<p class="limites">🤔 {L(resultat.limites)}</p>
+				<p class="limites"> {L(resultat.limites)}</p>
 				<button class="bouton secondaire" onclick={commencer}>{tr('Nouvel interrogatoire', 'New interrogation')}</button>
 			</div>
 			<Partage texte={tr(`L’inspecteur m’a jugé·e : ${L(resultat.conclusion)}`, `The inspector's verdict on me: ${L(resultat.conclusion)}`)} />
 		{/if}
 
 		{#if etape === 'interrogatoire'}
-			<button class="bouton secondaire quitter" onclick={quitter}>🚪 {tr('Quitter l’interrogatoire', 'Leave the interrogation')}</button>
+			<button class="bouton secondaire quitter" onclick={quitter}> {tr('Quitter l’interrogatoire', 'Leave the interrogation')}</button>
 		{/if}
 	</section>
 {/if}
