@@ -43,7 +43,9 @@
 	<h2>4. Le détective et l’escape game</h2>
 	<p>
 		Vos réponses à l’inspecteur et aux énigmes sont analysées <strong>dans votre navigateur</strong>.
-		Elles ne quittent pas votre appareil et sont oubliées quand vous fermez la page.
+		Elles ne quittent jamais votre appareil. Les réponses à l’inspecteur sont oubliées quand vous
+		fermez la page ; pour l’escape game, seule la liste des énigmes résolues est gardée sur votre
+		appareil (voir le tableau ci-dessus).
 		<!-- Si vous branchez une IA en ligne, préciser ici : quel service, quelles données, où. -->
 	</p>
 
@@ -63,8 +65,17 @@
 
 	<h2>6. Hébergement</h2>
 	<p>
-		Comme tout hébergeur, Vercel traite techniquement l’adresse IP des visiteurs pour délivrer
-		les pages et assurer la sécurité (journaux techniques), selon sa propre politique de confidentialité.
+		Le site est hébergé par <strong>Vercel Inc.</strong> (États-Unis). Comme tout hébergeur, Vercel traite
+		techniquement l’adresse IP des visiteurs pour délivrer les pages et assurer la sécurité (journaux
+		techniques), selon sa propre
+		<a href="https://vercel.com/legal/privacy-policy" rel="noopener noreferrer">politique de confidentialité</a>.
+	</p>
+	<p>
+		<strong>Transfert hors de l’Union européenne :</strong> ces données techniques peuvent être traitées
+		aux États-Unis. Ce transfert est encadré par le <em>Data Privacy Framework</em> UE–États-Unis
+		(décision d’adéquation de la Commission européenne du 10 juillet 2023), auquel Vercel est certifié
+		(voir aussi son <a href="https://vercel.com/legal/dpa" rel="noopener noreferrer">accord de traitement des données</a>).
+		Le compteur de pages vues (point 3) ne contient aucune donnée personnelle.
 	</p>
 
 	<h2>7. Vos droits</h2>
@@ -73,7 +84,7 @@
 		de notre côté. Pour toute question : [adresse e-mail]. Vous pouvez aussi saisir la
 		<a href="https://www.cnil.fr/fr/plaintes" rel="noopener noreferrer">CNIL</a>.
 	</p>
-	<p><em>Dernière mise à jour : 3 décembre 2026.</em></p>
+	<p><em>Dernière mise à jour : 4 décembre 2026.</em></p>
 </section>
 
 <style>

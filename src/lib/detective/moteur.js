@@ -39,7 +39,7 @@ export function analyserReponse(texte, mesures, numero) {
 	const bas = texte.toLowerCase();
 	const ajoute = (p, fr, en) => {
 		points += p;
-		remarques.push({ fr, en });
+		remarques.push({ fr, en, points: p });
 	};
 
 	// --- Comportement ---
@@ -73,12 +73,19 @@ export function analyserReponse(texte, mesures, numero) {
  */
 export function verdict(analyses) {
 	const total = analyses.reduce((s, a) => s + a.points, 0);
-	// Les arguments les plus marquants (on garde les 3 premiers)
-	const arguments_ = analyses.flatMap((a) => a.remarques).slice(0, 3);
 	let conclusion;
 	if (total >= 50) conclusion = { fr: 'VERDICT : tu es une IA. Rends-toi, tes circuits t’ont trahi·e.', en: 'VERDICT: you are an AI. Surrender, your circuits gave you away.', niveau: 'ia' };
 	else if (total >= 20) conclusion = { fr: 'VERDICT : cas douteux. Peut-être un humain très organisé… ou une IA très maladroite.', en: 'VERDICT: doubtful. Maybe a very organised human… or a very clumsy AI.', niveau: 'doute' };
 	else conclusion = { fr: 'VERDICT : humain confirmé. Imparfait, lent, attachant. Tu peux partir.', en: 'VERDICT: confirmed human. Imperfect, slow, endearing. You may go.', niveau: 'humain' };
+	// Les 3 arguments les plus marquants DANS LE SENS du verdict :
+	// les plus gros soupçons pour une IA, les plus beaux signes d'humanité pour un humain
+	const sens = conclusion.niveau === 'humain' ? -1 : 1;
+	const arguments_ = analyses
+		.flatMap((a) => a.remarques)
+		.filter((r) => r.points * sens > 0)
+		.sort((a, b) => (b.points - a.points) * sens)
+		.filter((r, i, liste) => liste.findIndex((x) => x.fr.replace(/\d+/g, '') === r.fr.replace(/\d+/g, '')) === i) // pas deux fois la même pièce (même règle)
+		.slice(0, 3);
 	return { total, conclusion, arguments: arguments_ };
 }
 

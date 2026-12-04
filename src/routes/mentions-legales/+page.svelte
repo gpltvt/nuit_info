@@ -18,7 +18,10 @@
 	<h2>Hébergeur</h2>
 	<p>
 		Vercel Inc., 440 N Barranca Ave #4133, Covina, CA 91723, États-Unis —
-		<a href="https://vercel.com" rel="noopener noreferrer">vercel.com</a>
+		<a href="https://vercel.com" rel="noopener noreferrer">vercel.com</a> —
+		contact : <a href="mailto:privacy@vercel.com">privacy@vercel.com</a>.
+		Les serveurs peuvent se trouver hors de l’Union européenne (voir la
+		<a href="/confidentialite">politique de confidentialité</a>, point 6).
 		<!-- Si vous changez d'hébergeur (Netlify, Cloudflare…), changez ce bloc ! -->
 	</p>
 

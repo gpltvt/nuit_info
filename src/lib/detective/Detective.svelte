@@ -23,6 +23,7 @@
 	let analyses = $state([]);
 	let resultat = $state(null);
 	let filElt;
+	let champ; // le champ de saisie : on y remet le curseur à chaque question
 
 	// Mesures du comportement pendant la saisie (remises à zéro à chaque question)
 	let mesures = { debut: 0, frappes: 0, retours: 0, colle: false };
@@ -43,9 +44,11 @@
 		dire(tr('Je reste à côté de toi. Courage !', 'I’m right next to you. Good luck!'), 'inquiete', 4000);
 	}
 
-	function poser() {
+	async function poser() {
 		parler('inspecteur', L(questions[numero]));
 		mesures = { debut: 0, frappes: 0, retours: 0, colle: false };
+		await tick();
+		champ?.focus(); // on peut répondre tout de suite, sans cliquer dans le champ
 	}
 
 	function surTouche(e) {
@@ -67,7 +70,7 @@
 		analyses = [...analyses, analyse];
 
 		// L'inspecteur commente avec la remarque la plus parlante (ou une phrase neutre)
-		const remarque = analyse.remarques[0];
+		const remarque = [...analyse.remarques].sort((a, b) => Math.abs(b.points) - Math.abs(a.points))[0];
 		await parler('inspecteur', remarque ? L(remarque) : tr('Hmm. Je note.', 'Hmm. Noted.'));
 
 		numero++;
@@ -126,7 +129,7 @@
 			<p class="compteur">{tr('Question', 'Question')} {numero + 1} / {questions.length}</p>
 			<form onsubmit={envoyer} class="ligne">
 				<label for="saisie" class="visuellement-cache">{tr('Ta réponse', 'Your answer')}</label>
-				<input id="saisie" bind:value={saisie} onkeydown={surTouche} onpaste={() => (mesures.colle = true)} autocomplete="off" />
+				<input id="saisie" bind:this={champ} bind:value={saisie} onkeydown={surTouche} onpaste={() => (mesures.colle = true)} autocomplete="off" />
 				<button class="bouton">{tr('Répondre', 'Answer')}</button>
 			</form>
 		{:else if resultat}
