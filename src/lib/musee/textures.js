@@ -164,23 +164,6 @@ export function fresque() {
 	});
 }
 
-/** Ciel du crépuscule (fond de la scène), en projection équirectangulaire */
-export function ciel() {
-	const tex = texture(1024, 512, (c, l, h) => {
-		const g = c.createLinearGradient(0, 0, 0, h);
-		g.addColorStop(0, '#050816');
-		g.addColorStop(0.35, '#13214a');
-		g.addColorStop(0.48, '#4b4f86');
-		g.addColorStop(0.5, '#d98c5f');
-		g.addColorStop(0.53, '#2b2a3a');
-		g.addColorStop(1, '#101018');
-		c.fillStyle = g;
-		c.fillRect(0, 0, l, h);
-	});
-	tex.mapping = THREE.EquirectangularReflectionMapping;
-	return tex;
-}
-
 /** Gravier des allées du jardin */
 export function gravier(repetition) {
 	return texture(128, 128, (c, l) => {

@@ -41,6 +41,10 @@ export function creerMusee(conteneur, rappels) {
 	const camera = new THREE.PerspectiveCamera(70, 1, 0.05, 1200);
 	camera.rotation.order = 'YXZ';
 	const musee = construireMusee(scene);
+	// Le ciel suit l'heure réelle : recalculé chaque minute. /musee?heure=8:30 pour voir une autre heure.
+	const heureDemandee = new URLSearchParams(location.search).get('heure')?.match(/^(\d{1,2})(?:[:h](\d{2}))?$/);
+	if (heureDemandee) musee.ciel.reglerHeure(Math.min(23.99, Number(heureDemandee[1]) + Number(heureDemandee[2] ?? 0) / 60));
+	const minuteurCiel = setInterval(() => musee.ciel.maj(), 60000);
 	// Objets animés, repérés une seule fois (plus rapide que de tout parcourir à chaque image)
 	const animes = [];
 	// (userData.anime = fonction appelée à chaque image : flammes des lustres, eau de la fontaine…)
@@ -329,7 +333,8 @@ export function creerMusee(conteneur, rappels) {
 		/** Télescope : regarder une constellation (null pour quitter) */
 		regarderCiel(id) {
 			modeTelescope = id;
-			for (const [cle, c] of Object.entries(musee.traitsConstellations)) c.traits.material.opacity = cle === id ? 0.95 : 0.18;
+			for (const [cle, c] of Object.entries(musee.traitsConstellations)) c.traits.material.userData.base = cle === id ? 0.95 : 0.18;
+			musee.ciel.telescope(!!id); // en plein jour, on voit quand même les étoiles dans la lunette
 			if (id) {
 				camera.fov = 28;
 				camera.lookAt(musee.traitsConstellations[id].centre);
@@ -338,10 +343,13 @@ export function creerMusee(conteneur, rappels) {
 		},
 		constellations,
 		pret,
+		/** Forcer l'heure du ciel (heures décimales, ex. 8.5), null = heure réelle */
+		reglerHeure: (h) => musee.ciel.reglerHeure(h),
 		detruire() {
 			detruit = true;
 			cancelAnimationFrame(idAnim);
 			obs.disconnect();
+			clearInterval(minuteurCiel);
 			removeEventListener('keydown', surToucheBas);
 			removeEventListener('keyup', surToucheHaut);
 			removeEventListener('mousemove', surSouris);

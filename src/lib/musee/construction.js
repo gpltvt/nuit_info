@@ -13,6 +13,7 @@ import * as tex from './textures.js';
 import { MAT, creerMateriaux, ajouter } from './materiaux.js';
 import { decorerSalle, facade, porteEntree } from './decor.js';
 import { construireJardin } from './jardin.js';
+import { creerCiel } from './ciel.js';
 import { creerPersonnage, HAUTEUR_ASSISE } from './personnages.js';
 import { construireAscenseur } from './ascenseur.js';
 
@@ -31,15 +32,14 @@ export function construireMusee(scene) {
 	const pnjs = [];
 	const lumieres = [];
 
-	const fond = tex.ciel();
-	scene.background = fond;
 	scene.fog = new THREE.Fog('#151a2e', 60, 260);
 
-	// Lumière générale douce + « lune »
-	scene.add(new THREE.HemisphereLight('#ffe2b0', '#2a2030', 0.75));
-	const lune = new THREE.DirectionalLight('#9fb4ff', 0.6);
-	lune.position.set(-40, 80, 30);
-	scene.add(lune);
+	// Lumière générale douce + soleil ou lune : le ciel suit l'heure réelle (ciel.js)
+	const hemi = new THREE.HemisphereLight('#ffe2b0', '#2a2030', 0.75);
+	const astre = new THREE.DirectionalLight('#9fb4ff', 0.6);
+	astre.position.set(-40, 80, 30);
+	scene.add(hemi, astre);
+	const ciel = creerCiel(scene, { hemi, astre });
 
 	const caseDe = (salle) => ({ cx: salle.cellule[0] * S, cz: salle.cellule[1] * S, base: salle.etage * H });
 	const sallesEtage = (e) => salles.filter((s) => s.etage === e);
@@ -418,7 +418,9 @@ export function construireMusee(scene) {
 	}
 	const geoEtoiles = new THREE.BufferGeometry();
 	geoEtoiles.setAttribute('position', new THREE.Float32BufferAttribute(etoiles, 3));
-	scene.add(new THREE.Points(geoEtoiles, new THREE.PointsMaterial({ color: '#ffffff', size: 1.3, sizeAttenuation: false, fog: false })));
+	const matEtoiles = new THREE.PointsMaterial({ color: '#ffffff', size: 1.3, sizeAttenuation: false, fog: false });
+	ciel.etoiles.push(matEtoiles); // elles s'effacent à l'aube
+	scene.add(new THREE.Points(geoEtoiles, matEtoiles));
 
 	// constellations : étoiles plus brillantes + traits
 	const directionCiel = (azDeg, hautDeg, r = 390) => {
@@ -429,9 +431,13 @@ export function construireMusee(scene) {
 	for (const c of constellations) {
 		const pts = c.etoiles.map(([dx, dy]) => directionCiel(c.azimut + dx * 0.9, c.hauteur + dy * 0.9));
 		const geoB = new THREE.BufferGeometry().setFromPoints(pts);
-		scene.add(new THREE.Points(geoB, new THREE.PointsMaterial({ color: '#fff4c8', size: 4, sizeAttenuation: false, fog: false })));
+		const matB = new THREE.PointsMaterial({ color: '#fff4c8', size: 4, sizeAttenuation: false, fog: false });
+		ciel.etoiles.push(matB);
+		scene.add(new THREE.Points(geoB, matB));
 		const segments = c.liens.flatMap(([a, b]) => [pts[a], pts[b]]);
 		const traits = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(segments), new THREE.LineBasicMaterial({ color: '#f2c14e', transparent: true, opacity: 0.18, fog: false }));
+		traits.material.userData.base = 0.18;
+		ciel.traits.push(traits.material);
 		scene.add(traits);
 		const moy = c.etoiles.reduce((m, [dx, dy]) => [m[0] + dx / c.etoiles.length, m[1] + dy / c.etoiles.length], [0, 0]);
 		traitsConstellations[c.id] = { traits, centre: directionCiel(c.azimut + moy[0] * 0.9, c.hauteur + moy[1] * 0.9 - 6) };
@@ -444,7 +450,8 @@ export function construireMusee(scene) {
 	// ------------------------------------------------------------ JARDIN À LA FRANÇAISE
 	construireJardin(scene, obstacles[0]); // jardin.js
 
-	return { obstacles, interactifs, visiteGuidee, pnjs, traitsConstellations, telescope, ascenseur };
+	ciel.maj(); // premier calcul du ciel, une fois toutes les étoiles connues
+	return { obstacles, interactifs, visiteGuidee, pnjs, traitsConstellations, telescope, ascenseur, ciel };
 }
 
 /**
