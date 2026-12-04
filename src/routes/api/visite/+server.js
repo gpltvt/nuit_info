@@ -18,8 +18,9 @@ export const prerender = false; // cette route tourne côté serveur, elle n'est
 // La fonction tourne à Paris (région Vercel « cdg1 ») : les requêtes de comptage restent dans l'UE.
 export const config = { regions: ['cdg1'] };
 
-const URL_KV = process.env.KV_REST_API_URL;
-const JETON_KV = process.env.KV_REST_API_TOKEN;
+// noms donnés par l’intégration Upstash de Vercel (anciens noms « KV_ » ou noms « UPSTASH_ »)
+const URL_KV = process.env.KV_REST_API_URL ?? process.env.UPSTASH_REDIS_REST_URL;
+const JETON_KV = process.env.KV_REST_API_TOKEN ?? process.env.UPSTASH_REDIS_REST_TOKEN;
 const CONSERVATION_MOIS = 13;
 const memoire = new Map(); // secours sans base de données : 'pages:AAAA-MM' / 'jours:AAAA-MM' → Map
 
