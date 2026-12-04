@@ -59,6 +59,7 @@ Commandes : clic sur la vue pour capturer la souris, ZQSD / WASD / flèches, Maj
 **Tableau mystère** : un petit tableau caché dans la galerie 2006–2016 (sur le mur de la porte du hall) ouvre une vidéo YouTube dans un nouvel onglet. Simple lien, rien n’est chargé avant le clic ; c’est indiqué dans les mentions légales et la politique de confidentialité.
 **Ajouter une salle** : ajouter une entrée dans `salles` avec une case libre (`cellule`) à côté d’une salle existante : les portes se créent toutes seules entre cases voisines.
 **Ciel réel** (`ciel.js`) : le soleil est calculé pour Bayonne à l’heure de l’appareil (lieu fixe, on ne demande pas la position du visiteur). Nuit étoilée, aube vers 8 h 25 début décembre, jour, coucher vers 17 h 30 ; lumière, brouillard, étoiles, soleil et lune suivent, recalcul chaque minute. Pour voir une autre heure : `/musee?heure=8:30`.
+**Tableaux vivants** (`vivants.js`) : le tableau qu’on regarde s’anime doucement (étoiles qui scintillent, ondes gravitationnelles, bulles, oiseaux, aurore, étoiles du RGPD qui s’allument en ronde…). Un seul calque transparent pour tout le musée, posé sur la toile regardée. Ajouter une animation : une entrée dans `PROGRAMMES` avec le nom du motif.
 **Tester** : `/musee?debug` puis dans la console `musee.positionner(x, z, angle, etage, tangage)` et `musee.reglerHeure(13)` (`null` = heure réelle).
 
 3D : Three.js, tout généré par code (aucun modèle à télécharger, donc léger et utilisable hors ligne).

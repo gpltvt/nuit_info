@@ -16,6 +16,7 @@ import * as THREE from 'three';
 import { construireMusee } from './construction.js';
 import { animerPersonnage } from './personnages.js';
 import { piloterAscenseur } from './ascenseur.js';
+import { animerTableau, LARGEUR_CALQUE, HAUTEUR_CALQUE } from './vivants.js';
 import { salles, jardin, constellations, TAILLE_CASE as S, HAUTEUR_ETAGE as H } from './plan.js';
 
 const HAUTEUR_YEUX = 1.65;
@@ -45,6 +46,37 @@ export function creerMusee(conteneur, rappels) {
 	const heureDemandee = new URLSearchParams(location.search).get('heure')?.match(/^(\d{1,2})(?:[:h](\d{2}))?$/);
 	if (heureDemandee) musee.ciel.reglerHeure(Math.min(23.99, Number(heureDemandee[1]) + Number(heureDemandee[2] ?? 0) / 60));
 	const minuteurCiel = setInterval(() => musee.ciel.maj(), 60000);
+
+	// Tableaux vivants : UN calque transparent, posé sur la toile qu'on regarde (vivants.js)
+	const toileCalque = document.createElement('canvas');
+	toileCalque.width = LARGEUR_CALQUE;
+	toileCalque.height = HAUTEUR_CALQUE;
+	const pinceauCalque = toileCalque.getContext('2d');
+	const texCalque = new THREE.CanvasTexture(toileCalque);
+	texCalque.colorSpace = THREE.SRGBColorSpace;
+	const calque = new THREE.Mesh(new THREE.PlaneGeometry(2.8, 2.1), new THREE.MeshBasicMaterial({ map: texCalque, transparent: true, depthWrite: false, toneMapped: false }));
+	calque.position.z = 0.004; // juste devant la peinture
+	calque.visible = false;
+	let calqueSur = null, calqueForce = 0, tPrecedent = 0;
+	function animerCalque(t) {
+		const dt = Math.min(0.1, t - tPrecedent);
+		tPrecedent = t;
+		const regardee = cibleActuelle?.toile && !cibleActuelle.oeuvre.discret ? cibleActuelle : null;
+		if (regardee && regardee.toile !== calqueSur?.toile) {
+			// nouveau tableau regardé : le calque y saute (et repart de zéro)
+			regardee.toile.add(calque);
+			calqueSur = regardee;
+			calqueForce = 0;
+		}
+		// apparition douce quand on regarde, disparition douce quand on détourne les yeux
+		calqueForce = regardee ? Math.min(1, calqueForce + dt * 1.5) : Math.max(0, calqueForce - dt * 1.2);
+		calque.visible = calqueForce > 0 && !!calqueSur;
+		if (!calque.visible) return;
+		pinceauCalque.clearRect(0, 0, LARGEUR_CALQUE, HAUTEUR_CALQUE);
+		pinceauCalque.globalAlpha = calqueForce;
+		animerTableau(pinceauCalque, calqueSur.oeuvre.motif, t);
+		texCalque.needsUpdate = true;
+	}
 	// Objets animés, repérés une seule fois (plus rapide que de tout parcourir à chaque image)
 	const animes = [];
 	// (userData.anime = fonction appelée à chaque image : flammes des lustres, eau de la fontaine…)
@@ -250,6 +282,7 @@ export function creerMusee(conteneur, rappels) {
 				if (o.userData.jet) o.scale.y = 1 + Math.sin(t * 3) * 0.05;
 				o.userData.anime?.(t);
 			});
+			animerCalque(t);
 			musee.pnjs.forEach((p) => animerPersonnage(p.groupe, t, p.groupe.position.y === joueur.etage * H ? joueur : null));
 		}
 

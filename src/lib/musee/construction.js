@@ -232,7 +232,8 @@ export function construireMusee(scene) {
 		g.rotation.y = rot;
 		scene.add(g);
 		// un tableau « lien » ouvre un site au clic ; il n'est pas dans la visite guidée
-		marquer(toile, oeuvre.lien ? { type: 'lien', oeuvre, salle } : { type: 'oeuvre', oeuvre, salle });
+		// (toile : le moteur y pose le calque des « tableaux vivants » quand on la regarde)
+		marquer(toile, oeuvre.lien ? { type: 'lien', oeuvre, salle, toile } : { type: 'oeuvre', oeuvre, salle, toile });
 		if (!oeuvre.discret) visiteGuidee.push({ oeuvre, salle, position: [px + nx * 5, base, pz + nz * 5], regard: [px, base + 2.4, pz] });
 	}
 
