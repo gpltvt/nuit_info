@@ -81,6 +81,28 @@ function textureGoutte() {
 	return new THREE.CanvasTexture(c);
 }
 
+/** Dalles de pierre posées en cercles (texture du dallage autour du bassin, en coordonnées polaires du RingGeometry) */
+function textureDalles() {
+	const c = document.createElement('canvas');
+	c.width = 512;
+	c.height = 512;
+	const g = c.getContext('2d');
+	g.fillStyle = '#d9cdb0';
+	g.fillRect(0, 0, 512, 512);
+	// joints : cercles et rayons (le RingGeometry a des UV « à plat » : on dessine en vue de dessus)
+	g.strokeStyle = 'rgba(120,105,80,0.55)';
+	g.lineWidth = 2;
+	for (const r of [216, 229, 242, 255]) { g.beginPath(); g.arc(256, 256, r, 0, Math.PI * 2); g.stroke(); }
+	for (let k = 0; k < 96; k++) {
+		const a = (k / 96) * Math.PI * 2, d = k % 2 ? 0 : 13;
+		g.beginPath(); g.moveTo(256 + Math.cos(a) * (216 + d), 256 + Math.sin(a) * (216 + d)); g.lineTo(256 + Math.cos(a) * 256, 256 + Math.sin(a) * 256); g.stroke();
+	}
+	for (let i = 0; i < 2500; i++) { g.fillStyle = `rgba(${Math.random() < 0.5 ? '255,255,255' : '90,80,60'},0.06)`; g.fillRect(Math.random() * 512, Math.random() * 512, 3, 3); }
+	const t = new THREE.CanvasTexture(c);
+	t.colorSpace = THREE.SRGBColorSpace;
+	return t;
+}
+
 /** Profil tourné [rayon, y] → LatheGeometry */
 const tourne = (points, segments = 64) => new THREE.LatheGeometry(points.map(([r, y]) => new THREE.Vector2(r, y)), segments);
 
@@ -97,6 +119,14 @@ export function construireFontaine(scene, obstacles, { x: bx, z: bz, rayon }) {
 		[rayon + 0.45, 0.84], [rayon + 0.5, 0.76], [rayon + 0.46, 0.7], [rayon + 0.55, 0.62],
 		[rayon + 0.55, 0.2], [rayon + 0.66, 0.13], [rayon + 0.72, 0]
 	]), pierre);
+	// dallage de pierre autour du bassin : la base évasée de la margelle repose dessus
+	// (sinon elle sortait du gazon en un mince croissant clair, sur les côtés de l'allée)
+	const dallage = ajouter(groupe, new THREE.RingGeometry(rayon + 0.4, rayon + 1.6, 96, 1), new THREE.MeshStandardMaterial({ map: textureDalles(), roughness: 0.85, polygonOffset: true, polygonOffsetFactor: -2 }), 0, 0.016, 0);
+	dallage.rotation.x = -Math.PI / 2;
+	// bordure fine en bord de dallage
+	const bord = ajouter(groupe, new THREE.TorusGeometry(rayon + 1.6, 0.05, 6, 96), pierre, 0, 0.02, 0);
+	bord.rotation.x = Math.PI / 2;
+	bord.scale.z = 0.5;
 	// fond en mosaïque, sous l'eau
 	ajouter(groupe, new THREE.CircleGeometry(rayon - 0.05, 64), new THREE.MeshStandardMaterial({ map: textureMosaique(), roughness: 0.6 }), 0, 0.22, 0).rotation.x = -Math.PI / 2;
 
