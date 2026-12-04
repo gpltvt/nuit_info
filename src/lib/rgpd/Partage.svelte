@@ -29,11 +29,7 @@
 
 <section class="partage" aria-label={t('partage.titre')}>
 	<span>{t('partage.titre')} :</span>
-	<a class="bouton secondaire" href={lienBluesky} target="_blank" rel="noopener noreferrer">Bluesky</a>
 	<a class="bouton secondaire" href={lienLinkedIn} target="_blank" rel="noopener noreferrer">LinkedIn</a>
-	{#if partageNatif}
-		<button class="bouton secondaire" onclick={() => navigator.share({ title: texte, url })}></button>
-	{/if}
 	<button class="bouton secondaire" onclick={copier}>🔗{t('partage.copier')}</button>
 </section>
 
