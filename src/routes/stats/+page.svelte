@@ -26,7 +26,10 @@
 <svelte:head><title>Statistiques</title></svelte:head>
 
 <h1>{tr('Statistiques publiques', 'Public statistics')}</h1>
-<p>{tr('Pages vues, sans cookie ni donnée personnelle.', 'Page views, without cookies or personal data.')}</p>
+<p>
+	{tr('Pages vues sur les 13 derniers mois au plus, sans cookie ni donnée personnelle. Les compteurs plus anciens sont effacés automatiquement.', 'Page views over the last 13 months at most, without cookies or personal data. Older counters are deleted automatically.')}
+	<a href="/confidentialite#titre-audience">{tr('Ne pas être compté·e', 'Opt out of being counted')}</a>
+</p>
 
 {#if erreur}
 	<p class="carte">{tr('Statistiques indisponibles hors ligne.', 'Statistics unavailable offline.')}</p>

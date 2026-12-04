@@ -77,7 +77,9 @@ Autre hébergeur : remplacer `@sveltejs/adapter-vercel` dans `vite.config.js` pa
 
 - **0 cookie, 0 script tiers, 0 police externe** (polices système). Rien n’est chargé depuis un autre domaine.
 - Préférences et progression en `localStorage` : stockage strictement nécessaire, exempté de consentement (art. 82), décrit dans la politique.
-- Audience : seule l’adresse de la page est envoyée à notre propre serveur, compteurs agrégés par page et par jour, ni IP ni identifiant. `Do Not Track` / `Global Privacy Control` respectés. Résultats publics sur `/stats`.
+- Audience : seule l’adresse de la page est envoyée à notre propre serveur, compteurs agrégés par page et par mois (plus un total par jour), ni IP ni identifiant. `Do Not Track` / `Global Privacy Control` respectés, et bouton « Ne pas me compter » sur la page de confidentialité (retenu en `localStorage « audience »`). Résultats publics sur `/stats`.
+- Conservation : 13 mois au plus. Les compteurs sont rangés par mois (`vues:pages:AAAA-MM`, `vues:jours:AAAA-MM`) et Redis les efface seul (`EXPIREAT`). Les anciennes clés `vues:pages` et `vues:jours` (version précédente, sans date d’expiration) ne sont plus lues : on peut les supprimer depuis la console Upstash.
+- Pages légales en français et en anglais : les deux versions doivent toujours dire la même chose.
 - Partage : liens simples Bluesky et LinkedIn, rien n’est chargé avant le clic.
 - Détective : analyse locale dans le navigateur, rien n’est envoyé.
 

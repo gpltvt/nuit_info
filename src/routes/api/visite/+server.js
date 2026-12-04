@@ -7,6 +7,10 @@
 //    les compteurs sont durables ;
 //  - sinon, compteurs en mémoire (remis à zéro au redémarrage : OK pour tester).
 // Aucune donnée personnelle n'est lue ni stockée (ni IP, ni user-agent).
+//
+// Durée de conservation : 13 mois AU PLUS (recommandation CNIL pour la mesure d'audience).
+// Les compteurs sont rangés par mois (ex. « vues:pages:2026-12 ») et chaque mois
+// s'efface tout seul 13 mois après son début (EXPIREAT côté Redis, filtre côté mémoire).
 // ================================================================
 import { json } from '@sveltejs/kit';
 
@@ -14,17 +18,27 @@ export const prerender = false; // cette route tourne côté serveur, elle n'est
 
 const URL_KV = process.env.KV_REST_API_URL;
 const JETON_KV = process.env.KV_REST_API_TOKEN;
-const memoire = new Map(); // secours sans base de données
+const CONSERVATION_MOIS = 13;
+const memoire = new Map(); // secours sans base de données : 'pages:AAAA-MM' / 'jours:AAAA-MM' → Map
 
-/** Envoie une commande Redis via l'API REST d'Upstash (simple fetch, pas de bibliothèque) */
-async function redis(...commande) {
-	const reponse = await fetch(URL_KV, {
+/** Envoie plusieurs commandes Redis d'un coup via l'API REST d'Upstash (simple fetch) */
+async function redis(...commandes) {
+	const reponse = await fetch(`${URL_KV}/pipeline`, {
 		method: 'POST',
 		headers: { Authorization: `Bearer ${JETON_KV}` },
-		body: JSON.stringify(commande)
+		body: JSON.stringify(commandes)
 	});
-	return (await reponse.json()).result;
+	return (await reponse.json()).map((r) => r.result);
 }
+
+/** « AAAA-MM » du mois décalé de `decalage` mois par rapport à maintenant */
+function mois(decalage = 0) {
+	const d = new Date();
+	return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + decalage, 1)).toISOString().slice(0, 7);
+}
+
+/** Les mois encore conservés : le mois courant et les 12 précédents */
+const moisConserves = () => Array.from({ length: CONSERVATION_MOIS }, (_, i) => mois(-i));
 
 export async function POST({ request }) {
 	let page = '/';
@@ -37,33 +51,49 @@ export async function POST({ request }) {
 	if (!/^\/[a-z0-9\-/]*$/i.test(page)) return new Response(null, { status: 400 });
 
 	const jour = new Date().toISOString().slice(0, 10); // ex. 2026-12-03
+	const m = jour.slice(0, 7);
 
 	if (URL_KV && JETON_KV) {
-		await redis('HINCRBY', 'vues:pages', page, 1);
-		await redis('HINCRBY', 'vues:jours', jour, 1);
+		// Effacement automatique : 13 mois après le début du mois
+		const [a, mm] = m.split('-').map(Number);
+		const fin = Math.floor(Date.UTC(a, mm - 1 + CONSERVATION_MOIS, 1) / 1000);
+		await redis(
+			['HINCRBY', `vues:pages:${m}`, page, 1],
+			['HINCRBY', `vues:jours:${m}`, jour, 1],
+			['EXPIREAT', `vues:pages:${m}`, fin],
+			['EXPIREAT', `vues:jours:${m}`, fin]
+		);
 	} else {
-		memoire.set(page, (memoire.get(page) ?? 0) + 1);
-		memoire.set('jour:' + jour, (memoire.get('jour:' + jour) ?? 0) + 1);
+		for (const [cle, champ] of [[`pages:${m}`, page], [`jours:${m}`, jour]]) {
+			if (!memoire.has(cle)) memoire.set(cle, new Map());
+			const table = memoire.get(cle);
+			table.set(champ, (table.get(champ) ?? 0) + 1);
+		}
 	}
 	return new Response(null, { status: 204 });
 }
 
 export async function GET() {
-	if (URL_KV && JETON_KV) {
-		// HGETALL renvoie [cle1, val1, cle2, val2, …] → on le transforme en objet
-		const enObjet = (liste = []) =>
-			Object.fromEntries(liste.flatMap((v, i) => (i % 2 ? [] : [[v, Number(liste[i + 1])]])));
-		return json({
-			pages: enObjet(await redis('HGETALL', 'vues:pages')),
-			jours: enObjet(await redis('HGETALL', 'vues:jours')),
-			stockage: 'durable'
-		});
-	}
+	const garder = moisConserves();
 	const pages = {};
 	const jours = {};
-	for (const [cle, n] of memoire) {
-		if (cle.startsWith('jour:')) jours[cle.slice(5)] = n;
-		else pages[cle] = n;
+	const ajoute = (cible, cle, n) => (cible[cle] = (cible[cle] ?? 0) + Number(n));
+
+	if (URL_KV && JETON_KV) {
+		const reponses = await redis(...garder.flatMap((m) => [['HGETALL', `vues:pages:${m}`], ['HGETALL', `vues:jours:${m}`]]));
+		// HGETALL renvoie [cle1, val1, cle2, val2, …]
+		reponses.forEach((liste = [], i) => {
+			for (let k = 0; k < (liste?.length ?? 0); k += 2) ajoute(i % 2 ? jours : pages, liste[k], liste[k + 1]);
+		});
+		return json({ pages, jours, stockage: 'durable', conservationMois: CONSERVATION_MOIS });
 	}
-	return json({ pages, jours, stockage: 'mémoire (temporaire)' });
+	for (const [cle, table] of memoire) {
+		const [type, m] = cle.split(':');
+		if (!garder.includes(m)) {
+			memoire.delete(cle); // mois trop ancien : effacé
+			continue;
+		}
+		for (const [champ, n] of table) ajoute(type === 'jours' ? jours : pages, champ, n);
+	}
+	return json({ pages, jours, stockage: 'mémoire (temporaire)', conservationMois: CONSERVATION_MOIS });
 }
